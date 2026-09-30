@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+*.local
+
+# 环境与密钥（绝不入库）
+.env
+.env.*
+!.env.example
+
+# 数据与模型（体积大，走网盘/本地）
+*.db
+*.sqlite3
+uploads/
+outputs/
+models/
+*.gguf
+*.safetensors
+
+# IDE / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

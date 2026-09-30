@@ -11,11 +11,12 @@ admin_router = APIRouter(prefix="/api/admin", tags=["admin"])
 
 
 @templates_router.get("", response_model=list[TemplateOut])
-def list_templates(category: str | None = None, db: Session = Depends(get_db)):
+def list_templates(category: str | None = None, type: str | None = None, db: Session = Depends(get_db)):
     """F22 模板列表（登录用户可见的公开数据；未登录也可浏览）。"""
     query = db.query(Template).filter(Template.active.is_(True))
-    if category:
-        query = query.filter(Template.category == category)
+    selected = category or type
+    if selected:
+        query = query.filter(Template.category == selected)
     return query.order_by(Template.id.desc()).all()
 
 

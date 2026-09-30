@@ -1,9 +1,5 @@
-"""F39 生成路线选择与任务状态机（成员A 的核心模块）。
+"""学生1：持久化双引擎任务状态、进度和失败信息。"""
 
-状态流转：pending → running → done / failed
-进度约定：10 提交 → 40 路由到引擎 → 100 完成；失败时 error 落库。
-用 FastAPI BackgroundTasks 执行（骨架够用），并发需求出现后可整体换 Celery。
-"""
 from pathlib import Path
 
 from ..core.config import settings
@@ -13,55 +9,90 @@ from ..providers import get_provider
 
 
 def build_instruction(task: Task, photo: Photo, template: Template | None) -> str:
-    """把模板/参数拼成引擎指令。成员A 可继续细化（F08 构图、F17 证件照规格等）。"""
     params = task.params or {}
+    pieces = [template.prompt_hint] if template and template.prompt_hint else []
     if params.get("instruction"):
-        return str(params["instruction"])
-    if template is not None and template.prompt_hint:
-        return template.prompt_hint
-    return "优化这张照片：保持人物身份特征不变，改善构图与画质"
+        pieces.append(params["instruction"])
+    return "；".join(pieces) or "保持人物身份特征不变，改善构图与画质"
 
 
 def run_task(task_id: int) -> None:
-    """后台执行：由 API 层用 BackgroundTasks 调度，自带独立会话。"""
-    db: SessionLocal = SessionLocal()
+    db = SessionLocal()
     try:
-        task = db.get(Task, task_id)
-        if task is None or task.status != "pending":
-            return
-        task.status, task.progress = "running", 10
+        # 原子认领，避免同一任务重复执行。
+        claimed = (
+            db.query(Task)
+            .filter(Task.id == task_id, Task.status == "pending")
+            .update({"status": "running", "progress": 10}, synchronize_session=False)
+        )
         db.commit()
-
+        if not claimed:
+            return
+        task = db.get(Task, task_id)
         photo = db.get(Photo, task.photo_id)
+        if photo is None or photo.user_id != task.user_id:
+            raise ValueError("原始照片已删除或不可用，请重新上传")
         template = db.get(Template, task.template_id) if task.template_id else None
-        local_path = settings_path(photo.path)
-        instruction = build_instruction(task, photo, template)
-
+        if task.template_id and (template is None or not template.active):
+            raise ValueError("模板已下架，请返回工作台重新选择")
+        if task.route == "cloud" and not photo.consent:
+            raise ValueError("照片未获得上云授权")
         provider = get_provider(task.route)
+        task.mock = bool(provider.mock_mode)
         task.progress = 40
         db.commit()
-
-        results = provider.edit_image(local_path, instruction, params=task.params or {})
-        task.results = [to_web_path(p) for p in results]
-        task.status, task.progress = "done", 100
+        results = provider.edit_image(
+            settings_path(photo.path),
+            build_instruction(task, photo, template),
+            params=task.params or {},
+        )
+        if not results:
+            raise ValueError("生成引擎未返回图片，请重试或选择其他路线")
+        task.progress = 90
         db.commit()
-    except Exception as exc:  # noqa: BLE001 —— 骨架阶段把错误完整落库便于排查
+        task.results = [to_web_path(path) for path in results]
+        task.status, task.progress, task.error = "done", 100, None
+        db.commit()
+    except Exception as exc:
+        db.rollback()
         failed = db.get(Task, task_id)
         if failed is not None:
             failed.status = "failed"
-            failed.error = f"{type(exc).__name__}: {exc}"
+            failed.error = (
+                "此路线的真实生成引擎尚未接入，请联系对应成员完成引擎接入"
+                if isinstance(exc, NotImplementedError)
+                else "生成失败，请重试；如持续失败，请联系维护人员检查引擎和图片文件"
+            )
+            # 服务器记录详情；避免把带密钥的 SDK 异常返回给客户端。
+            import logging
+
+            logging.getLogger(__name__).exception("任务 %s 执行失败", task_id)
             db.commit()
     finally:
         db.close()
 
 
 def settings_path(web_path: str) -> str:
-    """/files/uploads/xxx -> 本地路径（供引擎读取）。"""
-    name = Path(web_path).name
-    if web_path.startswith("/files/outputs"):
-        return str(settings.OUTPUT_DIR / name)
-    return str(settings.UPLOAD_DIR / name)
+    for prefix, directory in (
+        ("/files/uploads/", settings.UPLOAD_DIR),
+        ("/files/outputs/", settings.OUTPUT_DIR),
+    ):
+        if web_path.startswith(prefix):
+            name = web_path.removeprefix(prefix)
+            if not name or Path(name).name != name:
+                break
+            path = directory / name
+            if path.is_file():
+                return str(path)
+    raise ValueError("图片文件不存在或路径无效")
 
 
 def to_web_path(local_path: str) -> str:
-    return f"/files/outputs/{Path(local_path).name}"
+    path = Path(local_path).resolve()
+    if (
+        path.parent != settings.OUTPUT_DIR.resolve()
+        or not path.is_file()
+        or not path.stat().st_size
+    ):
+        raise ValueError("生成引擎返回的图片文件无效")
+    return f"/files/outputs/{path.name}"

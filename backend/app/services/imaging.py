@@ -14,8 +14,8 @@ from ..core.config import settings
 def run_matting(image_path: str) -> tuple[str, bool]:
     """人像抠图。返回 (输出图 Web 路径, 是否 mock)。"""
     try:
-        from rembg import remove  # type: ignore
         from PIL import Image  # type: ignore
+        from rembg import remove  # type: ignore
 
         out_name = f"matting_{uuid.uuid4().hex[:8]}.png"
         out_path = settings.OUTPUT_DIR / out_name

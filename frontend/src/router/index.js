@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
 import TaskView from '../views/TaskView.vue'
 import WorksView from '../views/WorksView.vue'
+import { session } from '../api'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -12,4 +13,7 @@ const router = createRouter({
   ],
 })
 
+router.beforeEach((to) => {
+  if (to.path !== '/' && !session.loggedIn) return '/'
+})
 export default router

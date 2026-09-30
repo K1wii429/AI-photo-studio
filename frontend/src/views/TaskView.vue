@@ -1,74 +1,64 @@
 <script setup>
-// 任务页（F39）：轮询进度 → 展示结果 → 保存为作品（F26）
-// 成员A：可在此加 F24 前后对比、F23 参数微调入口
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import api from '../api'
+import api, { errorMessage } from '../api'
 
 const route = useRoute()
 const router = useRouter()
 const task = ref(null)
-const timer = ref(null)
 const saving = ref(false)
-
-async function poll() {
+const retrying = ref(false)
+const loadError = ref('')
+const labels = { pending: '排队中', running: '生成中', done: '已完成', failed: '失败' }
+let timer
+let revision = 0
+async function poll(current) {
   try {
     const { data } = await api.get(`/tasks/${route.params.id}`)
+    if (current !== revision) return
     task.value = data
-    if (data.status === 'done' || data.status === 'failed') clearInterval(timer.value)
-  } catch (e) {
-    ElMessage.error('任务查询失败')
-    clearInterval(timer.value)
+    loadError.value = ''
+    if (!['done', 'failed'].includes(data.status)) timer = setTimeout(() => poll(current), 2000)
+  } catch (error) {
+    if (current === revision) loadError.value = errorMessage(error, '任务查询失败，请重新加载')
   }
 }
-
+function reload() {
+  clearTimeout(timer)
+  poll(++revision)
+}
+async function retry() {
+  retrying.value = true
+  try {
+    const { data } = await api.post(`/tasks/${task.value.id}/retry`)
+    router.replace(`/tasks/${data.id}`)
+  } catch (error) { ElMessage.error(errorMessage(error)) }
+  finally { retrying.value = false }
+}
 async function saveWork() {
   saving.value = true
   try {
-    await api.post('/works', { task_id: Number(route.params.id), title: `作品 #${route.params.id}` })
+    await api.post('/works', { task_id: task.value.id, title: `作品 #${task.value.id}` })
     ElMessage.success('已保存到作品相册')
     router.push('/works')
-  } catch (e) {
-    ElMessage.error(e.response?.data?.detail || '保存失败')
-  } finally {
-    saving.value = false
-  }
+  } catch (error) { ElMessage.error(errorMessage(error)) }
+  finally { saving.value = false }
 }
-
-onMounted(() => {
-  poll()
-  timer.value = setInterval(poll, 2000)
-})
-onBeforeUnmount(() => clearInterval(timer.value))
+watch(() => route.params.id, () => { task.value = null; reload() }, { immediate: true })
+onBeforeUnmount(() => { revision++; clearTimeout(timer) })
 </script>
-
 <template>
-  <el-card v-if="task" header="生成任务">
-    <p>路线：{{ task.route === 'cloud' ? '云端（千问 API）' : '本地（扩散模型）' }}</p>
-    <el-progress :percentage="task.progress" :status="task.status === 'failed' ? 'exception' : undefined" />
-    <p>
-      状态：
-      <el-tag :type="task.status === 'done' ? 'success' : task.status === 'failed' ? 'danger' : 'info'">
-        {{ task.status }}
-      </el-tag>
-    </p>
+  <el-alert v-if="loadError" :title="loadError" type="error" :closable="false" />
+  <el-button v-if="loadError" @click="reload">重新加载</el-button>
+  <el-card v-if="task" :header="`生成任务 #${task.id}`">
+    <p>路线：{{ task.route === 'cloud' ? '云端 · Qwen API' : '本地 · 扩散模型' }}</p>
+    <el-alert v-if="task.mock" title="模拟生成：当前结果为原图副本，用于验证交互流程，不代表 AI 编辑效果。" type="warning" :closable="false" />
+    <el-progress :percentage="task.progress" :status="task.status === 'failed' ? 'exception' : task.status === 'done' ? 'success' : undefined" />
+    <p>状态：{{ labels[task.status] || task.status }}</p>
     <el-alert v-if="task.error" type="error" :title="task.error" :closable="false" />
-    <el-divider />
-    <el-row :gutter="12" v-if="task.results?.length">
-      <el-col v-for="r in task.results" :key="r" :span="8">
-        <el-image :src="r" fit="contain" style="width: 100%; height: 300px" :preview-src-list="task.results" />
-      </el-col>
-    </el-row>
-    <el-button
-      v-if="task.status === 'done'"
-      type="primary"
-      style="margin-top: 16px"
-      :loading="saving"
-      @click="saveWork"
-    >
-      保存为作品
-    </el-button>
+    <el-row :gutter="12" v-if="task.results?.length"><el-col v-for="r in task.results" :key="r" :xs="24" :md="8"><el-image :src="r" fit="contain" style="width: 100%; height: 300px" :preview-src-list="task.results" /></el-col></el-row>
+    <p><el-button v-if="task.status === 'done'" type="primary" :loading="saving" @click="saveWork">保存为作品</el-button><el-button v-if="task.status === 'failed'" type="primary" :loading="retrying" @click="retry">重试任务</el-button><el-button @click="router.push('/')">返回工作台</el-button></p>
   </el-card>
-  <el-empty v-else description="加载中…" />
+  <el-empty v-else-if="!loadError" description="正在加载任务…" />
 </template>

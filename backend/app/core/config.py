@@ -1,0 +1,45 @@
+"""核心配置：集中读取项目根目录 .env（见 .env.example）。"""
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# backend/ 目录（config.py 位于 backend/app/core/ 下，向上三级）
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=(BASE_DIR.parent / ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    # ---- 服务 ----
+    SECRET_KEY: str = "dev-only-secret-key-please-change-in-production-0123456789"
+    DATABASE_URL: str = f"sqlite:///{(BASE_DIR / 'app.db').as_posix()}"
+    TOKEN_EXPIRE_HOURS: int = 72
+
+    # ---- AI 引擎（F39 路由默认值：cloud | local）----
+    AI_DEFAULT_ROUTE: str = "cloud"
+
+    # ---- 云端引擎：阿里云百炼（成员C 实现 F37 时使用）----
+    DASHSCOPE_API_KEY: str = ""
+    QWEN_IMAGE_EDIT_MODEL: str = "qwen-image-edit-plus"
+    QWEN_TEXT_TO_IMAGE_MODEL: str = "qwen-image-2.0"
+    QWEN_VL_CHECK_MODEL: str = "qwen3-vl-plus"
+
+    # ---- 本地引擎：轻量扩散模型（成员B 实现 F38 时使用）----
+    LOCAL_DIFFUSION_MODEL: str = "stabilityai/sd-turbo"
+    LOCAL_DIFFUSION_DEVICE: str = "cpu"  # 有独显可改 cuda
+
+    # ---- 合规：原图上云前是否强制用户授权（需求文档隐私要求）----
+    REQUIRE_UPLOAD_CONSENT: bool = True
+
+    # ---- 存储目录 ----
+    UPLOAD_DIR: Path = BASE_DIR / "uploads"
+    OUTPUT_DIR: Path = BASE_DIR / "outputs"
+
+
+settings = Settings()
+settings.UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+settings.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)

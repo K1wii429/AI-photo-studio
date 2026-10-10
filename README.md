@@ -32,6 +32,11 @@ npm run dev
 - 分支：`main`（保护，PR 合入）← `dev` ← `feature/F编号-描述`
 - commit：`F07: 人脸质量检测接入VL模型`；一个功能编号一个 Issue + 一个 PR
 - PR 至少 1 人 review；`.env`、模型权重、大图片永不入库
+- **提交前自检**（CI 跑的就是这些命令，本地先过一遍就不会红叉）：
+  ```bash
+  cd backend && ruff check app && pytest -q   # 规则集见 backend/ruff.toml
+  cd frontend && npm run build
+  ```
 - 每周五 dev 联调，周会记录写 `docs/meetings/`
 
 ## 功能清单

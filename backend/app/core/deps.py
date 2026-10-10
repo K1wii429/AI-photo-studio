@@ -1,9 +1,8 @@
 """通用依赖：数据库会话、当前用户、管理员校验。"""
+import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
-
-import jwt
 
 from ..models import User
 from .database import SessionLocal
@@ -25,8 +24,8 @@ def get_current_user(
 ) -> User:
     try:
         payload = decode_token(token)
-    except jwt.PyJWTError:
-        raise HTTPException(status_code=401, detail="登录状态无效或已过期")
+    except jwt.PyJWTError as exc:
+        raise HTTPException(status_code=401, detail="登录状态无效或已过期") from exc
     user = db.get(User, int(payload["sub"]))
     if user is None:
         raise HTTPException(status_code=401, detail="用户不存在")

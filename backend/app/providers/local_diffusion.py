@@ -7,9 +7,6 @@
 
 未配置模型或推理库未安装时自动进入 mock 模式。
 """
-import shutil
-import uuid
-from pathlib import Path
 
 from ..core.config import settings
 from .base import ImageEditProvider

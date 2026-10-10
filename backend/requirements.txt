@@ -7,4 +7,5 @@ python-multipart>=0.0.9
 PyJWT>=2.8
 httpx>=0.27
 pytest>=8.0
-ruff>=0.4
+# 钉住版本：新版 ruff 默认规则集会变化，配合 backend/ruff.toml 保证 CI 稳定
+ruff==0.16.9

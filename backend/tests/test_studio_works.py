@@ -65,7 +65,7 @@ def test_template_category_and_asset_follow_active_catalog(client):
             db.commit()
             template_id = template.id
         url = '/files/templates/catalog-test.png'
-        assert client.get(url).status_code == 401
+        assert client.get(url).status_code == 200
         assert client.get(url, headers=headers).status_code == 200
         work = client.post('/api/works', headers=headers,
                            json={'task_id': task_id, 'result_index': 1}).json()

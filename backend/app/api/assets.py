@@ -12,18 +12,23 @@ from ..services.orchestrator import settings_path
 router = APIRouter(prefix='/files', tags=['assets'])
 
 
+@router.get('/templates/{name}')
+def template_image(name: str, db: Session = Depends(get_db)):
+    """上架模板图与公开模板列表保持一致；用户原图仍需鉴权。"""
+    if not name or name in ('.', '..') or '/' in name or '\\' in name:
+        raise HTTPException(404, '图片不存在')
+    path = f'/files/templates/{name}'
+    listed = db.query(Template).filter(Template.active.is_(True),
+                                       Template.image_path == path).first()
+    file = settings.TEMPLATE_DIR / name
+    if not listed or not file.is_file() or file.resolve().parent != settings.TEMPLATE_DIR.resolve():
+        raise HTTPException(404, '图片不存在')
+    return FileResponse(file, headers={'Cache-Control': 'no-store'})
+
+
 @router.get('/{kind}/{name}')
 def image(kind: str, name: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     path = f'/files/{kind}/{name}'
-    if kind == 'templates':
-        if not name or name in ('.', '..') or '/' in name or '\\' in name:
-            raise HTTPException(404, '图片不存在')
-        listed = db.query(Template).filter(Template.active.is_(True),
-                                           Template.image_path == path).first()
-        file = settings.TEMPLATE_DIR / name
-        if not listed or not file.is_file() or file.resolve().parent != settings.TEMPLATE_DIR.resolve():
-            raise HTTPException(404, '图片不存在')
-        return FileResponse(file, headers={'Cache-Control': 'private, no-store'})
     allowed = db.query(Photo).filter(Photo.user_id == user.id, Photo.path == path).first()
     if kind == 'outputs':
         allowed = allowed or db.query(Work).filter(

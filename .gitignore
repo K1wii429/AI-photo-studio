@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv-*/
 venv/
 *.egg-info/
 .pytest_cache/
@@ -17,12 +18,15 @@ dist/
 .env.*
 !.env.example
 
-# 数据与模型（体积大，走网盘/本地）
+# 运行期数据（上传原图/生成结果/本地数据库）
+backend/uploads/
+backend/outputs/
 *.db
 *.sqlite3
-uploads/
-outputs/
-models/
+
+# 模型权重（体积大，走网盘/本地）
+# 注意：绝不要写成 models/ —— 那样会连带忽略代码包 backend/app/models/
+backend/models/
 *.gguf
 *.safetensors
 

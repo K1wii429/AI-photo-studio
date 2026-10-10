@@ -28,4 +28,6 @@
 
 在 `backend/` 中运行 `python -m scripts.seed_member_c_templates`，脚本会验证 manifest 中每张图片的 SHA-256、格式和尺寸并导入当前配置的数据库。实跑首次导入学士服 13 张，第二次导入 0 张，新增职业照/写真后又导入 2 张；不会重新上架管理员已下架的模板。因原图不随 Git 提交，其他电脑运行导入前需先取得这 15 张原图并放到相同目录。
 
+为交接另在本机生成 `backend/template_assets/memberC-reference-images.zip`，仅含 manifest 中的 15 张合格原图，不含第 3 批不合格图片；已核对压缩包内成员及逐张 SHA-256。ZIP 大小 18,460,443 字节，SHA-256：`367c1a7cc1dfab0276e494ac17ef9ab7b8cdb3e485a0c5eb9df2fbd304ba52b4`。其他电脑可将 ZIP 解压到 `backend/template_assets/` 再运行导入命令。ZIP 位于 Git 忽略目录，未推送到仓库。
+
 模板图片数量已满足“10 张以上学士服照片，并有职业照与写真参考图”的素材要求，**仍待真实身份保持效果验收**。素材完成不代表毕业照或职业照生成效果已通过。

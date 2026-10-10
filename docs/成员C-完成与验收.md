@@ -2,7 +2,7 @@
 
 分支：studentC。姓名：张裼旭。功能范围：F17–F20、F23–F27、F37。
 
-已推送提交 `9b112e4` 到 `origin/studentC`；[草稿 PR #11](https://github.com/K1wii429/AI-photo-studio/pull/11) 指向 `dev`。功能 Issue：F17 [#1](https://github.com/K1wii429/AI-photo-studio/issues/1)、F18 [#2](https://github.com/K1wii429/AI-photo-studio/issues/2)、F19 [#3](https://github.com/K1wii429/AI-photo-studio/issues/3)、F20 [#4](https://github.com/K1wii429/AI-photo-studio/issues/4)、F23 [#5](https://github.com/K1wii429/AI-photo-studio/issues/5)、F24 [#6](https://github.com/K1wii429/AI-photo-studio/issues/6)、F25 [#7](https://github.com/K1wii429/AI-photo-studio/issues/7)、F26 [#8](https://github.com/K1wii429/AI-photo-studio/issues/8)、F27 [#9](https://github.com/K1wii429/AI-photo-studio/issues/9)、F37 [#10](https://github.com/K1wii429/AI-photo-studio/issues/10)。草稿 PR 尚未获组员 review，不能合并。
+已推送提交 `47e8fbb` 到 `origin/studentC`；[草稿 PR #11](https://github.com/K1wii429/AI-photo-studio/pull/11) 指向 `dev`。功能 Issue：F17 [#1](https://github.com/K1wii429/AI-photo-studio/issues/1)、F18 [#2](https://github.com/K1wii429/AI-photo-studio/issues/2)、F19 [#3](https://github.com/K1wii429/AI-photo-studio/issues/3)、F20 [#4](https://github.com/K1wii429/AI-photo-studio/issues/4)、F23 [#5](https://github.com/K1wii429/AI-photo-studio/issues/5)、F24 [#6](https://github.com/K1wii429/AI-photo-studio/issues/6)、F25 [#7](https://github.com/K1wii429/AI-photo-studio/issues/7)、F26 [#8](https://github.com/K1wii429/AI-photo-studio/issues/8)、F27 [#9](https://github.com/K1wii429/AI-photo-studio/issues/9)、F37 [#10](https://github.com/K1wii429/AI-photo-studio/issues/10)。草稿 PR 尚未获组员 review，不能合并。
 
 当前状态：**代码已进入联调，全部任务尚未验收完成**。2026-10-10 已用北京业务空间密钥做限量真实调用，结果见下；`qwen-image-edit-plus` 请求暂未成功，已加入仅在“模型不存在”错误时使用 `qwen-image-2.0` 的回退。控制台显示 Edit Plus 位于北京模型广场，默认业务空间的密钥权限为“全部”，因此不能将错误直接归因为未开通。用户已在控制台重置此前暴露的密钥，并仅在本地忽略的 `.env` 中配置新密钥。抠图真实联调已通过；15 张参考图已在本机筛选并导入模板库，其中 13 张学士服、1 张职业照、1 张写真。
 
@@ -14,8 +14,8 @@
 | F18–F20 | 职业照、写真、头像、毕业照场景指令；头像 512px 输出 | 场景指令、授权传递和多方案任务测试 | 真实身份保持、模板参考图效果 |
 | F23–F24 | 亮度/对比度/美颜预览、对比缩放、撤销重做、另存版本 | 图像编辑与历史测试；浏览器调整和版本保存 | 全参数视觉验收、移动端交互补充 |
 | F25 | n=1–4、结果选择、按 result_index 保存 | 保存第二方案测试及浏览器实操 | 真实模型多张独立结果 |
-| F26 | 分类、详情、改名、删除、重新编辑 | API 所有权/版本/清理/迁移测试；相册双版本 | 订单引用删除提示的页面验证 |
-| F27 | 高清、带水印分享、六寸排版、Web Share 降级 | 文件内容、尺寸、水印、鉴权测试 | 内置浏览器下载事件未捕获，继续核验浏览器下载/分享 |
+| F26 | 分类、详情、改名、删除、重新编辑 | API 所有权/版本/清理/迁移测试；相册双版本；隔离浏览器中订单引用删除显示错误且保留作品，普通作品删除后消失 | 更多分类和编辑版本边界 |
+| F27 | 高清、带水印分享、六寸排版、Web Share 降级 | 文件内容、尺寸、水印、鉴权测试；浏览器高清与分享图降级下载事件、Web Share 参数桩验证 | 真实系统分享面板与证件照页面排版下载 |
 | F37 | 编辑/文生图/VL 三接口、超时、重试、预算、受限下载；仅模型不存在时回退 | VL 和文生图真实成功；新密钥下 Edit Plus 失败后自动由 `qwen-image-2.0` 真实出图 | `qwen-image-edit-plus` 返回 Model not exist；需进一步核对服务端状态，指定三模型验收未完成 |
 
 ## 测试与页面证据
@@ -52,7 +52,9 @@ npm run build
 
 浏览器使用临时隔离数据库和公开许可 astronaut.jpg，不使用个人照片。已实操：登录、上传、质检、职业照三方案、选中第二张、保存并编辑、亮度/对比度、撤销/重做、改名、保存新版本、相册中看到原始与编辑版本。生成明确标注 mock。
 
-截图：[桌面编辑对比](verification/studentC/editor-desktop.png)。默认窄视口已观察到比较图改为上下排列，桌面宽度显示并排。高清下载 API 已返回 200，内置浏览器未捕获 download 事件，因此尚未记为完整页面下载通过。
+截图：[桌面编辑对比](verification/studentC/editor-desktop.png)。默认窄视口已观察到比较图改为上下排列，桌面宽度显示并排。
+
+2026-10-10 使用 Playwright CLI、隔离 SQLite 数据库、公开 astronaut fixture 和禁用真实云端密钥的 mock 路线，再次完成注册、上传、质检、生成、保存作品和详情页操作。浏览器高清下载事件捕获 `AI照相馆-1-hd.jpg`，文件 512×512、300 DPI、非空；强制关闭浏览器 `canShare` 能力后的降级下载事件捕获 `AI照相馆-1-share.jpg`，图上可见“AI照相馆”水印。模拟支持系统分享时，`navigator.share` 收到一个 `image/jpeg` 文件。浏览器原生系统分享面板仍未人工验收。隔离数据库中为作品 1 创建订单后，页面删除请求返回 409、显示“作品关联订单，请先通过订单/售后流程处理”并保留卡片；同图但无订单引用的作品 2 删除请求返回 200，卡片消失。该过程仅验证页面和 API，生成结果明确为 mock。
 
 ## 配置与真实验收命令
 
@@ -84,7 +86,7 @@ cd backend
 - 已安装本地 CPU 抠图依赖，在 Windows/Conda 环境预加载系统 MSVC 运行库，使用 `u2net` 真正抠图；公开 astronaut 测试图的三色小二寸输出均为 390×567、300 DPI、非 mock。仍需用人像样本核对抠图边缘效果。
 - 已取得并核对 15 张参考图（13 张学士服、1 张职业照、1 张写真），以 manifest 校验并导入本地模板表；重复导入 0 张。实际调用公开模板接口，三类分别返回 13、1、1 张，对应图片均返回 HTTP 200。来源、人工筛选与不合格批次见 `docs/成员C-模板素材清单.md`。原图在忽略目录，不随 Git 提交。
 - `qwen-image-edit-plus` 模型版本/服务端状态核查后的真实 demo；职业/写真/头像身份保持效果验收。
-- 完整浏览器下载与分享验证、剩余页面边界验证。
+- 真实系统分享面板、证件照六寸排版下载及剩余页面边界验证；浏览器高清下载、分享图降级下载和订单关联删除提示已通过。
 - PR 至少一名其他组员 review 后才能合并；当前仍为草稿。
 
 以上项完成前，本记录不代表成员 C 全部工作已完成。

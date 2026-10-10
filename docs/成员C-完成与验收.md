@@ -2,6 +2,8 @@
 
 分支：studentC。姓名：张裼旭。功能范围：F17–F20、F23–F27、F37。
 
+已推送提交 `9b112e4` 到 `origin/studentC`；[草稿 PR #11](https://github.com/K1wii429/AI-photo-studio/pull/11) 指向 `dev`。功能 Issue：F17 [#1](https://github.com/K1wii429/AI-photo-studio/issues/1)、F18 [#2](https://github.com/K1wii429/AI-photo-studio/issues/2)、F19 [#3](https://github.com/K1wii429/AI-photo-studio/issues/3)、F20 [#4](https://github.com/K1wii429/AI-photo-studio/issues/4)、F23 [#5](https://github.com/K1wii429/AI-photo-studio/issues/5)、F24 [#6](https://github.com/K1wii429/AI-photo-studio/issues/6)、F25 [#7](https://github.com/K1wii429/AI-photo-studio/issues/7)、F26 [#8](https://github.com/K1wii429/AI-photo-studio/issues/8)、F27 [#9](https://github.com/K1wii429/AI-photo-studio/issues/9)、F37 [#10](https://github.com/K1wii429/AI-photo-studio/issues/10)。草稿 PR 尚未获组员 review，不能合并。
+
 当前状态：**代码已进入联调，全部任务尚未验收完成**。百炼尚未开通（用户已确认），不能声称真实 Qwen 三模型调用成功；抠图环境与素材收集继续准备。
 
 ## 已实现的代码
@@ -69,6 +71,6 @@ cd backend
 - 当前已取得并核对 1 张学士服照片，记录见 `docs/成员C-模板素材清单.md`；其余素材尚未取得。
 - 三个真实千问模型 demo；职业/写真/头像真实效果验收。
 - 完整浏览器下载与分享验证、剩余页面边界验证。
-- GitHub 功能 Issue、面向 dev 的 PR 及至少一名成员 review。
+- PR 至少一名其他组员 review 后才能合并；当前仍为草稿。
 
 以上项完成前，本记录不代表成员 C 全部工作已完成。

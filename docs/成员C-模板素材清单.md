@@ -1,11 +1,31 @@
 # 成员 C 模板素材清单
 
-需求：至少 10 张不同的学士服毕业照照片，以及职业照、写真参考图。这里只统计已实际下载并检查的原始照片；同一照片的裁剪和变体不重复计数。图片文件放在本地 `backend/template_assets/`，Git 忽略该目录。
+2026-10-10 实际取得并逐张检查 **13 张不同的单人学士服参考照**：1 张来自 Pexels，12 张由北京百炼 `qwen-image-2.0` 文生图生成；另有 1 张职业照和 1 张自然写真参考图由内置 imagegen 生成。生成图片以独立结果保存；同一图片的裁剪或调色没有重复计数。完整文件哈希、模板名称与导入参数见 [`backend/template_manifest.json`](../backend/template_manifest.json)。原图保存在本机 Git 忽略的 `backend/template_assets/`；Git 中的联系图与缩略图仅供审核。
 
-| 序号 | 本地文件 | 来源与作者 | 图像核查 | 许可 | 状态 |
-|---|---|---|---|---|---|
-| 1 | `graduation-8093015.jpg` | [Pexels 图片页](https://www.pexels.com/photo/portrait-of-a-girl-in-graduation-gown-8093015/)，olia danilevich | JPEG，3890×5835，2,178,158 字节；SHA-256 `1c97776f2937fcf8b0455ce8de040d1715ea02d1aaa788bf2f3ce1ea9e2ae6ac`；人工查看确有学士帽、学士服 | [Pexels 许可](https://www.pexels.com/license/) | 已取得，未导入模板表 |
+| 本地文件 | 来源与用途 | 人工核查 | 权利说明 |
+|---|---|---|---|
+| `graduation-8093015.jpg` | [Pexels 图片页](https://www.pexels.com/photo/portrait-of-a-girl-in-graduation-gown-8093015/)，olia danilevich；学士服真实摄影参考 | 3890×5835，单人、学士帽与学士服；SHA-256 见清单 | [Pexels 许可](https://www.pexels.com/license/)；不把原人物说成项目生成成果 |
+| `graduation-ai-01-1.png` | 百炼 `qwen-image-2.0`，第 1 批第 1 张；蓝色学士服与校园 | 768×1152，单人正面半身、双肩完整 | AI 虚构人物；按[百炼服务协议](https://terms.alicdn.com/legal-agreement/terms/common_platform_service/20230728213935489/20230728213935489.html)作项目参考 |
+| `graduation-ai-01-2.png` | 同上，第 1 批第 2 张 | 768×1152，单人女性、帽穗可见 | 同上 |
+| `graduation-ai-01-3.png` | 同上，第 1 批第 3 张 | 768×1152，单人男性、正面清晰 | 同上 |
+| `graduation-ai-01-4.png` | 同上，第 1 批第 4 张 | 768×1152，单人男性、肩部完整 | 同上 |
+| `graduation-ai-02-1.png` | 百炼 `qwen-image-2.0`，第 2 批第 1 张；黑袍红披肩与校园走廊 | 768×1152，单人、服装完整 | AI 虚构人物；按百炼服务协议作项目参考 |
+| `graduation-ai-02-2.png` | 同上，第 2 批第 2 张 | 768×1152，单人、脸部清晰 | 同上 |
+| `graduation-ai-02-3.png` | 同上，第 2 批第 3 张 | 768×1152，单人、帽穗可见 | 同上 |
+| `graduation-ai-02-4.png` | 同上，第 2 批第 4 张 | 768×1152，单人、双肩完整 | 同上 |
+| `graduation-ai-04-1.png` | 百炼 `qwen-image-2.0`，第 4 批第 1 张；黑袍蓝披肩与校园 | 768×1152，单人女性、正面半身 | AI 虚构人物；按百炼服务协议作项目参考 |
+| `graduation-ai-04-2.png` | 同上，第 4 批第 2 张 | 768×1152，单人女性、服装清晰 | 同上 |
+| `graduation-ai-04-3.png` | 同上，第 4 批第 3 张 | 768×1152，单人女性、脸部无遮挡 | 同上 |
+| `graduation-ai-04-4.png` | 同上，第 4 批第 4 张 | 768×1152，单人女性、双肩完整 | 同上 |
+| `professional-ai-01.png` | 内置 imagegen；深色西装、灰色摄影棚职业照风格 | 1024×1536，虚构成年男性，单人正面半身；[审核缩略图](verification/studentC/professional-ai-01-preview.jpg) | AI 生成，仅作项目风格参考 |
+| `portrait-ai-01.png` | 内置 imagegen；花园暖光自然写真风格 | 1024×1536，虚构成年女性，单人正面半身；[审核缩略图](verification/studentC/portrait-ai-01-preview.jpg) | AI 生成，仅作项目风格参考 |
 
-在本地取得图片后，从 `backend/` 运行 `python -m scripts.seed_member_c_templates`，脚本会按 `template_manifest.json` 校验文件并将新参考图导入当前配置的数据库。重复运行不复制模板，也不会重新上架管理员已下架的模板。当前清单仅有 1 张，导入后仍不满足 10 张要求。
+缩略联系图：[蓝色学士服 4 张](verification/studentC/graduation-contact-01.jpg)、[黑袍红披肩 4 张](verification/studentC/graduation-contact-02.jpg)、[黑袍蓝披肩 4 张](verification/studentC/graduation-contact-04.jpg)。它们对应 12 个不同的 PNG 文件；SHA-256 均不相同。第 3 批 4 张出现多人或拼图，**未计数、未写入 manifest、未导入模板表**。
 
-待补：至少 9 张不同学士服照片，以及职业照和写真参考图。下载时记录作者、图片页、许可、文件校验值，并检查人物和服装是否适合作为风格参考。照片用于模板参考，不代表人物同意其肖像被展示为本项目生成成果。
+生成提示词概要：真实摄影风格、虚构的成年毕业生、单人正面半身、学士服和学士帽、校园背景、无遮挡；各批分别指定蓝袍、黑袍红披肩、黑袍蓝披肩。生成时设置 `n=4`、`size=768*1152`、`watermark=false`。这些参考图只用于服装与场景风格，不能当作真人肖像授权或身份保持的证据；产品界面将模板命名为“AI 学士服参考”。
+
+职业照最终生成提示词：`Use case: photorealistic-natural; fictional adult professional, single person, chest-up, charcoal business suit, neutral gray studio, soft light, no collage/text/watermark`。写真最终生成提示词：`Use case: photorealistic-natural; fictional adult woman, single person, waist-up, cream blouse, softly blurred botanical garden, warm natural light, no collage/text/watermark`。均使用内置 imagegen 工具，原图已复制到本机模板目录。
+
+在 `backend/` 中运行 `python -m scripts.seed_member_c_templates`，脚本会验证 manifest 中每张图片的 SHA-256、格式和尺寸并导入当前配置的数据库。实跑首次导入学士服 13 张，第二次导入 0 张，新增职业照/写真后又导入 2 张；不会重新上架管理员已下架的模板。因原图不随 Git 提交，其他电脑运行导入前需先取得这 15 张原图并放到相同目录。
+
+模板图片数量已满足“10 张以上学士服照片，并有职业照与写真参考图”的素材要求，**仍待真实身份保持效果验收**。素材完成不代表毕业照或职业照生成效果已通过。

@@ -4,7 +4,7 @@
 
 已推送提交 `9b112e4` 到 `origin/studentC`；[草稿 PR #11](https://github.com/K1wii429/AI-photo-studio/pull/11) 指向 `dev`。功能 Issue：F17 [#1](https://github.com/K1wii429/AI-photo-studio/issues/1)、F18 [#2](https://github.com/K1wii429/AI-photo-studio/issues/2)、F19 [#3](https://github.com/K1wii429/AI-photo-studio/issues/3)、F20 [#4](https://github.com/K1wii429/AI-photo-studio/issues/4)、F23 [#5](https://github.com/K1wii429/AI-photo-studio/issues/5)、F24 [#6](https://github.com/K1wii429/AI-photo-studio/issues/6)、F25 [#7](https://github.com/K1wii429/AI-photo-studio/issues/7)、F26 [#8](https://github.com/K1wii429/AI-photo-studio/issues/8)、F27 [#9](https://github.com/K1wii429/AI-photo-studio/issues/9)、F37 [#10](https://github.com/K1wii429/AI-photo-studio/issues/10)。草稿 PR 尚未获组员 review，不能合并。
 
-当前状态：**代码已进入联调，全部任务尚未验收完成**。2026-10-10 已用北京业务空间密钥做限量真实调用，结果见下；`qwen-image-edit-plus` 请求暂未成功，已加入仅在“模型不存在”错误时使用 `qwen-image-2.0` 的回退。控制台显示 Edit Plus 位于北京模型广场，默认业务空间的密钥权限为“全部”，因此不能将错误直接归因为未开通。用户已在控制台重置此前暴露的密钥，并仅在本地忽略的 `.env` 中配置新密钥。抠图真实联调已通过，素材继续准备。
+当前状态：**代码已进入联调，全部任务尚未验收完成**。2026-10-10 已用北京业务空间密钥做限量真实调用，结果见下；`qwen-image-edit-plus` 请求暂未成功，已加入仅在“模型不存在”错误时使用 `qwen-image-2.0` 的回退。控制台显示 Edit Plus 位于北京模型广场，默认业务空间的密钥权限为“全部”，因此不能将错误直接归因为未开通。用户已在控制台重置此前暴露的密钥，并仅在本地忽略的 `.env` 中配置新密钥。抠图真实联调已通过；15 张参考图已在本机筛选并导入模板库，其中 13 张学士服、1 张职业照、1 张写真。
 
 ## 已实现的代码
 
@@ -82,8 +82,7 @@ cd backend
 ## 未完成项
 
 - 已安装本地 CPU 抠图依赖，在 Windows/Conda 环境预加载系统 MSVC 运行库，使用 `u2net` 真正抠图；公开 astronaut 测试图的三色小二寸输出均为 390×567、300 DPI、非 mock。仍需用人像样本核对抠图边缘效果。
-- 10+ 张学士服毕业照素材、职业/写真参考及来源许可清单。
-- 当前已取得并核对 1 张学士服照片，记录见 `docs/成员C-模板素材清单.md`；其余素材尚未取得。
+- 已取得并核对 15 张参考图（13 张学士服、1 张职业照、1 张写真），以 manifest 校验并导入本地模板表；重复导入 0 张。实际调用公开模板接口，三类分别返回 13、1、1 张，对应图片均返回 HTTP 200。来源、人工筛选与不合格批次见 `docs/成员C-模板素材清单.md`。原图在忽略目录，不随 Git 提交。
 - `qwen-image-edit-plus` 模型版本/服务端状态核查后的真实 demo；职业/写真/头像身份保持效果验收。
 - 完整浏览器下载与分享验证、剩余页面边界验证。
 - PR 至少一名其他组员 review 后才能合并；当前仍为草稿。

@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import api, { errorMessage } from '../api'
 import PrivateImage from '../components/PrivateImage.vue'
+import { generationMode } from '../lib/generationMode'
 
 const route = useRoute()
 const router = useRouter()
@@ -54,7 +55,7 @@ onBeforeUnmount(() => { revision++; clearTimeout(timer) })
   <el-alert v-if="loadError" :title="loadError" type="error" :closable="false" />
   <el-button v-if="loadError" @click="reload">重新加载</el-button>
   <el-card v-if="task" :header="`生成任务 #${task.id}`">
-    <p>路线：{{ task.route === 'cloud' ? '云端 · Qwen API' : '本地 · 扩散模型' }}</p>
+    <p>路线：{{ generationMode(task.params?.category, task.route).label }}</p>
     <el-alert v-if="task.mock" title="模拟生成：当前结果为原图副本，用于验证交互流程，不代表 AI 编辑效果。" type="warning" :closable="false" />
     <el-progress :percentage="task.progress" :status="task.status === 'failed' ? 'exception' : task.status === 'done' ? 'success' : undefined" />
     <p>状态：{{ labels[task.status] || task.status }}</p>

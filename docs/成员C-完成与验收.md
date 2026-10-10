@@ -4,13 +4,13 @@
 
 已推送提交 `47e8fbb` 到 `origin/studentC`；[草稿 PR #11](https://github.com/K1wii429/AI-photo-studio/pull/11) 指向 `dev`。功能 Issue：F17 [#1](https://github.com/K1wii429/AI-photo-studio/issues/1)、F18 [#2](https://github.com/K1wii429/AI-photo-studio/issues/2)、F19 [#3](https://github.com/K1wii429/AI-photo-studio/issues/3)、F20 [#4](https://github.com/K1wii429/AI-photo-studio/issues/4)、F23 [#5](https://github.com/K1wii429/AI-photo-studio/issues/5)、F24 [#6](https://github.com/K1wii429/AI-photo-studio/issues/6)、F25 [#7](https://github.com/K1wii429/AI-photo-studio/issues/7)、F26 [#8](https://github.com/K1wii429/AI-photo-studio/issues/8)、F27 [#9](https://github.com/K1wii429/AI-photo-studio/issues/9)、F37 [#10](https://github.com/K1wii429/AI-photo-studio/issues/10)。草稿 PR 尚未获组员 review，不能合并。
 
-当前状态：**代码已进入联调，全部任务尚未验收完成**。2026-10-10 已用北京业务空间密钥做限量真实调用，结果见下；`qwen-image-edit-plus` 请求暂未成功，已加入仅在“模型不存在”错误时使用 `qwen-image-2.0` 的回退。控制台显示 Edit Plus 位于北京模型广场，默认业务空间的密钥权限为“全部”，因此不能将错误直接归因为未开通。用户已在控制台重置此前暴露的密钥，并仅在本地忽略的 `.env` 中配置新密钥。抠图真实联调已通过；15 张参考图已在本机筛选并导入模板库，其中 13 张学士服、1 张职业照、1 张写真。
+当前状态：**代码已进入联调，全部任务尚未验收完成**。2026-10-10 已用北京业务空间密钥做限量真实调用，结果见下；`qwen-image-edit-plus` 请求暂未成功，已加入仅在“模型不存在”错误时使用 `qwen-image-2.0` 的回退。控制台显示 Edit Plus 位于北京模型广场、密钥权限为“全部”；但该业务空间的模型授权查询接口不列出 Edit Plus，具体服务端原因尚待确认，不能将模型广场可见等同于可调用。用户已在控制台重置此前暴露的密钥，并仅在本地忽略的 `.env` 中配置新密钥。抠图真实联调已通过；15 张参考图已在本机筛选并导入模板库，其中 13 张学士服、1 张职业照、1 张写真。
 
 ## 已实现的代码
 
 | 功能 | 当前实现 | 已获得的证据 | 仍需验证 |
 |---|---|---|---|
-| F17 | 一寸/二寸/小二寸、白蓝红透明合成、六寸排版 | 像素、透明边缘、300 DPI、任务路径测试；真实 U2Net 小二寸三色输出 | 更多人像边缘效果与页面排版下载 |
+| F17 | 一寸/二寸/小二寸、白蓝红透明合成、六寸排版 | 像素、透明边缘、300 DPI、任务路径测试；真实 U2Net 小二寸三色输出；浏览器六寸排版下载 | 更多人像边缘效果 |
 | F18–F20 | 职业照、写真、头像、毕业照场景指令；头像 512px 输出 | 场景指令、授权传递和多方案任务测试 | 真实身份保持、模板参考图效果 |
 | F23–F24 | 亮度/对比度/美颜预览、对比缩放、撤销重做、另存版本 | 图像编辑与历史测试；浏览器调整和版本保存 | 全参数视觉验收、移动端交互补充 |
 | F25 | n=1–4、结果选择、按 result_index 保存 | 保存第二方案测试及浏览器实操 | 真实模型多张独立结果 |
@@ -22,14 +22,14 @@
 
 开发前基线：后端原有 16 项测试通过；前端 npm ci 后构建通过。
 
-2026-10-10 后端全量测试 51 项通过，Ruff 检查通过；前端编辑历史测试 1 项和 Vite 构建通过。模板图公开读取、下架失效、按模板分类保存作品及素材校验/重复导入已加入测试。模板导入命令在隔离数据库首次导入 1 张、再次导入 0 张。Windows ONNX Runtime 启动和模型不可用时的精确回退也有回归测试。
+2026-10-10 后端全量测试 52 项通过，Ruff 检查通过；前端编辑历史与生成路线测试 2 项和 Vite 构建通过。模板图公开读取、下架失效、按模板分类保存作品及素材校验/重复导入已加入测试。模板导入命令在隔离数据库首次导入 1 张、再次导入 0 张。Windows ONNX Runtime 启动和模型不可用时的精确回退也有回归测试。证件照任务现统一记录本地路线，模板选择同样生效，进行中也不会误标为模拟或云端；页面显示“本地 · 证件照抠图合成”。
 
 ```powershell
 cd backend
 .\.venv\Scripts\python.exe -m pytest -q
 .\.venv\Scripts\ruff.exe check app tests conftest.py
 cd ../frontend
-node --test src/lib/editHistory.test.js
+node --test src/lib/*.test.js
 npm run build
 ```
 
@@ -50,11 +50,15 @@ npm run build
 
 真实文生图首次返回的图片位于 `dashscope-0484.oss-accelerate.aliyuncs.com`，原下载白名单拒绝了该可信地址；已扩展仅允许该类阿里云加速域名并补回归测试。未记录签名下载链接或密钥。图片文件、每日预算库和 `.env` 不随 Git 提交。控制台核验：北京默认业务空间可搜索到 `qwen-image-edit-plus`，显示剩余免费额度，密钥权限为“全部”；先前关于“必须开通此模型”的判断已撤回。
 
+同日通过北京业务空间专属域名调用[官方只读模型授权接口](https://help.aliyun.com/zh/model-studio/list-model-permissions)：精确查询 `qwen-image-edit-plus`，`AUTHORIZED` 与 `AUTHORIZABLE` 两种范围均返回 HTTP 200、`success=true`、总数 0；模糊查询 `qwen-image` 时，`AUTHORIZABLE` 返回 10 个模型，包含 `qwen-image-2.0`，不含 Edit Plus。这能确认当前业务空间的授权列表没有该模型，不能单独证明是下线、业务空间差异还是其他服务端原因。今天的项目每日调用上限已用满，没有继续发起生成请求。
+
 浏览器使用临时隔离数据库和公开许可 astronaut.jpg，不使用个人照片。已实操：登录、上传、质检、职业照三方案、选中第二张、保存并编辑、亮度/对比度、撤销/重做、改名、保存新版本、相册中看到原始与编辑版本。生成明确标注 mock。
 
 截图：[桌面编辑对比](verification/studentC/editor-desktop.png)。默认窄视口已观察到比较图改为上下排列，桌面宽度显示并排。
 
 2026-10-10 使用 Playwright CLI、隔离 SQLite 数据库、公开 astronaut fixture 和禁用真实云端密钥的 mock 路线，再次完成注册、上传、质检、生成、保存作品和详情页操作。浏览器高清下载事件捕获 `AI照相馆-1-hd.jpg`，文件 512×512、300 DPI、非空；强制关闭浏览器 `canShare` 能力后的降级下载事件捕获 `AI照相馆-1-share.jpg`，图上可见“AI照相馆”水印。模拟支持系统分享时，`navigator.share` 收到一个 `image/jpeg` 文件。浏览器原生系统分享面板仍未人工验收。隔离数据库中为作品 1 创建订单后，页面删除请求返回 409、显示“作品关联订单，请先通过订单/售后流程处理”并保留卡片；同图但无订单引用的作品 2 删除请求返回 200，卡片消失。该过程仅验证页面和 API，生成结果明确为 mock。
+
+同一隔离账号再次执行证件照：公开 astronaut fixture 经真实本地抠图与蓝底小二寸合成，任务 `mock=false`；从页面保存证件照作品并点击“六寸排版下载”，浏览器捕获 `AI照相馆-2-sheet.jpg`，263880 字节、1795×1205、300 DPI，人工查看为四张小二寸蓝底照片及留白。[浏览器下载样张](verification/studentC/idphoto-six-inch-browser.jpg)。该结果不等同于官方证件照审核合格。
 
 ## 配置与真实验收命令
 
@@ -86,7 +90,7 @@ cd backend
 - 已安装本地 CPU 抠图依赖，在 Windows/Conda 环境预加载系统 MSVC 运行库，使用 `u2net` 真正抠图；公开 astronaut 测试图的三色小二寸输出均为 390×567、300 DPI、非 mock。仍需用人像样本核对抠图边缘效果。
 - 已取得并核对 15 张参考图（13 张学士服、1 张职业照、1 张写真），以 manifest 校验并导入本地模板表；重复导入 0 张。实际调用公开模板接口，三类分别返回 13、1、1 张，对应图片均返回 HTTP 200。来源、人工筛选与不合格批次见 `docs/成员C-模板素材清单.md`。原图在忽略目录，不随 Git 提交。
 - `qwen-image-edit-plus` 模型版本/服务端状态核查后的真实 demo；职业/写真/头像身份保持效果验收。
-- 真实系统分享面板、证件照六寸排版下载及剩余页面边界验证；浏览器高清下载、分享图降级下载和订单关联删除提示已通过。
+- 真实系统分享面板及剩余页面边界验证；浏览器高清下载、分享图降级下载、证件照六寸排版下载和订单关联删除提示已通过。
 - PR 至少一名其他组员 review 后才能合并；当前仍为草稿。
 
 以上项完成前，本记录不代表成员 C 全部工作已完成。

@@ -6,6 +6,7 @@ import api, { session, errorMessage } from '../api'
 import AccountPanel from '../components/AccountPanel.vue'
 import CameraCapture from '../components/CameraCapture.vue'
 import PrivateImage from '../components/PrivateImage.vue'
+import { generationMode } from '../lib/generationMode'
 
 const router = useRouter()
 const consent = ref(false)
@@ -32,7 +33,9 @@ const locked = computed(() => busy.value || checkingFile.value || !session.logge
 const visibleTemplates = computed(() => templates.value.filter((item) => !category.value || item.category === category.value))
 const categories = computed(() => [...new Set(['idphoto', 'professional', 'portrait', 'avatar', 'graduation', ...templates.value.map((item) => item.category)])])
 const categoryNames = { idphoto: '证件照', portrait: '写真', graduation: '毕业照', professional: '职业照', avatar: '头像', background: '背景' }
-const selectedMock = computed(() => routeInfo.value.find((item) => item.value === route.value)?.mock)
+const selectedCategory = computed(() => category.value || templates.value.find((item) => item.id === templateId.value)?.category || '')
+const currentMode = computed(() => generationMode(selectedCategory.value, route.value, routeInfo.value))
+const selectedMock = computed(() => currentMode.value.mock)
 
 function resetPhoto() {
   if (preview.value.startsWith('blob:')) URL.revokeObjectURL(preview.value)
@@ -130,7 +133,7 @@ async function submitTask() {
   const revision = sessionRevision
   try {
     const { data } = await api.post('/tasks', {
-      photo_id: photo.value.id, route: route.value, template_id: templateId.value,
+      photo_id: photo.value.id, route: currentMode.value.route, template_id: templateId.value,
       params: { instruction: instruction.value, spec: spec.value, category: category.value, n: count.value, background: background.value },
     })
     if (revision === sessionRevision) router.push(`/tasks/${data.id}`)
@@ -191,8 +194,9 @@ onBeforeUnmount(resetPhoto)
         </div>
         <el-form label-position="top">
           <el-form-item label="生成方案数量"><el-input-number v-model="count" :min="1" :max="4" :disabled="locked" /></el-form-item>
-          <el-form-item v-if="category === 'idphoto'" label="证件照底色"><el-radio-group v-model="background" :disabled="locked"><el-radio value="white">白底</el-radio><el-radio value="blue">蓝底</el-radio><el-radio value="red">红底</el-radio></el-radio-group><p>多方案依次尝试不同底色；第四方案调整光照。换底需要真实抠图服务。</p></el-form-item>
-          <el-form-item label="生成路线"><el-radio-group v-model="route" :disabled="locked"><el-radio value="cloud">云端 · Qwen API</el-radio><el-radio value="local">本地 · 扩散模型</el-radio></el-radio-group></el-form-item>
+          <el-form-item v-if="selectedCategory === 'idphoto'" label="证件照底色"><el-radio-group v-model="background" :disabled="locked"><el-radio value="white">白底</el-radio><el-radio value="blue">蓝底</el-radio><el-radio value="red">红底</el-radio></el-radio-group><p>多方案依次尝试不同底色；第四方案调整光照。换底需要真实抠图服务。</p></el-form-item>
+          <el-form-item v-if="selectedCategory !== 'idphoto'" label="生成路线"><el-radio-group v-model="route" :disabled="locked"><el-radio value="cloud">云端 · Qwen API</el-radio><el-radio value="local">本地 · 扩散模型</el-radio></el-radio-group></el-form-item>
+          <el-alert v-else title="证件照使用本地抠图与规格合成，不调用千问模型。" type="info" :closable="false" />
           <el-alert v-if="selectedMock" title="此路线当前为模拟模式：复制原图用于联调，尚无真实 AI 编辑效果。" type="warning" :closable="false" />
           <el-form-item label="编辑指令"><el-input v-model="instruction" type="textarea" :maxlength="2000" show-word-limit :disabled="locked" placeholder="例如：将背景换成校园，保持人物身份特征。留空则使用模板指令。" /></el-form-item>
           <el-button type="primary" :disabled="locked || !quality?.passed" :loading="busy" @click="submitTask">提交生成任务</el-button>

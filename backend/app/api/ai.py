@@ -57,15 +57,19 @@ def create_task(
     db: Session = Depends(get_db),
 ):
     photo = own_photo(db, user, body.photo_id)
-    selected = body.route or settings.AI_DEFAULT_ROUTE
-    provider = get_provider(selected)
-    if selected == "cloud" and not photo.consent:
-        raise HTTPException(403, "原图上云前必须取得授权，请重新上传并勾选授权")
+    template = None
     if body.template_id:
         template = db.get(Template, body.template_id)
         if template is None or not template.active:
             raise HTTPException(400, "模板不存在或已下架，请重新选择")
     params = body.params.model_dump(exclude_none=True)
+    if not params.get('category') and template:
+        params['category'] = template.category
+    id_photo = params.get('category') == 'idphoto'
+    selected = 'local' if id_photo else (body.route or settings.AI_DEFAULT_ROUTE)
+    provider = get_provider(selected)
+    if selected == "cloud" and not photo.consent:
+        raise HTTPException(403, "原图上云前必须取得授权，请重新上传并勾选授权")
     quality = inspect_photo(db, photo)
     if not quality["passed"]:
         raise HTTPException(400, "照片未通过质检：" + "；".join(quality["issues"]))
@@ -75,7 +79,7 @@ def create_task(
         route=selected,
         template_id=body.template_id,
         params=params,
-        mock=bool(provider.mock_mode),
+        mock=False if id_photo else bool(provider.mock_mode),
     )
     db.add(task)
     db.commit()

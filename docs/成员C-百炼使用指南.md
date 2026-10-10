@@ -32,7 +32,7 @@ cd E:\develop_self\aiCamera\backend
 
 - `qwen3-vl-plus`：真实质检已成功。
 - `qwen-image-2.0`：真实文生图和图像编辑已成功。
-- `qwen-image-edit-plus`：北京控制台能找到模型，显示免费额度，现有密钥权限为“全部”，但该模型别名和两个明确版本号的真实请求均返回 `Model not exist`。项目在这一种错误发生时自动回退到 `qwen-image-2.0`；其他错误不会自动换模型。此问题应向百炼支持提供**不含密钥**的地域、模型名、时间和请求 ID 进一步排查。
+- `qwen-image-edit-plus`：北京控制台能找到模型，显示免费额度，现有密钥权限为“全部”，但该模型别名和两个明确版本号的真实请求均返回 `Model not exist`。通过[官方只读模型授权接口](https://help.aliyun.com/zh/model-studio/list-model-permissions)查询当前业务空间时，Edit Plus 在 `AUTHORIZED` 与 `AUTHORIZABLE` 范围都返回 0 项；同一接口可列出 `qwen-image-2.0`。这说明控制台可见不等于当前空间可调用，具体服务端原因仍待百炼确认。项目仅在“模型不存在”错误时回退到 `qwen-image-2.0`；其他错误不会自动换模型。如需向百炼支持排查，应提供**不含密钥**的地域、业务空间、模型名、时间和请求 ID。
 
 回退后的职业照已经能生成，但公开 astronaut 样本的人物年龄观感发生了明显变化。因此目前只能确认“能出图”，不能确认“保持人物身份”已经达标。测试时可在控制台“模型监控”查看调用次数，在“费用用量”查看账单；项目还用 `CLOUD_DAILY_LIMIT` 限制每日尝试数量。
 

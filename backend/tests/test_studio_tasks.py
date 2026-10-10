@@ -3,7 +3,7 @@ from test_student1 import account, upload
 
 from app.core.config import settings
 from app.core.database import SessionLocal
-from app.models import Task
+from app.models import Task, Template
 
 
 def submit(client, category, **params):
@@ -20,6 +20,8 @@ def submit(client, category, **params):
 def test_id_photo_exact_spec_and_backgrounds(client, monkeypatch):
     from app.services import imaging
     def matting(path):
+        with SessionLocal() as db:
+            assert db.query(Task).order_by(Task.id.desc()).first().mock is False
         with Image.open(path) as image:
             fg = image.convert('RGBA')
             fg.putalpha(128)
@@ -29,6 +31,7 @@ def test_id_photo_exact_spec_and_backgrounds(client, monkeypatch):
     monkeypatch.setattr(imaging, 'run_matting', matting)
     task = submit(client, 'idphoto', spec='small_two_inch', background='blue', n=3)
     assert task['status'] == 'done' and task['mock'] is False
+    assert task['route'] == 'local'  # 证件照仅用本地抠图与合成，不调用云端模型。
     assert len(task['results']) == 3
     for path in task['results']:
         with Image.open(settings.OUTPUT_DIR / path.split('/')[-1]) as result:
@@ -40,6 +43,26 @@ def test_id_fails_honestly_if_matting_is_mock(client, monkeypatch):
     monkeypatch.setattr('app.services.imaging.run_matting', lambda path: (path, True))
     task = submit(client, 'idphoto', spec='one_inch', background='white')
     assert task['status'] == 'failed' and not task['results']
+
+
+def test_id_photo_template_uses_local_route_without_explicit_category(client, monkeypatch):
+    headers = account(client, 'id-template')
+    photo = upload(client, headers).json()
+    with SessionLocal() as db:
+        template = Template(name='证件照参考', category='idphoto', active=True)
+        db.add(template)
+        db.commit()
+        template_id = template.id
+    monkeypatch.setattr('app.api.ai.run_task', lambda task_id: None)
+    response = client.post('/api/tasks', headers=headers, json={
+        'photo_id': photo['id'], 'route': 'cloud', 'template_id': template_id,
+        'params': {},
+    })
+    assert response.status_code == 200
+    task = response.json()
+    assert task['route'] == 'local'
+    assert task['params']['category'] == 'idphoto'
+    assert task['mock'] is False
 
 
 def test_scenario_instruction_and_n_reach_provider(client, monkeypatch):

@@ -39,7 +39,7 @@ def run_task(task_id: int) -> None:
         if task.route == "cloud" and not photo.consent:
             raise ValueError("照片未获得上云授权")
         provider = get_provider(task.route)
-        task.mock = bool(provider.mock_mode)
+        task.mock = False if (task.params or {}).get('category') == 'idphoto' else bool(provider.mock_mode)
         task.progress = 40
         db.commit()
         results, task.mock = generate(

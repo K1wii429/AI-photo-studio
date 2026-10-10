@@ -1,0 +1,40 @@
+"""图片资源同样鉴权，避免公开静态地址绕过作品权限。"""
+
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import FileResponse
+from sqlalchemy.orm import Session
+
+from ..core.config import settings
+from ..core.deps import get_current_user, get_db
+from ..models import Photo, Task, Template, User, Work
+from ..services.orchestrator import settings_path
+
+router = APIRouter(prefix='/files', tags=['assets'])
+
+
+@router.get('/{kind}/{name}')
+def image(kind: str, name: str, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    path = f'/files/{kind}/{name}'
+    if kind == 'templates':
+        if not name or name in ('.', '..') or '/' in name or '\\' in name:
+            raise HTTPException(404, '图片不存在')
+        listed = db.query(Template).filter(Template.active.is_(True),
+                                           Template.image_path == path).first()
+        file = settings.TEMPLATE_DIR / name
+        if not listed or not file.is_file() or file.resolve().parent != settings.TEMPLATE_DIR.resolve():
+            raise HTTPException(404, '图片不存在')
+        return FileResponse(file, headers={'Cache-Control': 'private, no-store'})
+    allowed = db.query(Photo).filter(Photo.user_id == user.id, Photo.path == path).first()
+    if kind == 'outputs':
+        allowed = allowed or db.query(Work).filter(
+            Work.user_id == user.id, (Work.image_path == path) | (Work.source_path == path)
+        ).first()
+        allowed = allowed or any(path in (task.results or []) for task in
+                                 db.query(Task).filter(Task.user_id == user.id).all())
+    if kind not in ('uploads', 'outputs') or not allowed:
+        raise HTTPException(404, '图片不存在')
+    try:
+        file = settings_path(path)
+    except ValueError:
+        raise HTTPException(404, '图片不存在') from None
+    return FileResponse(file, headers={'Cache-Control': 'private, no-store'})

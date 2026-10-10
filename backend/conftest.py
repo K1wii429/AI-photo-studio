@@ -14,6 +14,14 @@ os.environ["OUTPUT_DIR"] = str(_root / "outputs")
 os.environ["DASHSCOPE_API_KEY"] = ""
 
 
+@pytest.fixture(scope="session", autouse=True)
+def release_database():
+    yield
+    from app.core.database import engine
+    engine.dispose()
+    _sandbox.cleanup()
+
+
 @pytest.fixture(autouse=True)
 def fresh_database():
     from app import models  # noqa: F401

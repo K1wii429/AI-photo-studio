@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from ..core.config import settings
 from ..core.deps import get_current_user, get_db
-from ..models import Task, Template, User
+from ..models import Photo, Task, Template, User
 from ..providers import get_provider
 from ..schemas import MattingOut, PhotoCheckIn, QualityOut, TaskCreateIn, TaskOut
 from ..services import imaging
@@ -29,6 +29,11 @@ def matting(
 ):
     photo = own_photo(db, user, body.photo_id)
     web_path, is_mock = imaging.run_matting(settings_path(photo.path))
+    # 鉴权资源入口需要持久化输出的归属，沿用照片表跟踪派生图片。
+    derived = Photo(user_id=user.id, filename=photo.filename, path=web_path,
+                    consent=photo.consent, status="matting", width=photo.width, height=photo.height)
+    db.add(derived)
+    db.commit()
     return MattingOut(image_path=web_path, mock=is_mock)
 
 

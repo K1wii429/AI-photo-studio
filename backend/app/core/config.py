@@ -27,6 +27,12 @@ class Settings(BaseSettings):
     QWEN_IMAGE_EDIT_MODEL: str = "qwen-image-edit-plus"
     QWEN_TEXT_TO_IMAGE_MODEL: str = "qwen-image-2.0"
     QWEN_VL_CHECK_MODEL: str = "qwen3-vl-plus"
+    DASHSCOPE_BASE_URL: str = "https://dashscope.aliyuncs.com/api/v1"
+    CLOUD_TIMEOUT: float = 120
+    CLOUD_MAX_RETRIES: int = 2
+    CLOUD_DAILY_LIMIT: int = 30
+    CLOUD_QUOTA_DB: Path = BASE_DIR / "cloud_usage.db"
+    TEMPLATE_DIR: Path = BASE_DIR / "template_assets"
 
     # ---- 本地引擎：轻量扩散模型（成员B 实现 F38 时使用）----
     LOCAL_DIFFUSION_MODEL: str = "stabilityai/sd-turbo"

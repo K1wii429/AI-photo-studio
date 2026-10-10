@@ -34,3 +34,14 @@ export function errorMessage(error, fallback = '操作失败，请稍后重试')
   return fallback
 }
 export default api
+
+export async function assetBlob(path) {
+  if (!path.startsWith('/files/')) throw new Error('图片地址无效')
+  return (await api.get(`${window.location.origin}${path}`, { responseType: 'blob' })).data
+}
+export function saveBlob(blob, filename) {
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url; anchor.download = filename; anchor.click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}

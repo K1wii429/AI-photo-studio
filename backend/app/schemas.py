@@ -53,8 +53,10 @@ class QualityOut(BaseModel):
 class TaskParams(BaseModel):
     model_config = ConfigDict(extra="forbid")
     instruction: str = Field(default="", max_length=2000)
-    spec: Literal["one_inch", "two_inch", "avatar", "portrait"] | None = None
-    category: str = Field(default="", max_length=50)
+    spec: Literal["one_inch", "two_inch", "small_two_inch", "avatar", "portrait"] | None = None
+    category: Literal["", "general", "idphoto", "professional", "portrait", "avatar",
+                      "graduation", "background"] = ""
+    background: Literal["white", "blue", "red"] = "white"
     strength: float | None = Field(default=None, ge=0, le=1)
     n: int = Field(default=1, ge=1, le=4)
 
@@ -89,8 +91,10 @@ class MattingOut(BaseModel):
 
 
 class WorkCreateIn(BaseModel):
-    task_id: int
-    title: str = "未命名作品"
+    model_config = ConfigDict(extra="forbid")
+    task_id: int = Field(gt=0)
+    title: str = Field(default="未命名作品", min_length=1, max_length=100)
+    result_index: int = Field(default=0, ge=0)
 
 
 class WorkOut(BaseModel):
@@ -100,6 +104,25 @@ class WorkOut(BaseModel):
     title: str
     image_path: str
     task_id: int | None
+    category: str = "general"
+    result_index: int = 0
+    edit_params: dict = Field(default_factory=dict)
+    source_path: str = ""
+    source_work_id: int | None = None
+
+
+class WorkUpdateIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str = Field(min_length=1, max_length=100)
+    category: Literal["general", "idphoto", "professional", "portrait", "avatar",
+                      "graduation", "background"] = "general"
+
+
+class EditParams(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    brightness: float = Field(default=1, ge=0.5, le=1.5, allow_inf_nan=False)
+    contrast: float = Field(default=1, ge=0.5, le=1.5, allow_inf_nan=False)
+    beauty: float = Field(default=0, ge=0, le=1, allow_inf_nan=False)
 
 
 class OrderCreateIn(BaseModel):
@@ -144,4 +167,4 @@ class PhotoCheckIn(BaseModel):
 
 
 class CropIn(PhotoCheckIn):
-    spec: Literal["one_inch", "two_inch", "avatar", "portrait"] = "one_inch"
+    spec: Literal["one_inch", "two_inch", "small_two_inch", "avatar", "portrait"] = "one_inch"

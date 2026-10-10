@@ -1,0 +1,74 @@
+# 成员 C 开发与验收记录
+
+分支：studentC。姓名：张裼旭。功能范围：F17–F20、F23–F27、F37。
+
+当前状态：**代码已进入联调，全部任务尚未验收完成**。百炼尚未开通（用户已确认），不能声称真实 Qwen 三模型调用成功；抠图环境与素材收集继续准备。
+
+## 已实现的代码
+
+| 功能 | 当前实现 | 已获得的证据 | 仍需验证 |
+|---|---|---|---|
+| F17 | 一寸/二寸/小二寸、白蓝红透明合成、六寸排版 | 像素、透明边缘、300 DPI、任务路径测试 | rembg 实际人像合成与页面排版下载 |
+| F18–F20 | 职业照、写真、头像、毕业照场景指令；头像 512px 输出 | 场景指令、授权传递和多方案任务测试 | 真实身份保持、模板参考图效果 |
+| F23–F24 | 亮度/对比度/美颜预览、对比缩放、撤销重做、另存版本 | 图像编辑与历史测试；浏览器调整和版本保存 | 全参数视觉验收、移动端交互补充 |
+| F25 | n=1–4、结果选择、按 result_index 保存 | 保存第二方案测试及浏览器实操 | 真实模型多张独立结果 |
+| F26 | 分类、详情、改名、删除、重新编辑 | API 所有权/版本/清理/迁移测试；相册双版本 | 订单引用删除提示的页面验证 |
+| F27 | 高清、带水印分享、六寸排版、Web Share 降级 | 文件内容、尺寸、水印、鉴权测试 | 内置浏览器下载事件未捕获，继续核验浏览器下载/分享 |
+| F37 | 编辑/文生图/VL 三接口、超时、重试、预算、受限下载 | 模型契约、并发预算和错误测试 | 三个真实模型 demo（需本地密钥） |
+
+## 测试与页面证据
+
+开发前基线：后端原有 16 项测试通过；前端 npm ci 后构建通过。
+
+2026-10-10 后端全量测试 46 项通过，Ruff 检查通过；前端编辑历史测试 1 项通过、Vite 构建通过。模板图鉴权读取、下架失效和按模板分类保存作品已加入测试。测试不能替代真实模型和真实抠图验收。
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\ruff.exe check app tests conftest.py
+cd ../frontend
+node --test src/lib/editHistory.test.js
+npm run build
+```
+
+前端构建和编辑历史测试已通过。Vite 提示现有主包超过 500 kB；不影响构建成功，后续仍可优化加载方式。当前 FastAPI/Starlette 测试客户端有 httpx 兼容弃用提示。
+
+浏览器使用临时隔离数据库和公开许可 astronaut.jpg，不使用个人照片。已实操：登录、上传、质检、职业照三方案、选中第二张、保存并编辑、亮度/对比度、撤销/重做、改名、保存新版本、相册中看到原始与编辑版本。生成明确标注 mock。
+
+截图：[桌面编辑对比](verification/studentC/editor-desktop.png)。默认窄视口已观察到比较图改为上下排列，桌面宽度显示并排。高清下载 API 已返回 200，内置浏览器未捕获 download 事件，因此尚未记为完整页面下载通过。
+
+## 配置与真实验收命令
+
+仅在根目录本地 `.env` 写入密钥。北京默认 `DASHSCOPE_BASE_URL=https://dashscope.aliyuncs.com/api/v1`；新加坡或业务空间域名需与密钥地域一致。配置每日预算 `CLOUD_DAILY_LIMIT`，失败尝试按预算计数，防止重试超支。
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m app.providers.cloud_demo edit --image "本人已授权照片的绝对路径" --consent --prompt "保持人物身份，生成职业形象照"
+.\.venv\Scripts\python.exe -m app.providers.cloud_demo text --prompt "自然明亮的职业人像摄影棚背景，不包含人物"
+.\.venv\Scripts\python.exe -m app.providers.cloud_demo quality --image "本人已授权照片的绝对路径" --consent
+```
+
+未配置时命令实际退出 2，并明确提示无法真实验收。不能将模拟命令结果或接口替身测试记为三个 demo 完成。
+
+生产 Provider 使用官方 HTTP 契约：已检查 DashScope 1.27.7 源码，其连接恢复分支会自动重发。为避免结果未知的生成请求再次计费，C 客户端自行控制传输，仅对明确 429/503 有界重试。SDK 已安装用于参考官方示例。
+
+参考：[百炼图像编辑](https://help.aliyun.com/zh/model-studio/qwen-image-edit-api)、[文生图](https://help.aliyun.com/zh/model-studio/qwen-image-api)、[rembg 官方项目](https://github.com/danielgatis/rembg)。
+
+## 协作接口变化
+
+- Work 请求增加 result_index，默认 0 保持兼容；响应增加类别、编辑参数和来源。
+- 已有 SQLite 作品表采用增量迁移，两次运行不破坏数据。
+- `/files/uploads`、`/files/outputs` 改为 Bearer 鉴权读取，前端 PrivateImage 获取 blob。订单交付地址也需带登录授权读取，不能作为公开分享链接。
+- F09 抠图结果新增照片归属记录，避免资源鉴权后本人无法读取派生图；没有替代 B 的抠图模型实现。
+- TaskParams 新增 small_two_inch/background；C 场景生成保留 A 的状态机及既有回归。
+
+## 未完成项
+
+- 真实抠图依赖/模型与证件照联调。
+- 10+ 张学士服毕业照素材、职业/写真参考及来源许可清单。
+- 当前已取得并核对 1 张学士服照片，记录见 `docs/成员C-模板素材清单.md`；其余素材尚未取得。
+- 三个真实千问模型 demo；职业/写真/头像真实效果验收。
+- 完整浏览器下载与分享验证、剩余页面边界验证。
+- GitHub 功能 Issue、面向 dev 的 PR 及至少一名成员 review。
+
+以上项完成前，本记录不代表成员 C 全部工作已完成。

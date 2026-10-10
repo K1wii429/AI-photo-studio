@@ -5,6 +5,7 @@ import { ElMessage } from 'element-plus'
 import api, { session, errorMessage } from '../api'
 import AccountPanel from '../components/AccountPanel.vue'
 import CameraCapture from '../components/CameraCapture.vue'
+import PrivateImage from '../components/PrivateImage.vue'
 
 const router = useRouter()
 const consent = ref(false)
@@ -16,6 +17,8 @@ const quality = ref(null)
 const route = ref('cloud')
 const routeInfo = ref([])
 const instruction = ref('')
+const count = ref(1)
+const background = ref('white')
 const busy = ref(false)
 const checkingFile = ref(false)
 const spec = ref('one_inch')
@@ -27,8 +30,8 @@ let sessionRevision = 0
 let fileRevision = 0
 const locked = computed(() => busy.value || checkingFile.value || !session.loggedIn)
 const visibleTemplates = computed(() => templates.value.filter((item) => !category.value || item.category === category.value))
-const categories = computed(() => [...new Set(templates.value.map((item) => item.category))])
-const categoryNames = { idphoto: '证件照', portrait: '肖像', graduation: '毕业照', professional: '职业照', avatar: '头像', background: '背景' }
+const categories = computed(() => [...new Set(['idphoto', 'professional', 'portrait', 'avatar', 'graduation', ...templates.value.map((item) => item.category)])])
+const categoryNames = { idphoto: '证件照', portrait: '写真', graduation: '毕业照', professional: '职业照', avatar: '头像', background: '背景' }
 const selectedMock = computed(() => routeInfo.value.find((item) => item.value === route.value)?.mock)
 
 function resetPhoto() {
@@ -128,7 +131,7 @@ async function submitTask() {
   try {
     const { data } = await api.post('/tasks', {
       photo_id: photo.value.id, route: route.value, template_id: templateId.value,
-      params: { instruction: instruction.value, spec: spec.value, category: category.value },
+      params: { instruction: instruction.value, spec: spec.value, category: category.value, n: count.value, background: background.value },
     })
     if (revision === sessionRevision) router.push(`/tasks/${data.id}`)
   } catch (error) { ElMessage.error(errorMessage(error)) }
@@ -152,7 +155,7 @@ onBeforeUnmount(resetPhoto)
       </el-card>
       <el-card v-if="preview" header="2. 质检与构图裁剪" class="panel">
         <div class="preview">
-          <img :src="preview" alt="待处理照片预览" />
+          <PrivateImage :src="preview" alt="待处理照片预览" fit="contain" style="width: 100%; height: 440px" />
           <div v-for="(face, i) in quality?.faces || []" :key="i" class="face-box" :style="{ left: `${face.x / quality.metrics.width * 100}%`, top: `${face.y / quality.metrics.height * 100}%`, width: `${face.width / quality.metrics.width * 100}%`, height: `${face.height / quality.metrics.height * 100}%` }" />
         </div>
         <template v-if="quality">
@@ -162,6 +165,7 @@ onBeforeUnmount(resetPhoto)
           <el-select v-model="spec" :disabled="locked" style="width: 240px">
             <el-option label="一寸 · 25×35mm / 295×413px" value="one_inch" />
             <el-option label="二寸 · 35×49mm / 413×579px" value="two_inch" />
+            <el-option label="小二寸 · 33×48mm / 390×567px" value="small_two_inch" />
             <el-option label="头像 · 512×512px" value="avatar" />
             <el-option label="肖像 · 600×800px" value="portrait" />
           </el-select>
@@ -179,13 +183,15 @@ onBeforeUnmount(resetPhoto)
         <div class="templates">
           <div v-for="t in visibleTemplates" :key="t.id" class="template-card" :class="{ selected: templateId === t.id }">
             <button class="template" :disabled="locked" @click="templateId = t.id" :aria-pressed="templateId === t.id">
-              <el-image v-if="t.image_path" :src="t.image_path" fit="contain" />
+              <PrivateImage v-if="t.image_path" :src="t.image_path" fit="contain" />
               <span>{{ t.name }}</span><small>{{ categoryNames[t.category] || t.category }}</small>
             </button>
             <el-button v-if="t.image_path" :disabled="locked" :aria-label="`预览 ${t.name}`" @click="previewTemplate = t">预览大图</el-button>
           </div>
         </div>
         <el-form label-position="top">
+          <el-form-item label="生成方案数量"><el-input-number v-model="count" :min="1" :max="4" :disabled="locked" /></el-form-item>
+          <el-form-item v-if="category === 'idphoto'" label="证件照底色"><el-radio-group v-model="background" :disabled="locked"><el-radio value="white">白底</el-radio><el-radio value="blue">蓝底</el-radio><el-radio value="red">红底</el-radio></el-radio-group><p>多方案依次尝试不同底色；第四方案调整光照。换底需要真实抠图服务。</p></el-form-item>
           <el-form-item label="生成路线"><el-radio-group v-model="route" :disabled="locked"><el-radio value="cloud">云端 · Qwen API</el-radio><el-radio value="local">本地 · 扩散模型</el-radio></el-radio-group></el-form-item>
           <el-alert v-if="selectedMock" title="此路线当前为模拟模式：复制原图用于联调，尚无真实 AI 编辑效果。" type="warning" :closable="false" />
           <el-form-item label="编辑指令"><el-input v-model="instruction" type="textarea" :maxlength="2000" show-word-limit :disabled="locked" placeholder="例如：将背景换成校园，保持人物身份特征。留空则使用模板指令。" /></el-form-item>
@@ -193,7 +199,7 @@ onBeforeUnmount(resetPhoto)
         </el-form>
       </el-card>
       <el-dialog :model-value="!!previewTemplate" :title="previewTemplate?.name" @close="previewTemplate = null" width="min(90vw, 700px)">
-        <el-image v-if="previewTemplate" :src="previewTemplate.image_path" fit="contain" style="width: 100%; max-height: 70vh" />
+        <PrivateImage v-if="previewTemplate" :src="previewTemplate.image_path" fit="contain" style="width: 100%; max-height: 70vh" />
       </el-dialog>
     </el-col>
   </el-row>

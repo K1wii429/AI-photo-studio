@@ -23,6 +23,7 @@ dist/
 uploads/
 outputs/
 models/
+backend/template_assets/
 *.gguf
 *.safetensors
 

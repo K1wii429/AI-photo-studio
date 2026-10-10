@@ -23,6 +23,9 @@ class User(Base):
     password_hash: Mapped[str] = mapped_column(String(200))
     # F31 RBAC：user（普通用户）/ staff（工作人员）/ admin（管理员）
     role: Mapped[str] = mapped_column(String(20), default="user")
+    # F02 个人资料（成员A 功能，合并 main 分支时并入）
+    display_name: Mapped[str] = mapped_column(String(50), default="")
+    email: Mapped[str] = mapped_column(String(120), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     photos: Mapped[list["Photo"]] = relationship(back_populates="user")
@@ -39,6 +42,10 @@ class Photo(Base):
     # 隐私合规：原图上云前授权开关（需求文档"隐私保护"条目）
     consent: Mapped[bool] = mapped_column(Boolean, default=False)
     status: Mapped[str] = mapped_column(String(20), default="uploaded")
+    # F06/F07 质检结果与尺寸（成员A 功能，合并 main 分支时并入）
+    width: Mapped[int] = mapped_column(Integer, default=0)
+    height: Mapped[int] = mapped_column(Integer, default=0)
+    quality: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     user: Mapped["User"] = relationship(back_populates="photos")
@@ -53,14 +60,17 @@ class Task(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     photo_id: Mapped[int] = mapped_column(ForeignKey("photos.id"))
     # cloud = 千问 API（F37）| local = 本地扩散模型（F38）
-    route: Mapped[str] = mapped_column(String(10), default="cloud")
+    route: Mapped[str] = mapped_column(String(20), default="cloud")
     template_id: Mapped[int | None] = mapped_column(ForeignKey("templates.id"), nullable=True)
-    params: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    # 恒为 dict（响应模型 TaskOut.params 依赖该不变量），缺省空字典
+    params: Mapped[dict] = mapped_column(JSON, default=dict)
     # pending → running → done / failed
-    status: Mapped[str] = mapped_column(String(20), default="pending")
+    status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
     progress: Mapped[int] = mapped_column(Integer, default=0)
     error: Mapped[str | None] = mapped_column(Text, nullable=True)
     results: Mapped[list | None] = mapped_column(JSON, nullable=True)
+    # 标记该任务是否走了 mock 引擎（外部服务未接入时的演示模式，F39）
+    mock: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

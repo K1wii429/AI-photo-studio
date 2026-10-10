@@ -9,3 +9,6 @@ httpx>=0.27
 pytest>=8.0
 # 钉住版本：新版 ruff 默认规则集会变化，配合 backend/ruff.toml 保证 CI 稳定
 ruff==0.16.9
+# 成员B：本地图像处理（F09 抠图 / F11 美颜 / F13 肤色光照）
+Pillow>=10.4
+opencv-python-headless>=4.10,<5

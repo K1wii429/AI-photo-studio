@@ -1,12 +1,14 @@
 """F01–F02 注册登录 + 个人资料（成员A）。"""
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ..core.deps import get_current_user, get_db
 from ..core.security import create_token, hash_password, verify_password
 from ..models import User
-from ..schemas import RegisterIn, TokenOut, UserOut
+from ..schemas import ProfileIn, RegisterIn, TokenOut, UserOut
 
 auth_router = APIRouter(prefix="/api/auth", tags=["auth"])
 users_router = APIRouter(prefix="/api/users", tags=["users"])
@@ -24,7 +26,11 @@ def register(data: RegisterIn, db: Session = Depends(get_db)):
         role="admin" if is_first else "user",
     )
     db.add(user)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="用户名已被占用") from None
     db.refresh(user)
     return user
 
@@ -39,4 +45,15 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get
 
 @users_router.get("/me", response_model=UserOut)
 def me(user: User = Depends(get_current_user)):
+    return user
+
+
+@users_router.put("/me", response_model=UserOut)
+def update_me(
+    body: ProfileIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    user.display_name = body.display_name.strip()
+    user.email = body.email.strip()
+    db.commit()
+    db.refresh(user)
     return user

@@ -1,4 +1,4 @@
-"""pytest 全局配置：测试使用独立的临时数据库，避免污染开发数据、也避免重复运行冲突。
+"""测试使用临时数据库和文件目录，绝不接触开发数据。
 
 必须在导入 app 之前设置环境变量（pydantic-settings 优先级：环境变量 > .env 文件 > 默认值）。
 """
@@ -6,8 +6,46 @@ import os
 import tempfile
 from pathlib import Path
 
-_TEST_DB = Path(tempfile.gettempdir()) / "ai_photo_studio_test.db"
-if _TEST_DB.exists():
-    _TEST_DB.unlink()
+import pytest
 
-os.environ["DATABASE_URL"] = f"sqlite:///{_TEST_DB.as_posix()}"
+_sandbox = tempfile.TemporaryDirectory(prefix="photo-studio-tests-", ignore_cleanup_errors=True)
+_root = Path(_sandbox.name)
+os.environ["DATABASE_URL"] = f"sqlite:///{_root / 'tests.db'}"
+os.environ["UPLOAD_DIR"] = str(_root / "uploads")
+os.environ["OUTPUT_DIR"] = str(_root / "outputs")
+# 强制 mock 模式：测试不调用真实千问 API、不产生费用
+os.environ["DASHSCOPE_API_KEY"] = ""
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _dispose_engine_at_exit():
+    """测试用完释放数据库连接。
+
+    Windows 上文件被占用时无法删除临时目录（WinError 32），
+    先 dispose 引擎可以释放锁，配合 ignore_cleanup_errors 双保险。
+    """
+    yield
+    from app.core.database import engine
+
+    engine.dispose()
+
+
+@pytest.fixture(autouse=True)
+def fresh_database():
+    """每个测试前重建全部表，保证用例之间互不污染。"""
+    from app import models  # noqa: F401
+    from app.core.database import Base, engine
+
+    Base.metadata.drop_all(engine)
+    Base.metadata.create_all(engine)
+    yield
+
+
+@pytest.fixture
+def client():
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    with TestClient(app) as client:
+        yield client

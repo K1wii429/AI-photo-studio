@@ -12,16 +12,23 @@
 
 ## 快速开始
 
-### 后端
-> 需要 **Python 3.11+**（代码使用了 `datetime.UTC`；CI 在 3.11 上验证）
+### 后端（需要 Python 3.11+）
+> 代码使用了 `datetime.UTC`，CI 在 Python 3.11 上验证。
 
+在项目根目录先复制配置：`cp .env.example .env`（Windows 使用 `copy`）。
+
+macOS/Linux：
 ```bash
 cd backend
-python -m venv .venv && .venv\Scripts\activate   # Windows
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-copy ..\.env.example .env                        # 填入 DASHSCOPE_API_KEY
-uvicorn app.main:app --reload                    # 打开 http://127.0.0.1:8000/docs
+uvicorn app.main:app --reload
 ```
+
+Windows：进入 backend 后使用 `py -3.11 -m venv .venv`，再执行 `.venv\Scripts\Activate.ps1`、`pip install -r requirements.txt` 和 `uvicorn app.main:app --reload`。
+
+接口文档：http://127.0.0.1:8000/docs 。配置读取仓库根目录 `.env`。
 
 ### 前端
 ```bash
@@ -40,6 +47,19 @@ npm run dev
   cd frontend && npm run build
   ```
 - 每周五 dev 联调，周会记录写 `docs/meetings/`
+
+## 实现状态
+
+### 成员A（F01–F08、F22、F39）
+账号注册登录与个人资料、拍摄上传与格式校验、真实本地质检、构图裁剪、模板筛选预览、双引擎任务交互已实现，数据库六表齐备。测试见 `backend/tests/test_student1.py`，验收说明见 [docs/学生1-完成与验收.md](docs/学生1-完成与验收.md)。
+
+### 成员B（F09–F16、F21、F38）
+本地图像处理（rembg 抠图 / OpenCV 美颜）与本地轻量扩散模型引擎（diffusers + SD-Turbo），进行中。
+
+### 成员C（F17–F27、F37）
+证件照、写真、头像生成与作品流程，千问 API 真实接入（qwen-image-edit-plus / qwen-image-2.0 / qwen3-vl-plus），分支 `studentC`，PR 待联调。
+
+> 外部服务未接入时框架处于 **mock 模式**（结果图会注明），验收中需注明模拟方式。
 
 ## 功能清单
 见 `docs/AI照相馆系统需求分析文档.docx`（F01–F36）与 `docs/AI照相馆-项目实施方案与分工.md`（F37–F39 + 39 项分配表）。

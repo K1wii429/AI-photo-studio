@@ -5,6 +5,9 @@
     uvicorn app.main:app --reload
 文档：http://127.0.0.1:8000/docs
 """
+
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -16,10 +19,27 @@ from .core.database import Base, engine
 
 Base.metadata.create_all(bind=engine)
 
+
+@asynccontextmanager
+async def lifespan(app):
+    # BackgroundTasks 不具备重启恢复能力，将中断任务标为失败供用户重试。
+    from .core.database import SessionLocal
+    from .models import Task
+
+    with SessionLocal() as db:
+        db.query(Task).filter(Task.status.in_(["pending", "running"])).update(
+            {"status": "failed", "error": "服务重启导致任务中断，请点击重试"},
+            synchronize_session=False,
+        )
+        db.commit()
+    yield
+
+
 app = FastAPI(
+    lifespan=lifespan,
     title="AI 照相馆 API",
     version="0.1.0",
-    description="课程项目骨架：双引擎（千问 API / 本地扩散模型）+ 六大业务模块",
+    description="AI 照相馆：照片质检、构图裁剪与双引擎任务管理",
 )
 
 app.add_middleware(

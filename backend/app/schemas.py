@@ -1,4 +1,7 @@
 """Pydantic 请求/响应模型（全部 API 的数据契约，第 1 周冻结 v1）。"""
+
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -18,6 +21,8 @@ class UserOut(BaseModel):
     id: int
     username: str
     role: str
+    display_name: str = ""
+    email: str = ""
 
 
 class PhotoOut(BaseModel):
@@ -28,6 +33,9 @@ class PhotoOut(BaseModel):
     path: str
     consent: bool
     status: str
+    width: int
+    height: int
+    quality: dict | None = None
 
 
 class QualityOut(BaseModel):
@@ -35,15 +43,27 @@ class QualityOut(BaseModel):
 
     passed: bool
     face_count: int = 0
-    issues: list[str] = []
+    issues: list[str] = Field(default_factory=list)
+    faces: list[dict[str, int]] = Field(default_factory=list)
+    metrics: dict[str, float] = Field(default_factory=dict)
+    method: str = "opencv"
     mock: bool = False
 
 
+class TaskParams(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    instruction: str = Field(default="", max_length=2000)
+    spec: Literal["one_inch", "two_inch", "avatar", "portrait"] | None = None
+    category: str = Field(default="", max_length=50)
+    strength: float | None = Field(default=None, ge=0, le=1)
+    n: int = Field(default=1, ge=1, le=4)
+
+
 class TaskCreateIn(BaseModel):
-    photo_id: int
-    route: str | None = None  # cloud | local，缺省用配置默认
-    template_id: int | None = None
-    params: dict = {}
+    photo_id: int = Field(gt=0)
+    route: Literal["cloud", "local"] | None = None  # cloud | local，缺省用配置默认
+    template_id: int | None = Field(default=None, gt=0)
+    params: TaskParams = Field(default_factory=TaskParams)
 
 
 class TaskOut(BaseModel):
@@ -55,6 +75,10 @@ class TaskOut(BaseModel):
     progress: int
     error: str | None = None
     results: list | None = None
+    mock: bool = False
+    photo_id: int
+    template_id: int | None = None
+    params: dict = Field(default_factory=dict)
 
 
 class MattingOut(BaseModel):
@@ -108,3 +132,16 @@ class TemplateOut(BaseModel):
     image_path: str
     prompt_hint: str
     active: bool
+
+
+class ProfileIn(BaseModel):
+    display_name: str = Field(default="", max_length=50)
+    email: str = Field(default="", max_length=120, pattern=r"^$|^[^\s@]+@[^\s@]+\.[^\s@]+$")
+
+
+class PhotoCheckIn(BaseModel):
+    photo_id: int = Field(gt=0)
+
+
+class CropIn(PhotoCheckIn):
+    spec: Literal["one_inch", "two_inch", "avatar", "portrait"] = "one_inch"

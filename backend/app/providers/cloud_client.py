@@ -1,5 +1,6 @@
 """百炼 HTTP 调用、并发安全的每日预算和受限结果下载。"""
 
+import re
 import sqlite3
 import time
 from contextlib import closing
@@ -11,6 +12,10 @@ import httpx
 from ..core.config import settings
 
 MAX_DOWNLOAD = 20 * 1024 * 1024
+
+
+class ModelUnavailableError(ValueError):
+    """The requested model is unavailable while the credential remains valid."""
 
 
 class CloudClient:
@@ -39,7 +44,14 @@ class CloudClient:
             timeout=settings.CLOUD_TIMEOUT,
         )
         if response.status_code != 200:
-            return {'status_code': response.status_code}
+            try:
+                error = response.json()
+            except ValueError:
+                error = {}
+            model_missing = (isinstance(error, dict)
+                             and error.get('code') == 'InvalidParameter'
+                             and str(error.get('message', '')).strip() == 'Model not exist.')
+            return {'status_code': response.status_code, 'model_missing': model_missing}
         return {**response.json(), 'status_code': 200}
 
     def call(self, model, messages, **parameters):
@@ -58,6 +70,8 @@ class CloudClient:
                 continue
             if status in (401, 403):
                 raise ValueError('云端认证或权限失败，请检查地域与密钥配置')
+            if response.get('model_missing'):
+                raise ModelUnavailableError('所选模型当前不可调用，请核对地域、模型版本与业务空间')
             if status == 429:
                 raise ValueError('云端请求受限，请稍后再试')
             raise ValueError('云端请求被拒绝，请检查模型、参数及内容审核要求')
@@ -66,8 +80,10 @@ class CloudClient:
     def download(self, url):
         parsed = urlparse(url)
         host = parsed.hostname or ''
-        if not (parsed.scheme == 'https' and host.startswith('dashscope-result')
-                and host.endswith('.aliyuncs.com') and parsed.port in (None, 443)
+        result_host = host.startswith('dashscope-result') and host.endswith('.aliyuncs.com')
+        accelerated_host = re.fullmatch(r'dashscope-[0-9]+\.oss-accelerate\.aliyuncs\.com', host)
+        if not (parsed.scheme == 'https' and (result_host or accelerated_host)
+                and parsed.port in (None, 443)
                 and not parsed.username and not parsed.password):
             raise ValueError('云端返回了不受信任的图片下载地址')
         chunks, total = [], 0

@@ -4,25 +4,25 @@
 
 已推送提交 `9b112e4` 到 `origin/studentC`；[草稿 PR #11](https://github.com/K1wii429/AI-photo-studio/pull/11) 指向 `dev`。功能 Issue：F17 [#1](https://github.com/K1wii429/AI-photo-studio/issues/1)、F18 [#2](https://github.com/K1wii429/AI-photo-studio/issues/2)、F19 [#3](https://github.com/K1wii429/AI-photo-studio/issues/3)、F20 [#4](https://github.com/K1wii429/AI-photo-studio/issues/4)、F23 [#5](https://github.com/K1wii429/AI-photo-studio/issues/5)、F24 [#6](https://github.com/K1wii429/AI-photo-studio/issues/6)、F25 [#7](https://github.com/K1wii429/AI-photo-studio/issues/7)、F26 [#8](https://github.com/K1wii429/AI-photo-studio/issues/8)、F27 [#9](https://github.com/K1wii429/AI-photo-studio/issues/9)、F37 [#10](https://github.com/K1wii429/AI-photo-studio/issues/10)。草稿 PR 尚未获组员 review，不能合并。
 
-当前状态：**代码已进入联调，全部任务尚未验收完成**。百炼尚未开通（用户已确认），不能声称真实 Qwen 三模型调用成功；抠图环境与素材收集继续准备。
+当前状态：**代码已进入联调，全部任务尚未验收完成**。2026-10-10 已用北京业务空间密钥做限量真实调用，结果见下；`qwen-image-edit-plus` 请求暂未成功，已加入仅在“模型不存在”错误时使用 `qwen-image-2.0` 的回退。控制台显示 Edit Plus 位于北京模型广场，默认业务空间的密钥权限为“全部”，因此不能将错误直接归因为未开通。用户已在控制台重置此前暴露的密钥，并仅在本地忽略的 `.env` 中配置新密钥。抠图真实联调已通过，素材继续准备。
 
 ## 已实现的代码
 
 | 功能 | 当前实现 | 已获得的证据 | 仍需验证 |
 |---|---|---|---|
-| F17 | 一寸/二寸/小二寸、白蓝红透明合成、六寸排版 | 像素、透明边缘、300 DPI、任务路径测试 | rembg 实际人像合成与页面排版下载 |
+| F17 | 一寸/二寸/小二寸、白蓝红透明合成、六寸排版 | 像素、透明边缘、300 DPI、任务路径测试；真实 U2Net 小二寸三色输出 | 更多人像边缘效果与页面排版下载 |
 | F18–F20 | 职业照、写真、头像、毕业照场景指令；头像 512px 输出 | 场景指令、授权传递和多方案任务测试 | 真实身份保持、模板参考图效果 |
 | F23–F24 | 亮度/对比度/美颜预览、对比缩放、撤销重做、另存版本 | 图像编辑与历史测试；浏览器调整和版本保存 | 全参数视觉验收、移动端交互补充 |
 | F25 | n=1–4、结果选择、按 result_index 保存 | 保存第二方案测试及浏览器实操 | 真实模型多张独立结果 |
 | F26 | 分类、详情、改名、删除、重新编辑 | API 所有权/版本/清理/迁移测试；相册双版本 | 订单引用删除提示的页面验证 |
 | F27 | 高清、带水印分享、六寸排版、Web Share 降级 | 文件内容、尺寸、水印、鉴权测试 | 内置浏览器下载事件未捕获，继续核验浏览器下载/分享 |
-| F37 | 编辑/文生图/VL 三接口、超时、重试、预算、受限下载 | 模型契约、并发预算和错误测试 | 三个真实模型 demo（需本地密钥） |
+| F37 | 编辑/文生图/VL 三接口、超时、重试、预算、受限下载；仅模型不存在时回退 | VL 和文生图真实成功；新密钥下 Edit Plus 失败后自动由 `qwen-image-2.0` 真实出图 | `qwen-image-edit-plus` 返回 Model not exist；需进一步核对服务端状态，指定三模型验收未完成 |
 
 ## 测试与页面证据
 
 开发前基线：后端原有 16 项测试通过；前端 npm ci 后构建通过。
 
-2026-10-10 后端全量测试 47 项通过，Ruff 检查通过；前端编辑历史测试 1 项和 Vite 构建通过。模板图公开读取、下架失效、按模板分类保存作品及素材校验/重复导入已加入测试。模板导入命令在隔离数据库首次导入 1 张、再次导入 0 张。测试不能替代真实模型和真实抠图验收。
+2026-10-10 后端全量测试 51 项通过，Ruff 检查通过；前端编辑历史测试 1 项和 Vite 构建通过。模板图公开读取、下架失效、按模板分类保存作品及素材校验/重复导入已加入测试。模板导入命令在隔离数据库首次导入 1 张、再次导入 0 张。Windows ONNX Runtime 启动和模型不可用时的精确回退也有回归测试。
 
 ```powershell
 cd backend
@@ -34,6 +34,21 @@ npm run build
 ```
 
 前端构建和编辑历史测试已通过。Vite 提示现有主包超过 500 kB；不影响构建成功，后续仍可优化加载方式。当前 FastAPI/Starlette 测试客户端有 httpx 兼容弃用提示。
+
+### 2026-10-10 真实云端调用记录
+
+首次调用使用截图中北京业务空间专属 DashScope 地址和用户提供的工作空间密钥，进程内临时配置、不写入文件；关闭自动重试。此后用户轮换密钥并写入仅在本机存在的 `.env`，追加验证。每日预算库计入失败尝试，以免超出项目设置的上限。
+
+| 动作 | 模型 | 结果 |
+|---|---|---|
+| 人脸质检 | `qwen3-vl-plus` | 真实返回 `passed=true, face_count=1, issues=[]`，测试图为仓库公开 astronaut fixture |
+| 文生图 | `qwen-image-2.0` | 真实生成 1024×1024 PNG，已下载并人工查看为无人摄影棚背景；本地文件 `backend/outputs/cloud_0f4ba9a26e0d4b69baa75bfe20fa2b00.png`，SHA-256 `971235ef6acf99c1931f7f0de00cc2de8e175e0745567f03ff3ad07a86ca283e` |
+| 指定图像编辑 | `qwen-image-edit-plus` | 当前业务空间 HTTP 404，错误码 `InvalidParameter`，服务信息 `Model not exist.`；不能记为成功 |
+| 替代图像编辑 | `qwen-image-2.0` | 真实生成 1024×1024 PNG，文件 `backend/outputs/cloud_5b68a57c40f24f1f97164df61bafa51b.png`，SHA-256 `5ed1c926d9a58ff5fcf252a070bab9c4bcfa11b6afbc662b5bfa5106a564cd92`；人工查看服装/背景已改变，但年龄观感与原图有差异，身份保持尚未通过 |
+| 新密钥验证 | `qwen3-vl-plus` | 公开 astronaut fixture 质检真实成功，`mock=false` |
+| 自动回退验证 | `qwen-image-edit-plus` → `qwen-image-2.0` | Edit Plus 别名、两个明确版本号及北京旧域名均返回 Model not exist；启用精确回退后真实编辑成功，输出 `backend/outputs/cloud_a7fb7a66487443069842bf6d45775db6.png`；人工查看商务服装已出现，但年龄与原图明显不同，身份保持仍不合格 |
+
+真实文生图首次返回的图片位于 `dashscope-0484.oss-accelerate.aliyuncs.com`，原下载白名单拒绝了该可信地址；已扩展仅允许该类阿里云加速域名并补回归测试。未记录签名下载链接或密钥。图片文件、每日预算库和 `.env` 不随 Git 提交。控制台核验：北京默认业务空间可搜索到 `qwen-image-edit-plus`，显示剩余免费额度，密钥权限为“全部”；先前关于“必须开通此模型”的判断已撤回。
 
 浏览器使用临时隔离数据库和公开许可 astronaut.jpg，不使用个人照片。已实操：登录、上传、质检、职业照三方案、选中第二张、保存并编辑、亮度/对比度、撤销/重做、改名、保存新版本、相册中看到原始与编辑版本。生成明确标注 mock。
 
@@ -50,7 +65,7 @@ cd backend
 .\.venv\Scripts\python.exe -m app.providers.cloud_demo quality --image "本人已授权照片的绝对路径" --consent
 ```
 
-未配置时命令实际退出 2，并明确提示无法真实验收。不能将模拟命令结果或接口替身测试记为三个 demo 完成。
+未配置时命令实际退出 2，并明确提示无法真实验收。命令会显示实际使用的编辑模型；目前指定 Edit Plus 模型服务仍返回 Model not exist，不能将回退模型或 mock 结果记为三个指定模型全部完成。
 
 生产 Provider 使用官方 HTTP 契约：已检查 DashScope 1.27.7 源码，其连接恢复分支会自动重发。为避免结果未知的生成请求再次计费，C 客户端自行控制传输，仅对明确 429/503 有界重试。SDK 已安装用于参考官方示例。
 
@@ -66,10 +81,10 @@ cd backend
 
 ## 未完成项
 
-- 真实抠图依赖/模型与证件照联调。
+- 已安装本地 CPU 抠图依赖，在 Windows/Conda 环境预加载系统 MSVC 运行库，使用 `u2net` 真正抠图；公开 astronaut 测试图的三色小二寸输出均为 390×567、300 DPI、非 mock。仍需用人像样本核对抠图边缘效果。
 - 10+ 张学士服毕业照素材、职业/写真参考及来源许可清单。
 - 当前已取得并核对 1 张学士服照片，记录见 `docs/成员C-模板素材清单.md`；其余素材尚未取得。
-- 三个真实千问模型 demo；职业/写真/头像真实效果验收。
+- `qwen-image-edit-plus` 模型版本/服务端状态核查后的真实 demo；职业/写真/头像身份保持效果验收。
 - 完整浏览器下载与分享验证、剩余页面边界验证。
 - PR 至少一名其他组员 review 后才能合并；当前仍为草稿。
 

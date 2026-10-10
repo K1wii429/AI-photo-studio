@@ -26,7 +26,7 @@ def main(argv=None):
     try:
         if args.action == 'edit':
             result = provider.edit_image(args.image, args.prompt, {'n': args.n, 'consent': True})
-            model = provider.edit_model
+            model = provider.last_edit_model
         elif args.action == 'text':
             result = provider.text_to_image(args.prompt, {'n': args.n})
             model = provider.t2i_model

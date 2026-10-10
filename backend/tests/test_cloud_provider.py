@@ -43,6 +43,39 @@ def test_real_edit_downloads_all_results(monkeypatch, tmp_path):
     assert Image.open(paths[0]).getpixel((0, 0)) != Image.open(paths[1]).getpixel((0, 0))
 
 
+def test_edit_falls_back_only_when_primary_model_is_unavailable(monkeypatch, tmp_path):
+    from app.providers.cloud_client import ModelUnavailableError
+
+    monkeypatch.setattr(settings, 'DASHSCOPE_API_KEY', 'unit-test-key')
+    source = tmp_path / 'face.jpg'
+    Image.new('RGB', (512, 512), 'white').save(source)
+    provider = DashScopeProvider()
+    calls = []
+
+    def request(model, messages, **parameters):
+        calls.append(model)
+        if model == provider.edit_model:
+            raise ModelUnavailableError('model unavailable')
+        return {'output': {'choices': [{'message': {'content': [
+            {'image': 'https://dashscope-result.oss-cn-beijing.aliyuncs.com/a.png'},
+        ]}}]}}
+
+    image = io.BytesIO()
+    Image.new('RGB', (512, 512), 'blue').save(image, 'PNG')
+    monkeypatch.setattr(provider.client, 'call', request)
+    monkeypatch.setattr(provider.client, 'download', lambda _: image.getvalue())
+    paths = provider.edit_image(str(source), '职业形象', {'n': 1, 'consent': True})
+    assert len(paths) == 1
+    assert calls == [settings.QWEN_IMAGE_EDIT_MODEL, settings.QWEN_IMAGE_FALLBACK_MODEL]
+    assert provider.last_edit_model == settings.QWEN_IMAGE_FALLBACK_MODEL
+
+    calls.clear()
+    monkeypatch.setattr(provider.client, 'call', lambda *a, **kw: (_ for _ in ()).throw(
+        ValueError('云端连接异常')))
+    with pytest.raises(ValueError, match='云端连接异常'):
+        provider.edit_image(str(source), '职业形象', {'n': 1, 'consent': True})
+
+
 def test_real_rejects_missing_consent_without_network(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, 'DASHSCOPE_API_KEY', 'unit-test-key')
     source = tmp_path / 'face.jpg'
@@ -122,10 +155,25 @@ def test_wire_request_has_bounded_timeout_and_parameters(monkeypatch):
     assert captured['url'].endswith('/services/aigc/multimodal-generation/generation')
 
 
-def test_demo_refuses_mock_as_real_validation(capsys):
+def test_model_missing_has_actionable_error(monkeypatch, tmp_path):
+    import httpx
+
+    from app.providers.cloud_client import CloudClient
+
+    monkeypatch.setattr(settings, 'CLOUD_QUOTA_DB', tmp_path / 'quota.db')
+    monkeypatch.setattr('app.providers.cloud_client.httpx.post',
+                        lambda *a, **kw: httpx.Response(404, json={
+                            'code': 'InvalidParameter', 'message': 'Model not exist.'
+                        }))
+    with pytest.raises(ValueError, match='模型当前不可调用'):
+        CloudClient('unit-test-key').call('qwen-image-edit-plus', [])
+
+
+def test_demo_refuses_mock_as_real_validation(capsys, monkeypatch):
     import importlib.util
     assert importlib.util.find_spec('app.providers.cloud_demo'), '真实云端演示命令尚未实现'
     from app.providers.cloud_demo import main
+    monkeypatch.setattr(settings, 'DASHSCOPE_API_KEY', '')
     assert main(['text', '--prompt', '职业照摄影棚']) == 2
     assert '未配置' in capsys.readouterr().out
 
@@ -154,3 +202,29 @@ def test_download_refuses_untrusted_destination(url):
     from app.providers.cloud_client import CloudClient
     with pytest.raises(ValueError, match='不受信任'):
         CloudClient('unit-test-key').download(url)
+
+
+def test_download_accepts_verified_dashscope_accelerated_host(monkeypatch):
+    from contextlib import contextmanager
+
+    from app.providers.cloud_client import CloudClient
+
+    @contextmanager
+    def stream(method, url, **kwargs):
+        assert method == 'GET'
+        assert url.startswith('https://dashscope-0484.oss-accelerate.aliyuncs.com/')
+        assert kwargs['follow_redirects'] is False
+        class Response:
+            def raise_for_status(self):
+                pass
+
+            def iter_bytes(self):
+                yield b'verified-image-bytes'
+        yield Response()
+
+    monkeypatch.setattr('app.providers.cloud_client.httpx.stream', stream)
+    assert CloudClient('unit-test-key').download(
+        'https://dashscope-0484.oss-accelerate.aliyuncs.com/result.png') == b'verified-image-bytes'
+    with pytest.raises(ValueError, match='不受信任'):
+        CloudClient('unit-test-key').download(
+            'https://dashscope-0484.oss-accelerate.aliyuncs.com.evil.test/result.png')

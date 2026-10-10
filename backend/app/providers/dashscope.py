@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from ..core.config import settings
 from .base import ImageEditProvider
-from .cloud_client import CloudClient
+from .cloud_client import CloudClient, ModelUnavailableError
 
 
 def _mock_copy(src: str, tag: str = 'mock') -> str:
@@ -56,6 +56,8 @@ class DashScopeProvider(ImageEditProvider):
     def __init__(self):
         self.api_key = settings.DASHSCOPE_API_KEY
         self.edit_model = settings.QWEN_IMAGE_EDIT_MODEL
+        self.edit_fallback_model = settings.QWEN_IMAGE_FALLBACK_MODEL
+        self.last_edit_model = self.edit_model
         self.t2i_model = settings.QWEN_TEXT_TO_IMAGE_MODEL
         self.vl_model = settings.QWEN_VL_CHECK_MODEL
         self.client = CloudClient(self.api_key)
@@ -105,8 +107,17 @@ class DashScopeProvider(ImageEditProvider):
                 raise ValueError('参考图必须来自配置的模板目录')
             content.append({'image': image_data(ref)})
         content.append({'text': instruction})
-        response = self.client.call(self.edit_model, [{'role': 'user', 'content': content}],
-                                    n=n, watermark=False, prompt_extend=False)
+        messages = [{'role': 'user', 'content': content}]
+        self.last_edit_model = self.edit_model
+        try:
+            response = self.client.call(self.edit_model, messages,
+                                        n=n, watermark=False, prompt_extend=False)
+        except ModelUnavailableError:
+            if not self.edit_fallback_model or self.edit_fallback_model == self.edit_model:
+                raise
+            self.last_edit_model = self.edit_fallback_model
+            response = self.client.call(self.edit_fallback_model, messages,
+                                        n=n, watermark=False, prompt_extend=False)
         return self._images(response, n)
 
     def text_to_image(self, prompt, params=None):

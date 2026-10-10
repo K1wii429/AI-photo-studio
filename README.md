@@ -13,6 +13,8 @@
 ## 快速开始
 
 ### 后端
+> 需要 **Python 3.11+**（代码使用了 `datetime.UTC`；CI 在 3.11 上验证）
+
 ```bash
 cd backend
 python -m venv .venv && .venv\Scripts\activate   # Windows

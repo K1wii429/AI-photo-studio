@@ -12,7 +12,8 @@ from ..core.deps import get_current_user, get_db
 from ..models import Order, Task, Template, User, Work
 from ..schemas import EditParams, WorkCreateIn, WorkOut, WorkUpdateIn
 from ..services.orchestrator import settings_path, to_web_path
-from ..services.studio_images import adjust_image, print_sheet, save_output, share_image
+from ..services.studio_editing import render_edit
+from ..services.studio_images import print_sheet, save_output, share_image
 
 router = APIRouter(prefix='/api/works', tags=['works'])
 
@@ -76,8 +77,10 @@ def edit(work_id: int, body: EditParams, user: User = Depends(get_current_user),
          db: Session = Depends(get_db)):
     work = own_work(db, user, work_id)
     source = work.source_path or work.image_path
-    with Image.open(settings_path(source)) as image:
-        path = save_output(adjust_image(image, **body.model_dump()), 'edited')
+    try:
+        path = save_output(render_edit(settings_path(source), body.model_dump()), 'edited')
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from None
     version = Work(user_id=user.id, task_id=work.task_id, title=work.title + ' · 编辑',
                    image_path=to_web_path(path), source_path=source, source_work_id=work.id,
                    category=work.category, result_index=work.result_index,
@@ -118,11 +121,13 @@ def download(work_id: int, variant: Literal['hd', 'share', 'sheet'] = 'hd',
 def preview(work_id: int, body: EditParams, user: User = Depends(get_current_user),
             db: Session = Depends(get_db)):
     work = own_work(db, user, work_id)
-    with Image.open(settings_path(work.source_path or work.image_path)) as image:
-        rendered = adjust_image(image, **body.model_dump())
-        rendered.thumbnail((900, 900), Image.Resampling.LANCZOS)
-        stream = io.BytesIO()
-        rendered.save(stream, 'JPEG', quality=90)
+    try:
+        rendered = render_edit(settings_path(work.source_path or work.image_path), body.model_dump())
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from None
+    rendered.thumbnail((900, 900), Image.Resampling.LANCZOS)
+    stream = io.BytesIO()
+    rendered.save(stream, 'JPEG', quality=90)
     return Response(stream.getvalue(), media_type='image/jpeg',
                     headers={'Cache-Control': 'private, no-store'})
 

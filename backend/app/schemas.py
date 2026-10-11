@@ -123,6 +123,11 @@ class EditParams(BaseModel):
     brightness: float = Field(default=1, ge=0.5, le=1.5, allow_inf_nan=False)
     contrast: float = Field(default=1, ge=0.5, le=1.5, allow_inf_nan=False)
     beauty: float = Field(default=0, ge=0, le=1, allow_inf_nan=False)
+    background: Literal['original', 'white', 'blue', 'red'] = 'original'
+    crop_left: float = Field(default=0, ge=0, le=0.45, allow_inf_nan=False)
+    crop_top: float = Field(default=0, ge=0, le=0.45, allow_inf_nan=False)
+    crop_right: float = Field(default=0, ge=0, le=0.45, allow_inf_nan=False)
+    crop_bottom: float = Field(default=0, ge=0, le=0.45, allow_inf_nan=False)
 
 
 class OrderCreateIn(BaseModel):

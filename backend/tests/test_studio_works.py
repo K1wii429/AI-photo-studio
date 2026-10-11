@@ -128,6 +128,83 @@ def test_edit_version_download_sheet_share_and_delete(client):
     assert client.get(work['image_path'], headers=headers).status_code == 200
 
 
+def test_edit_crop_preview_version_reopen_and_reject_invalid_edges(client):
+    headers, task_id = finished_task(client)
+    work = client.post('/api/works', headers=headers, json={'task_id': task_id}).json()
+    params = {'crop_left': 0.1, 'crop_right': 0.1, 'crop_top': 0.2, 'crop_bottom': 0.2}
+    preview = client.post(f"/api/works/{work['id']}/preview", headers=headers, json=params)
+    assert preview.status_code == 200
+    assert Image.open(io.BytesIO(preview.content)).size == (236, 247)
+    version = client.post(f"/api/works/{work['id']}/edit", headers=headers, json=params)
+    assert version.status_code == 200
+    saved = version.json()
+    assert saved['edit_params']['crop_top'] == 0.2
+    hd = client.get(f"/api/works/{saved['id']}/download", headers=headers)
+    with Image.open(io.BytesIO(hd.content)) as result:
+        assert result.size == (236, 247) and result.info['dpi'] == (300, 300)
+    assert client.get(f"/api/works/{saved['id']}/download?variant=sheet",
+                      headers=headers).status_code == 400
+    reopened = client.post(f"/api/works/{saved['id']}/preview", headers=headers,
+                           json=saved['edit_params'])
+    assert reopened.status_code == 200
+    assert Image.open(io.BytesIO(reopened.content)).size == (236, 247)
+    for invalid in [{'crop_left': -0.1}, {'crop_right': 0.6}, {'background': 'orange'}]:
+        assert client.post(f"/api/works/{work['id']}/edit", headers=headers,
+                           json=invalid).status_code == 422
+
+
+def test_edit_background_uses_real_alpha_and_keeps_source_private(client, monkeypatch):
+    from app.services import imaging
+    headers, task_id = finished_task(client)
+    work = client.post('/api/works', headers=headers, json={'task_id': task_id}).json()
+    stranger = account(client, 'background-stranger')
+    source = settings.OUTPUT_DIR / 'red.jpg'
+    before = source.read_bytes()
+    calls = []
+
+    def matte(path):
+        calls.append(path)
+        foreground = Image.new('RGBA', (295, 413), (255, 0, 0, 0))
+        foreground.paste((255, 0, 0, 255), (80, 80, 215, 333))
+        foreground.save(settings.OUTPUT_DIR / 'editor-test-matte.png')
+        return '/files/outputs/editor-test-matte.png', False
+
+    monkeypatch.setattr(imaging, 'run_matting', matte)
+    route = f"/api/works/{work['id']}/preview"
+    assert client.post(route, headers=stranger, json={'background': 'blue'}).status_code == 404
+    assert calls == []
+    preview = client.post(route, headers=headers, json={'background': 'blue'})
+    assert preview.status_code == 200
+    with Image.open(io.BytesIO(preview.content)) as image:
+        assert all(abs(a - b) < 5 for a, b in zip(image.getpixel((10, 10)),
+                                               (67, 142, 219), strict=True))
+        assert image.getpixel((140, 180))[0] > 240
+    assert not (settings.OUTPUT_DIR / 'editor-test-matte.png').exists()
+    edited = client.post(f"/api/works/{work['id']}/edit", headers=headers,
+                         json={'background': 'blue', 'crop_top': 0.1})
+    assert edited.status_code == 200 and edited.json()['edit_params']['background'] == 'blue'
+    assert source.read_bytes() == before
+    assert len(calls) == 1  # Preview and save reuse the same immutable source mask.
+
+
+def test_edit_background_refuses_mock_and_cleans_temporary_output(client, monkeypatch):
+    from app.services import imaging
+    headers, task_id = finished_task(client)
+    work = client.post('/api/works', headers=headers, json={'task_id': task_id}).json()
+
+    def mock_matte(path):
+        Image.new('RGB', (295, 413), 'red').save(settings.OUTPUT_DIR / 'editor-mock.png')
+        return '/files/outputs/editor-mock.png', True
+
+    monkeypatch.setattr(imaging, 'run_matting', mock_matte)
+    response = client.post(f"/api/works/{work['id']}/edit", headers=headers,
+                           json={'background': 'white'})
+    assert response.status_code == 400
+    assert '真实抠图' in response.json()['detail']
+    assert not (settings.OUTPUT_DIR / 'editor-mock.png').exists()
+    assert len(client.get('/api/works', headers=headers).json()) == 1
+
+
 def test_sqlite_migration_preserves_existing_data_and_is_repeatable(tmp_path):
     import importlib.util
     assert importlib.util.find_spec('app.core.migrations'), '作品数据库迁移尚未实现'

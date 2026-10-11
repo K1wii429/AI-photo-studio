@@ -12,6 +12,7 @@ node_modules/
 dist/
 *.local
 .playwright-cli/
+output/playwright/
 
 # 环境与密钥（绝不入库）
 .env

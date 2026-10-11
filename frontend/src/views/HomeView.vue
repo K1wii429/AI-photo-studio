@@ -153,7 +153,7 @@ onBeforeUnmount(resetPhoto)
         <el-divider />
         <label class="file-label">选择本地照片（JPG / PNG / WebP，≤10MB）<input type="file" accept="image/jpeg,image/png,image/webp" :disabled="locked" @change="selectFile" /></label>
         <p v-if="file">{{ file.name }}</p>
-        <el-checkbox v-model="consent" :disabled="locked || !!photo">我确认照片为本人或已获授权，同意用于照片处理；选择云端路线时允许原图上云。</el-checkbox>
+        <el-checkbox v-model="consent" class="consent-checkbox" :disabled="locked || !!photo">我确认照片为本人或已获授权，同意用于照片处理；选择云端路线时允许原图上云。</el-checkbox>
         <p><el-button type="primary" :disabled="locked || !file || !consent" :loading="busy" @click="uploadAndCheck">上传并检查照片</el-button><el-button :disabled="locked || !preview" @click="resetPhoto">清除 / 重新选择</el-button></p>
       </el-card>
       <el-card v-if="preview" header="2. 质检与构图裁剪" class="panel">
@@ -216,6 +216,8 @@ onBeforeUnmount(resetPhoto)
 .face-box { position: absolute; border: 2px solid #21a366; box-sizing: border-box; pointer-events: none; }
 .hint { color: #606266; font-size: 13px; }
 .templates { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0; }
+.consent-checkbox { max-width: 100%; height: auto; align-items: flex-start; white-space: normal; }
+:deep(.consent-checkbox .el-checkbox__label) { white-space: normal; line-height: 1.5; overflow-wrap: anywhere; }
 .template-card { display: grid; gap: 8px; width: 150px; padding: 10px; border: 2px solid #ddd; border-radius: 8px; }
 .template-card.selected { border-color: #409eff; }
 .template { display: grid; gap: 8px; padding: 0; border: 0; background: white; cursor: pointer; }

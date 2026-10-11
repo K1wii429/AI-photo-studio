@@ -10,14 +10,14 @@ function logout() {
 
 <template>
   <el-container style="min-height: 100vh">
-    <el-header style="display: flex; align-items: center; border-bottom: 1px solid #eee">
-      <h2 style="margin: 0; margin-right: 40px">📷 AI 照相馆</h2>
-      <el-menu mode="horizontal" :default-active="$route.path" router style="flex: 1" :ellipsis="false">
+    <el-header class="site-header">
+      <h2 class="brand">📷 AI 照相馆</h2>
+      <el-menu class="site-nav" mode="horizontal" :default-active="$route.path" router :ellipsis="false">
         <el-menu-item index="/">工作台</el-menu-item>
         <el-menu-item index="/works">我的作品</el-menu-item>
       </el-menu>
-      <span v-if="session.loggedIn" style="margin-right: 12px">你好，{{ session.username }}</span>
-      <el-button v-if="session.loggedIn" size="small" @click="logout">退出</el-button>
+      <span v-if="session.loggedIn" class="account-name">你好，{{ session.username }}</span>
+      <el-button v-if="session.loggedIn" class="logout-button" size="small" @click="logout">退出</el-button>
     </el-header>
     <el-main>
       <router-view />
@@ -27,3 +27,16 @@ function logout() {
     </el-footer>
   </el-container>
 </template>
+<style scoped>
+.site-header { display: flex; align-items: center; gap: 12px; border-bottom: 1px solid #eee; }
+.brand { margin: 0 28px 0 0; white-space: nowrap; }
+.site-nav { flex: 1; min-width: 0; }
+.account-name { white-space: nowrap; }
+@media (max-width: 600px) {
+  .site-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; height: auto; padding: 8px 12px; }
+  .brand { grid-column: 1; font-size: 18px; margin: 0; }
+  .logout-button { grid-column: 2; grid-row: 1; }
+  .account-name { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; font-size: 12px; }
+  .site-nav { grid-column: 1 / -1; width: 100%; min-width: 0; }
+}
+</style>

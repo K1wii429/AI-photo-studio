@@ -1,0 +1,99 @@
+{
+  "date": "2026-10-11",
+  "environment": "Playwright Chromium viewport; isolated qa_browser.db; generation disabled for browser QA",
+  "routes": [
+    "/",
+    "/tasks/2",
+    "/works",
+    "/works/2"
+  ],
+  "measurements": [
+    {
+      "path": "/",
+      "viewportWidth": 320,
+      "documentWidth": 320,
+      "overflow": []
+    },
+    {
+      "path": "/tasks/2",
+      "viewportWidth": 320,
+      "documentWidth": 320,
+      "overflow": []
+    },
+    {
+      "path": "/works",
+      "viewportWidth": 320,
+      "documentWidth": 320,
+      "overflow": []
+    },
+    {
+      "path": "/works/2",
+      "viewportWidth": 320,
+      "documentWidth": 320,
+      "overflow": []
+    },
+    {
+      "path": "/",
+      "viewportWidth": 390,
+      "documentWidth": 390,
+      "overflow": []
+    },
+    {
+      "path": "/tasks/2",
+      "viewportWidth": 390,
+      "documentWidth": 390,
+      "overflow": []
+    },
+    {
+      "path": "/works",
+      "viewportWidth": 390,
+      "documentWidth": 390,
+      "overflow": []
+    },
+    {
+      "path": "/works/2",
+      "viewportWidth": 390,
+      "documentWidth": 390,
+      "overflow": []
+    },
+    {
+      "path": "/",
+      "viewportWidth": 1440,
+      "documentWidth": 1440,
+      "overflow": []
+    },
+    {
+      "path": "/tasks/2",
+      "viewportWidth": 1440,
+      "documentWidth": 1440,
+      "overflow": []
+    },
+    {
+      "path": "/works",
+      "viewportWidth": 1440,
+      "documentWidth": 1440,
+      "overflow": []
+    },
+    {
+      "path": "/works/2",
+      "viewportWidth": 1440,
+      "documentWidth": 1440,
+      "overflow": []
+    }
+  ],
+  "logout": {
+    "blobImagesBefore": 2,
+    "blobImagesAfter": 0,
+    "tokenRemoved": true,
+    "objectUrlsRevoked": 2
+  },
+  "checks": {
+    "backendTestsPassed": 52,
+    "ruff": "passed",
+    "frontendTestsPassed": 2,
+    "viteBuild": "passed"
+  },
+  "limitations": [
+    "Viewport checks do not establish real phone interaction or system share panel behavior."
+  ]
+}

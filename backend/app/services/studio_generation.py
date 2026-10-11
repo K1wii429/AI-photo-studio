@@ -35,10 +35,13 @@ def generate(image_path, instruction, params, provider, template=None):
             web_path, mock = imaging.run_matting(cropped_path)
             if mock:
                 raise ValueError('真实抠图服务尚未就绪，无法完成证件照底色合成')
-            name = Path(web_path).name
-            foreground_path = settings.OUTPUT_DIR / name
-            if foreground_path.resolve().parent != settings.OUTPUT_DIR.resolve():
+            name = web_path.removeprefix('/files/outputs/')
+            if not web_path.startswith('/files/outputs/') or Path(name).name != name:
                 raise ValueError('抠图返回的图片路径无效')
+            candidate = settings.OUTPUT_DIR / name
+            if candidate.resolve().parent != settings.OUTPUT_DIR.resolve():
+                raise ValueError('抠图返回的图片路径无效')
+            foreground_path = candidate
             with Image.open(foreground_path) as fg:
                 colors = list(BACKGROUNDS)
                 start = colors.index(params.get('background', 'white'))

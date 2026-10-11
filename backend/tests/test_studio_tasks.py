@@ -45,6 +45,17 @@ def test_id_fails_honestly_if_matting_is_mock(client, monkeypatch):
     assert task['status'] == 'failed' and not task['results']
 
 
+def test_id_refuses_matting_path_outside_output_route_without_deleting_file(client, monkeypatch):
+    unrelated = settings.OUTPUT_DIR / 'unrelated-retained.png'
+    Image.new('RGBA', (295, 413), (80, 90, 100, 128)).save(unrelated)
+    original = unrelated.read_bytes()
+    monkeypatch.setattr('app.services.imaging.run_matting',
+                        lambda path: ('/files/uploads/unrelated-retained.png', False))
+    task = submit(client, 'idphoto', spec='one_inch', background='white')
+    assert task['status'] == 'failed' and not task['results']
+    assert unrelated.read_bytes() == original
+
+
 def test_id_photo_template_uses_local_route_without_explicit_category(client, monkeypatch):
     headers = account(client, 'id-template')
     photo = upload(client, headers).json()

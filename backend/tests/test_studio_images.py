@@ -32,6 +32,12 @@ def test_id_refuses_fake_matting_and_unknown_background():
         module.compose_id(Image.new('RGBA', (400, 600)), 'one_inch', 'orange')
 
 
+def test_id_refuses_empty_foreground_instead_of_blank_id_photo():
+    with pytest.raises(ValueError, match='前景'):
+        service().compose_id(Image.new('RGBA', (295, 413), (90, 80, 70, 0)),
+                             'one_inch', 'white')
+
+
 def test_sheet_retains_photo_pixels_and_fits_margins():
     module = service()
     photo = Image.new('RGB', (295, 413), (13, 35, 79))

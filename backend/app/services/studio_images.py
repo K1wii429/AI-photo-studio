@@ -23,6 +23,8 @@ def compose_id(foreground: Image.Image, spec: str, background: str) -> Image.Ima
         raise ValueError('不支持的证件规格或底色')
     if foreground.mode != 'RGBA' or foreground.getchannel('A').getextrema()[0] == 255:
         raise ValueError('证件照换底需要真实透明前景，请完成抠图配置')
+    if foreground.getchannel('A').getextrema()[1] == 0:
+        raise ValueError('抠图未识别到人物前景，请尝试其他照片')
     fg = ImageOps.fit(foreground, ID_SPECS[spec], Image.Resampling.LANCZOS)
     canvas = Image.new('RGBA', fg.size, (*BACKGROUNDS[background], 255))
     return Image.alpha_composite(canvas, fg).convert('RGB')

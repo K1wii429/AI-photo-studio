@@ -6,6 +6,7 @@ from ..core.config import settings
 from ..core.database import SessionLocal
 from ..models import Photo, Task, Template
 from ..providers import get_provider
+from .studio_generation import generate
 
 
 def build_instruction(task: Task, photo: Photo, template: Template | None) -> str:
@@ -38,13 +39,15 @@ def run_task(task_id: int) -> None:
         if task.route == "cloud" and not photo.consent:
             raise ValueError("照片未获得上云授权")
         provider = get_provider(task.route)
-        task.mock = bool(provider.mock_mode)
+        task.mock = False if (task.params or {}).get('category') == 'idphoto' else bool(provider.mock_mode)
         task.progress = 40
         db.commit()
-        results = provider.edit_image(
+        results, task.mock = generate(
             settings_path(photo.path),
             build_instruction(task, photo, template),
-            params=task.params or {},
+            params={**(task.params or {}), "consent": photo.consent},
+            provider=provider,
+            template=template,
         )
         if not results:
             raise ValueError("生成引擎未返回图片，请重试或选择其他路线")

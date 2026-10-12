@@ -1,0 +1,175 @@
+# 成员 C 开发与验收记录
+
+分支：studentC。姓名：张裼旭。功能范围：F17–F20、F23–F27、F37。
+
+代码已推送到 `origin/studentC`；[草稿 PR #11](https://github.com/K1wii429/AI-photo-studio/pull/11) 指向 `dev`。功能 Issue：F17 [#1](https://github.com/K1wii429/AI-photo-studio/issues/1)、F18 [#2](https://github.com/K1wii429/AI-photo-studio/issues/2)、F19 [#3](https://github.com/K1wii429/AI-photo-studio/issues/3)、F20 [#4](https://github.com/K1wii429/AI-photo-studio/issues/4)、F23 [#5](https://github.com/K1wii429/AI-photo-studio/issues/5)、F24 [#6](https://github.com/K1wii429/AI-photo-studio/issues/6)、F25 [#7](https://github.com/K1wii429/AI-photo-studio/issues/7)、F26 [#8](https://github.com/K1wii429/AI-photo-studio/issues/8)、F27 [#9](https://github.com/K1wii429/AI-photo-studio/issues/9)、F37 [#10](https://github.com/K1wii429/AI-photo-studio/issues/10)。草稿 PR 尚未获组员 review，不能合并。
+
+当前状态：**代码已进入联调，全部任务尚未验收完成**。2026-10-12 用户已批准将主力编辑模型及验收要求更新为 `qwen-image-3.0-pro`；下述旧 Edit Plus 记录属于历史结果。2026-10-10 已用北京业务空间密钥做限量真实调用，结果见下；`qwen-image-edit-plus` 请求暂未成功，已加入仅在“模型不存在”错误时使用 `qwen-image-2.0` 的回退。控制台显示 Edit Plus 位于北京模型广场、密钥权限为“全部”；但该业务空间的模型授权查询接口不列出 Edit Plus，具体服务端原因尚待确认，不能将模型广场可见等同于可调用。用户已在控制台重置此前暴露的密钥，并仅在本地忽略的 `.env` 中配置新密钥。抠图真实联调已通过；15 张参考图已在本机筛选并导入模板库，其中 13 张学士服、1 张职业照、1 张写真。
+
+## 已实现的代码
+
+| 功能 | 当前实现 | 已获得的证据 | 仍需验证 |
+|---|---|---|---|
+| F17 | 一寸/二寸/小二寸、白蓝红透明合成、六寸排版 | 像素、透明边缘、300 DPI、任务路径测试；真实 U2Net 小二寸三色输出；浏览器六寸排版下载 | 长发边缘残色与复杂背景继续优化 |
+| F18–F20 | 职业照、写真、头像、毕业照场景指令；头像 512px 输出 | 场景指令、授权传递和多方案任务测试 | 真实身份保持、模板参考图效果 |
+| F23–F24 | 亮度/对比度/美颜、背景替换和四边裁剪；对比缩放、撤销重做、另存版本 | 图像编辑与历史测试；真实白底替换/裁剪/保存/重新打开/恢复原图；320/390px 布局检查 | 更多人像边缘与手机实机交互 |
+| F25 | n=1–4、结果选择、按 result_index 保存 | 保存第二方案测试及浏览器实操；真实 Qwen n=2 返回不同文件及独立构图 | 真实模型身份保持及有效方案差异 |
+| F26 | 分类、详情、改名、删除、重新编辑 | API 所有权/版本/清理/迁移测试；相册双版本；隔离浏览器中订单引用删除显示错误且保留作品，普通作品删除后消失 | 更多分类和编辑版本边界 |
+| F27 | 高清、带水印分享、六寸排版、Web Share 降级 | 文件内容、尺寸、水印、鉴权测试；浏览器高清、分享降级与六寸排版下载事件；Web Share 参数桩验证；2026-10-12 用户确认真实系统分享面板已出现 | 手机实机分享；未验证发送给接收方 |
+| F37 | 编辑/文生图/VL 三接口、超时、重试、预算、受限下载；仅模型不存在时回退 | VL、文生图真实成功；用户批准的 `qwen-image-3.0-pro` 真实编辑成功（无回退） | 新主力头像、多方案和模板效果仍待验收；旧 Edit Plus 失败作为历史记录 |
+
+## 测试与页面证据
+
+开发前基线：后端原有 16 项测试通过；前端 npm ci 后构建通过。
+
+2026-10-10 后端全量测试 52 项通过，Ruff 检查通过；前端编辑历史与生成路线测试 2 项和 Vite 构建通过。模板图公开读取、下架失效、按模板分类保存作品及素材校验/重复导入已加入测试。模板导入命令在隔离数据库首次导入 1 张、再次导入 0 张。Windows ONNX Runtime 启动和模型不可用时的精确回退也有回归测试。证件照任务现统一记录本地路线，模板选择同样生效，进行中也不会误标为模拟或云端；页面显示“本地 · 证件照抠图合成”。
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\ruff.exe check app tests conftest.py
+cd ../frontend
+node --test src/lib/*.test.js
+npm run build
+```
+
+前端构建和编辑历史测试已通过。Vite 提示现有主包超过 500 kB；不影响构建成功，后续仍可优化加载方式。当前 FastAPI/Starlette 测试客户端有 httpx 兼容弃用提示。
+
+### 2026-10-10 真实云端调用记录
+
+首次调用使用截图中北京业务空间专属 DashScope 地址和用户提供的工作空间密钥，进程内临时配置、不写入文件；关闭自动重试。此后用户轮换密钥并写入仅在本机存在的 `.env`，追加验证。每日预算库计入失败尝试，以免超出项目设置的上限。
+
+| 动作 | 模型 | 结果 |
+|---|---|---|
+| 人脸质检 | `qwen3-vl-plus` | 真实返回 `passed=true, face_count=1, issues=[]`，测试图为仓库公开 astronaut fixture |
+| 文生图 | `qwen-image-2.0` | 真实生成 1024×1024 PNG，已下载并人工查看为无人摄影棚背景；本地文件 `backend/outputs/cloud_0f4ba9a26e0d4b69baa75bfe20fa2b00.png`，SHA-256 `971235ef6acf99c1931f7f0de00cc2de8e175e0745567f03ff3ad07a86ca283e` |
+| 指定图像编辑 | `qwen-image-edit-plus` | 当前业务空间 HTTP 404，错误码 `InvalidParameter`，服务信息 `Model not exist.`；不能记为成功 |
+| 替代图像编辑 | `qwen-image-2.0` | 真实生成 1024×1024 PNG，文件 `backend/outputs/cloud_5b68a57c40f24f1f97164df61bafa51b.png`，SHA-256 `5ed1c926d9a58ff5fcf252a070bab9c4bcfa11b6afbc662b5bfa5106a564cd92`；人工查看服装/背景已改变，但年龄观感与原图有差异，身份保持尚未通过 |
+| 新密钥验证 | `qwen3-vl-plus` | 公开 astronaut fixture 质检真实成功，`mock=false` |
+| 自动回退验证 | `qwen-image-edit-plus` → `qwen-image-2.0` | Edit Plus 别名、两个明确版本号及北京旧域名均返回 Model not exist；启用精确回退后真实编辑成功，输出 `backend/outputs/cloud_a7fb7a66487443069842bf6d45775db6.png`；人工查看商务服装已出现，但年龄与原图明显不同，身份保持仍不合格 |
+
+真实文生图首次返回的图片位于 `dashscope-0484.oss-accelerate.aliyuncs.com`，原下载白名单拒绝了该可信地址；已扩展仅允许该类阿里云加速域名并补回归测试。未记录签名下载链接或密钥。图片文件、每日预算库和 `.env` 不随 Git 提交。控制台核验：北京默认业务空间可搜索到 `qwen-image-edit-plus`，显示剩余免费额度，密钥权限为“全部”；先前关于“必须开通此模型”的判断已撤回。
+
+同日通过北京业务空间专属域名调用[官方只读模型授权接口](https://help.aliyun.com/zh/model-studio/list-model-permissions)：精确查询 `qwen-image-edit-plus`，`AUTHORIZED` 与 `AUTHORIZABLE` 两种范围均返回 HTTP 200、`success=true`、总数 0；模糊查询 `qwen-image` 时，`AUTHORIZABLE` 返回 10 个模型，包含 `qwen-image-2.0`，不含 Edit Plus。这能确认当前业务空间的授权列表没有该模型，不能单独证明是下线、业务空间差异还是其他服务端原因。今天的项目每日调用上限已用满，没有继续发起生成请求。
+
+浏览器使用临时隔离数据库和公开许可 astronaut.jpg，不使用个人照片。已实操：登录、上传、质检、职业照三方案、选中第二张、保存并编辑、亮度/对比度、撤销/重做、改名、保存新版本、相册中看到原始与编辑版本。生成明确标注 mock。
+
+截图：[桌面编辑对比](verification/studentC/editor-desktop.png)。默认窄视口已观察到比较图改为上下排列，桌面宽度显示并排。
+
+2026-10-10 使用 Playwright CLI、隔离 SQLite 数据库、公开 astronaut fixture 和禁用真实云端密钥的 mock 路线，再次完成注册、上传、质检、生成、保存作品和详情页操作。浏览器高清下载事件捕获 `AI照相馆-1-hd.jpg`，文件 512×512、300 DPI、非空；强制关闭浏览器 `canShare` 能力后的降级下载事件捕获 `AI照相馆-1-share.jpg`，图上可见“AI照相馆”水印。模拟支持系统分享时，`navigator.share` 收到一个 `image/jpeg` 文件。浏览器原生系统分享面板仍未人工验收。隔离数据库中为作品 1 创建订单后，页面删除请求返回 409、显示“作品关联订单，请先通过订单/售后流程处理”并保留卡片；同图但无订单引用的作品 2 删除请求返回 200，卡片消失。该过程仅验证页面和 API，生成结果明确为 mock。
+
+同一隔离账号再次执行证件照：公开 astronaut fixture 经真实本地抠图与蓝底小二寸合成，任务 `mock=false`；从页面保存证件照作品并点击“六寸排版下载”，浏览器捕获 `AI照相馆-2-sheet.jpg`，263880 字节、1795×1205、300 DPI，人工查看为四张小二寸蓝底照片及留白。[浏览器下载样张](verification/studentC/idphoto-six-inch-browser.jpg)。该结果不等同于官方证件照审核合格。
+
+### 2026-10-11 补充回归与云端证据
+
+修复窄屏头部与授权长文案造成的横向溢出：头部在 600px 以下改用网格排列，导航单独成行，授权复选框允许换行。使用现有隔离 QA 数据库和测试账号，通过 Playwright 在 320、390、1440px 三种宽度分别打开工作台、任务页、相册及作品详情。12 个组合的文档宽度均等于视口宽度，头部和主内容没有越界元素。390px 编辑页的前后对比上下排列，按钮换行可见；该验证是浏览器视口检查，不等同于手机实机验收。
+
+证据：[窄屏回归摘要](verification/studentC/2026-10-11-mobile.json)、[移动端作品编辑](verification/studentC/editor-mobile.png)、[移动端工作台](verification/studentC/home-mobile.png)。退出登录验证：此前页面有 2 张 blob 图片，退出后为 0 张，登录 token 已移除，2 个对象 URL 均调用释放。
+
+同日重新执行后端全量测试，52 项通过；Ruff 通过；前端 2 项测试及 Vite 构建通过。仍有已有的 Starlette/httpx 弃用提醒和 Vite 主包体积提醒。
+
+真实云端补充：使用公开 astronaut fixture、关闭自动重试，`qwen-image-2.0` 一次请求 n=2，6.56 秒返回两张 1024×1024 独立 PNG。输出文件为 `backend/outputs/cloud_cb7de33d834847c3b7f2426b036ec507.png`（SHA-256 `1d09f3ecd23babc29f7607f138c60969f7cdb98b07aece02ffc366652cefd00e`）及 `backend/outputs/cloud_9313de9656f540dc8e1da539517d2f6f.png`（SHA-256 `1ab2a831e7997ea6fe3e99fc9831992392c03d39f2f57492b164e4b37dee7ffc`）。人工查看为不同构图，商务服装和浅灰背景已生成，但人物年龄明显偏离原图，身份保持仍不通过。
+
+为排查模型差异，另以相同公开样本进行一次 `qwen-image-2.0-pro` n=1 诊断调用，14.19 秒生成 `backend/outputs/cloud_c6a1c4987cd44a4eb4f034f8ab8806d5.png`，1024×1024，SHA-256 `9bfda7a584f28447ed8240ccd9731d89b615ed5926c0d96f9ce39fb7b2fa44ec`。人工查看仍明显改变年龄，不能作为身份保持通过证据。该调用仅为进程内诊断，没有改变项目默认编辑模型，也不能替代指定 Edit Plus 模型验收。
+
+
+补充一个合成人像对照样本：使用本机已筛选的 `portrait-ai-01.png`，无人物模板参考图，保持五官、年龄、表情的明确指令，仅更改服装与背景。`qwen-image-2.0` 在 9.10 秒返回一张 832×1248 图片 `backend/outputs/cloud_8abdafab245146158a50a98ff46edf62.png`，SHA-256 `3904e2321743330695607daae32190d8bc7ad615d74a8b94fc0f412f29983a11`。人工查看服装与背景符合指令，但新增面部纹理、年龄观感和面部轮廓仍有差异。失败不限于 astronaut 单个公开样本，原因还不能直接归于该样本或模型对其身份的识别。[完整请求与输出摘要](verification/studentC/2026-10-11-identity-control.json)不包含密钥或签名 URL。
+
+### F23 背景与裁剪补充
+
+原始需求文档 F23 包括背景与裁剪，作品编辑现已补齐：白/蓝/红底、按各边比例裁剪（每边 0–45%），与亮度/对比度/美颜共同进入撤销与重做。预览和保存使用同一渲染函数，重新打开版本从未裁剪来源重建效果；恢复原图重置所有参数。真实抠图的 PNG 按源文件路径、修改时间及大小缓存最多四份；重叠请求不会重复加载抠图模型，临时文件在读取后清理。没有真实抠图时返回 400，不产生假成功版本。
+
+新增三项回归测试先在旧接口上返回 422，补齐后通过：验证裁剪像素、300 DPI、版本重开不累计裁剪、非法参数拒绝；背景真实 alpha 合成、原文件保留、前景复用、他人请求拒绝；mock 抠图拒绝及临时文件清理。后端全量 **55 项通过**、Ruff 通过，前端 2 项测试及构建通过。
+
+在隔离浏览器与真实本地 U2Net 中，作品 2 的顶部裁剪设为 10%，撤销回到 0%，重做回到 10%；改白底后预览返回 200。保存为作品 3，重新打开仍恢复白底与顶部 10% 裁剪。浏览器高清下载为 390×510、300 DPI、角落像素 (255,255,255)；恢复原图后预览恢复 390×567。新增编辑页在 320、390、1440px 下文档宽度等于视口宽度。
+
+证据：[白底与裁剪编辑页](verification/studentC/background-crop-mobile.png)、[浏览器高清样张](verification/studentC/background-crop-hd.jpg)。样张经过手动裁剪，尺寸不属于标准证件照规格，不能用于六寸证件照排版。
+
+### 证件照失败处理与人像边缘补充
+
+2026-10-11：全透明抠图前景现在明确失败，避免生成纯底色的假成功证件照。抠图派生文件仅接受 `/files/outputs/` 下的直接文件名，路径验证通过后才登记待清理文件，避免异常 `/files/uploads/` 返回误删输出目录中的同名无关文件。两项回归先在旧实现失败，修复后通过。后端全量 **57项通过**，Ruff通过；主前端2项测试和Vite构建通过，现有主包体积提醒保留。
+
+使用 `python -m scripts.verify_member_c_matting` 实跑真实本地U2Net，对职业照、花园写真、托腮长发肖像三个合成人像输出三种规格×三种底色，共27张JPEG，逐张验证像素与300 DPI，并记录真实alpha范围、半透明像素和SHA-256。检查图可见主体保留完整，但写真/长发发丝有少量背景残色，托腮侧身照片经直接居中规格合成会切掉部分头部，不适合作为证件照构图。此脚本验证前景合成服务，未执行F17正式人脸定位裁剪流水线，不能作为此类姿态证件照合格的证据。
+
+证据：[抠图对照图](verification/studentC/2026-10-11-matting-contact.jpg)、[27张输出检查摘要](verification/studentC/2026-10-11-matting.json)。原始模型输出在本机忽略目录 `backend/outputs/memberC-matting-qa/`。第三样本来自本机独立前端原型生成素材，运行脚本需要该文件；这些输入均为虚构成人素材。
+
+GitHub公开API限流且连接器传输故障后，使用本机已有GitHub凭据成功读取PR #11：open、draft=true、base=dev、reviews=[]。尚无其他组员审阅，保持草稿、不合并。
+
+## 配置与真实验收命令
+
+仅在根目录本地 `.env` 写入密钥。北京默认 `DASHSCOPE_BASE_URL=https://dashscope.aliyuncs.com/api/v1`；新加坡或业务空间域名需与密钥地域一致。配置每日预算 `CLOUD_DAILY_LIMIT`，失败尝试按预算计数，防止重试超支。
+
+```powershell
+cd backend
+.\.venv\Scripts\python.exe -m app.providers.cloud_demo edit --image "本人已授权照片的绝对路径" --consent --prompt "保持人物身份，生成职业形象照"
+.\.venv\Scripts\python.exe -m app.providers.cloud_demo text --prompt "自然明亮的职业人像摄影棚背景，不包含人物"
+.\.venv\Scripts\python.exe -m app.providers.cloud_demo quality --image "本人已授权照片的绝对路径" --consent
+```
+
+未配置时命令实际退出 2，并明确提示无法真实验收。命令会显示实际使用的编辑模型；目前指定 Edit Plus 模型服务仍返回 Model not exist，不能将回退模型或 mock 结果记为三个指定模型全部完成。
+
+生产 Provider 使用官方 HTTP 契约：已检查 DashScope 1.27.7 源码，其连接恢复分支会自动重发。为避免结果未知的生成请求再次计费，C 客户端自行控制传输，仅对明确 429/503 有界重试。SDK 已安装用于参考官方示例。
+
+参考：[百炼图像编辑](https://help.aliyun.com/zh/model-studio/qwen-image-edit-api)、[文生图](https://help.aliyun.com/zh/model-studio/qwen-image-api)、[rembg 官方项目](https://github.com/danielgatis/rembg)。
+
+## 协作接口变化
+
+- Work 请求增加 result_index，默认 0 保持兼容；响应增加类别、编辑参数和来源。
+- 已有 SQLite 作品表采用增量迁移，两次运行不破坏数据。
+- `/files/uploads`、`/files/outputs` 改为 Bearer 鉴权读取，前端 PrivateImage 获取 blob。上架模板图片 `/files/templates` 可公开读取，下架后失效；订单交付地址仍需带登录授权读取，不能作为公开分享链接。
+- F09 抠图结果新增照片归属记录，避免资源鉴权后本人无法读取派生图；没有替代 B 的抠图模型实现。
+- TaskParams 新增 small_two_inch/background；C 场景生成保留 A 的状态机及既有回归。
+
+## 未完成项
+
+- 已安装本地 CPU 抠图依赖，在 Windows/Conda 环境预加载系统 MSVC 运行库，使用 `u2net` 真正抠图；公开 astronaut 测试图的三色小二寸输出均为 390×567、300 DPI、非 mock。已补测三张合成人像，见下方边缘检查；长发仍有少量背景残色，复杂背景质量不宜宣称全部合格。
+- 已取得并核对 15 张参考图（13 张学士服、1 张职业照、1 张写真），以 manifest 校验并导入本地模板表；重复导入 0 张。实际调用公开模板接口，三类分别返回 13、1、1 张，对应图片均返回 HTTP 200。来源、人工筛选与不合格批次见 `docs/成员C-模板素材清单.md`。原图在忽略目录，不随 Git 提交。
+- 用户已批准将编辑模型要求更新为 `qwen-image-3.0-pro`；继续以新模型验证职业/写真/头像身份保持与多方案效果，旧 Edit Plus 失败保留为历史记录。
+- 手机实机分享及剩余页面边界验证（用户已确认电脑系统分享面板出现）；浏览器高清下载、分享图降级下载、证件照六寸排版下载和订单关联删除提示已通过。
+- PR 至少一名其他组员 review 后才能合并；当前仍为草稿。
+
+以上项完成前，本记录不代表成员 C 全部工作已完成。
+
+## 2026-10-12图像编辑文档对齐
+
+按用户指定的千问图像编辑指南核对后，补齐下载白名单中的字母标识与地域OSS格式，收紧旧result主机宽泛匹配；保留HTTPS、端口、跳转与大小限制。模板输入明确图1保留身份、图2仅参考风格，不能采用图2人物面部。相关4项新检查先失败后通过；全量后端66项与Ruff通过。
+
+验收脚本Windows重复运行已修复，默认只需两张已交接模板素材；额外人像通过--extra-image提供。默认运行及含额外人像连续两次均成功。最新[抠图检查摘要](verification/studentC/2026-10-12-matting.json)与[对照图](verification/studentC/2026-10-12-matting-contact.jpg)记录27张输出；证件照官方构图与发丝残色限制仍保留。详见[指南核对记录](成员C-图像编辑文档核对.md)。
+
+
+真实模板对照：2026-10-12采用花园写真合成人像为图1、职业照参考为图2，加入明确身份/年龄约束，n=3、关闭自动重试。指定Edit Plus依旧不可调用，实际由qwen-image-2.0回退，在15.47秒内返回三张832×1248独立PNG（文件及哈希见摘要）。人工检查：西装、白衬衫与灰底符合要求，但面部新增纹理、发型和表情与原图有较明显差异，身份保持仍不通过。新指令及三方案成功不能替代指定模型/身份验收。
+
+证据：[真实三方案请求与输出摘要](verification/studentC/2026-10-12-template-identity.json)、[原图与三方案对照](verification/studentC/2026-10-12-template-identity-contact.jpg)。该轮失败尝试3份额度加回退3份共计6/30，未绕过预算。
+
+## 2026-10-12 四方案真实输出检查
+
+使用同一合成人像、仅修改背景的单图请求验证n=4。第一次提示词包含“输出4个方案”，实际返回四张不同哈希的文件，但第四张是四宫格，不能算四张可用的单人照片。保留[失败摘要](verification/studentC/2026-10-12-four-options.json)与[检查图](verification/studentC/2026-10-12-four-options-contact.jpg)。
+
+第二次由API参数n=4控制数量，提示词只描述单张连续照片并禁止拼图，返回四张832×1248、不同哈希的单人PNG，逐张检查无拼图。实际仍为qwen-image-2.0回退，指定Edit Plus未成功。第一、第四方案视觉很接近，第二、第三方案仍改变年龄观感、面部和表情；文件独立不能证明方案多样性或身份保持合格。详见[第二轮摘要](verification/studentC/2026-10-12-four-single-images.json)与[对照图](verification/studentC/2026-10-12-four-single-images-contact.jpg)。
+
+两轮均关闭自动重试、保留正常预算；加上此前三方案请求，今日总记录22/30（包含不可用模型的失败预留）。F25的真实n=4数量与单张照片形式已有证据，但身份保持及有效方案差异尚未通过，成员C整体任务仍未完成。
+
+## 2026-10-12 证件照正式流水线检查
+
+以已交接的professional-ai-01.png合成人像直接执行生产服务generate，category=idphoto，分别指定one_inch、two_inch、small_two_inch，每次n=3且从white开始。实际执行OpenCV单人质量检测、人脸定位裁剪、真实U2Net抠图、白/蓝/红底合成与JPEG保存，未替换或模拟检测与抠图。九张输出分别为295×413、413×579、390×567，均300 DPI且mock=false，文件与哈希见[完整流水线摘要](verification/studentC/2026-10-12-id-pipeline.json)。
+
+逐张查看[九张规格与底色对照](verification/studentC/2026-10-12-id-pipeline-contact.jpg)：头部、肩部可见，底色正确；小二寸头顶留白较窄、发丝边缘略软。该样本通过完整功能流水线检查，但未获独立证件办理标准认证，不能泛化为任意输入合格。另一张单人花园写真被上游Haar检测为三张人脸而拒绝，摘要保留其检测结果；这是上游输入检测的已知限制，本次未修改其他成员负责的检测实现。
+
+
+## 2026-10-12：3.0 Pro 模型要求更新与实测
+
+用户明确确认采用 `qwen-image-3.0-pro`，同步代码默认值、配置示例、本机忽略配置、实施分工、技术方案和设计文件。旧 Edit Plus 不再作为当前指定模型的门槛，旧失败证据仍保留。文生图和 VL 模型不变。回退仍仅限模型不存在错误；回退输出不得计作 3.0 Pro 通过。
+
+- 只读模型列表 HTTP 200，共 175 项，包含 3.0 Pro、不包含旧 Edit Plus：[模型列表摘要](verification/studentC/2026-10-12-model-list-audit.json)。
+- 职业照单样本：3.0 Pro 无回退、无自动重试，输出 1664×2496、非 Mock。人工对照发现五官、脸型和年龄接近源图，深色西装和浅灰摄影棚符合指令；姿态、光照和发丝仍有变化。[请求和哈希](verification/studentC/2026-10-12-3pro-identity.json)、[对照图](verification/studentC/2026-10-12-3pro-identity-contact.jpg)。
+- 写真：直接调用生产 `studio_generation.generate`，3.0 Pro 返回 1664×2496、非 Mock。身份观感接近源图，但源图已为花园写真，场景改动较小，不能证明明显风格转换。[生产场景记录](verification/studentC/2026-10-12-3pro-scenarios.json)、[对照图](verification/studentC/2026-10-12-3pro-scenarios-contact.jpg)。
+- 随后头像 n=1、职业照 n=4 被本机每日预算保护拒绝，未发出云端请求。当前 2026-10-12 计数 30/30；每日计数包含失败请求，不等同于账单张数。保持预算不变，没有重置计数。新模型头像、有效多方案差异及模板参考图效果仍待真实验收。
+
+以上是有限合成人像样本的人工检查，不代表所有人物或所有姿态均能保持身份。草稿 PR 继续等待另一名组员审阅。
+
+本轮修改后重新验证：后端 66 项测试通过，Ruff 通过；前端 5 项测试通过，Vite 生产构建通过。后端已重启加载 3.0 Pro 配置。未将因预算拦截的两个场景计为成功。
+
+
+## 2026-10-12：头像多结果失败清理
+
+复现生产头像转换流程的异常边界：第二张保存失败时，旧代码会删除模型原始结果，但遗留第一张已转换的头像。新增注入保存异常的回归测试先失败，补齐异常清理后通过；源图字节保持不变，成功路径保留 512×512、300 DPI 的转换结果并删除原始生成临时图。后端全量 68 项测试通过，Ruff 通过。本轮不调用云端，不能替代尚未通过的 3.0 Pro 头像和多方案视觉验收。

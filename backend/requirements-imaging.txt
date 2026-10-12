@@ -1,0 +1,4 @@
+# 成员 C 证件照合成依赖 B 的真实透明前景；本地 CPU 验收环境。
+-r requirements.txt
+rembg[cpu]>=2.0.85,<3
+onnxruntime==1.23.2; sys_platform == "win32"

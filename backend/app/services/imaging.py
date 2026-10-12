@@ -4,23 +4,38 @@ F09 验收标准：输入人像 → 输出透明底 PNG。
 rembg 未安装时自动 mock（复制原图），装好即生效：
     pip install rembg onnxruntime
 """
+import ctypes
+import os
 import shutil
 import uuid
+from functools import lru_cache
 from pathlib import Path
 
 from ..core.config import settings
 
 
+@lru_cache(maxsize=1)
+def prepare_matting_runtime():
+    """Conda 自带旧 MSVC DLL 时，先加载 Windows 已安装的新运行库。"""
+    if os.name != 'nt':
+        return ()
+    system_dir = Path(os.environ.get('WINDIR', r'C:\Windows')) / 'System32'
+    return tuple(ctypes.WinDLL(str(system_dir / name)) for name in (
+        'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll',
+    ))
+
+
 def run_matting(image_path: str) -> tuple[str, bool]:
     """人像抠图。返回 (输出图 Web 路径, 是否 mock)。"""
     try:
+        prepare_matting_runtime()
         from PIL import Image  # type: ignore
-        from rembg import remove  # type: ignore
+        from rembg import new_session, remove  # type: ignore
 
         out_name = f"matting_{uuid.uuid4().hex[:8]}.png"
         out_path = settings.OUTPUT_DIR / out_name
         with open(image_path, "rb") as f:
-            result = remove(f.read())
+            result = remove(f.read(), session=new_session('u2net'))
         Image.open(__import__("io").BytesIO(result)).save(out_path, format="PNG")
         return f"/files/outputs/{out_name}", False
     except ImportError:

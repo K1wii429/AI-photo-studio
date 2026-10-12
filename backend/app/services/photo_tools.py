@@ -20,6 +20,7 @@ MAX_PIXELS = 24_000_000
 SPECS = {
     "one_inch": (295, 413),
     "two_inch": (413, 579),
+    "small_two_inch": (390, 567),
     "avatar": (512, 512),
     "portrait": (600, 800),
 }

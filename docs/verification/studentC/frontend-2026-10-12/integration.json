@@ -1,0 +1,98 @@
+{
+  "date": "2026-10-12",
+  "scope": "production React frontend integration, no paid cloud calls this run",
+  "qa_database": "backend/qa_browser.db",
+  "cloud_key_disabled_during_qa": true,
+  "task": {
+    "id": 3,
+    "route": "local",
+    "status": "done",
+    "progress": 100,
+    "mock": 0,
+    "params": {
+      "instruction": "",
+      "spec": "one_inch",
+      "category": "idphoto",
+      "background": "blue",
+      "n": 2
+    },
+    "results": [
+      "/files/outputs/idphoto_c639d4fe3d8c4c50bd50414269624f9a.jpg",
+      "/files/outputs/idphoto_e5ce564be09748a8afbe98b62dfca495.jpg"
+    ]
+  },
+  "selected_work": {
+    "id": 6,
+    "task_id": 3,
+    "result_index": 1,
+    "category": "idphoto"
+  },
+  "edited_version": {
+    "id": 5,
+    "source_work_id": 4,
+    "edit_params": {
+      "brightness": 1.01,
+      "contrast": 1.0,
+      "beauty": 0.0,
+      "background": "original",
+      "crop_left": 0.01,
+      "crop_top": 0.0,
+      "crop_right": 0.0,
+      "crop_bottom": 0.0
+    }
+  },
+  "delivered_order": {
+    "id": 2,
+    "work_id": 5,
+    "status": "delivered",
+    "amount": 0.0
+  },
+  "downloads": [
+    {
+      "file": "AI照相馆-5-hd.jpg",
+      "size": [
+        1014,
+        1536
+      ],
+      "dpi": [
+        300,
+        300
+      ],
+      "sha256": "8d9bf1d044a23b6f99f03eb555f66859b86b2f775b69e52b3882158baa1fc18b"
+    },
+    {
+      "file": "AI照相馆-6-sheet.jpg",
+      "size": [
+        1795,
+        1205
+      ],
+      "dpi": [
+        300,
+        300
+      ],
+      "sha256": "90561786baee37cd89522b86d258020e76f9b638116a233f4d5e54bb89acd576"
+    }
+  ],
+  "checks": {
+    "backend_pytest": 66,
+    "frontend_unit_tests": 5,
+    "vite_build": "passed",
+    "browser_real_login_upload_quality_idphoto_task_select_second_edit_save_order_mock_pay_deliver_download": "passed",
+    "ordinary_user_admin_gate": "denied as expected",
+    "mobile_editor_and_home_width": 390,
+    "mobile_home_scroll_width": 375,
+    "native_share_panel": "human confirmed on original C frontend this session; new React adapter preserves file-share behavior"
+  },
+  "runtime_restored": {
+    "database": "backend/app.db",
+    "qa_session_logged_out": true,
+    "public_template_count": 15
+  },
+  "limitations": [
+    "qwen-image-edit-plus callable status not resolved",
+    "identity preservation and effective multi-option differences not accepted",
+    "staff, missing admin endpoints, real payment, favorites, feedback remain explicit Mock",
+    "mobile check uses viewport emulation, not physical phone",
+    "authenticated admin creation/toggle not browser-tested this run; API tests and contract review passed"
+  ]
+}

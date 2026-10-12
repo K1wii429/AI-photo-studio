@@ -1,0 +1,107 @@
+[
+  {
+    "file": "graduation-8093015.jpg",
+    "sha256": "1c97776f2937fcf8b0455ce8de040d1715ea02d1aaa788bf2f3ce1ea9e2ae6ac",
+    "name": "校园学士服参考一",
+    "category": "graduation",
+    "prompt_hint": "参考学士服、学士帽和校园背景风格，保持用户原有身份和五官特征"
+  },
+  {
+    "file": "graduation-ai-01-1.png",
+    "sha256": "c70d20d0913c71698c50a0071f68735c1746fdc6444cbc3e665025d63cde711b",
+    "name": "AI 学士服参考 01-1",
+    "category": "graduation",
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+  },
+  {
+    "file": "graduation-ai-01-2.png",
+    "sha256": "56779b37faf94c85d1f1a5597512b2046816c63a4f70b3d6e37f50906b3d30ef",
+    "name": "AI 学士服参考 01-2",
+    "category": "graduation",
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+  },
+  {
+    "file": "graduation-ai-01-3.png",
+    "sha256": "4a9aa0b34d7c0fd9154487d9e65b295610007b65e96456cc63dfc22aead9f07f",
+    "name": "AI 学士服参考 01-3",
+    "category": "graduation",
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+  },
+  {
+    "file": "graduation-ai-01-4.png",
+    "sha256": "7128e65372c39e99acee9a9547b3e825e52982c93f8caefb329336514641c470",
+    "name": "AI 学士服参考 01-4",
+    "category": "graduation",
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+  },
+  {
+    "file": "graduation-ai-02-1.png",
+    "sha256": "d73dee87d354b3827e024c8f39c63340edef05d83fe92f389d60ac7340a107eb",
+    "name": "AI 学士服参考 02-1",
+    "category": "graduation",
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+  },
+  {
+    "file": "graduation-ai-02-2.png",
+    "sha256": "59aeed8022aed0d1089625a7ccfb42a6a7c1f5147bfd54dc0af8975bff2e79f5",
+    "name": "AI 学士服参考 02-2",
+    "category": "graduation",
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+  },
+  {
+    "file": "graduation-ai-02-3.png",
+    "sha256": "cce68b6eaf79daec28271b64cda4e7a061f06f7e3b6e12d8555b99bc671e4a1f",
+    "name": "AI 学士服参考 02-3",
+    "category": "graduation",
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+  },
+  {
+    "file": "graduation-ai-02-4.png",
+    "sha256": "60e673cdbc9a54dc30d43de4448429a3848fe761b191417f6cfb3ccb539641b1",
+    "name": "AI 学士服参考 02-4",
+    "category": "graduation",
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+  },
+  {
+    "file": "graduation-ai-04-1.png",
+    "sha256": "9afbf6501db58069bb189886118813a19b4c31bd07ea37b9579a80f09959c46a",
+    "name": "AI 学士服参考 04-1",
+    "category": "graduation",
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+  },
+  {
+    "file": "graduation-ai-04-2.png",
+    "sha256": "cbeb9d15a93a64a437dd27c4437fb0ca4e3bfcb6148cdee9deab51a760e86390",
+    "name": "AI 学士服参考 04-2",
+    "category": "graduation",
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+  },
+  {
+    "file": "graduation-ai-04-3.png",
+    "sha256": "732523cfd5b93dcc82262c90d75e01b4abecc406ca277c2a09998c6c0c8dbff1",
+    "name": "AI 学士服参考 04-3",
+    "category": "graduation",
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+  },
+  {
+    "file": "graduation-ai-04-4.png",
+    "sha256": "eb5ad69fd9edbf2acb5e5628b04128499f527872190fe4be56f6a51906bd46cc",
+    "name": "AI 学士服参考 04-4",
+    "category": "graduation",
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+  },
+  {
+    "file": "professional-ai-01.png",
+    "sha256": "e58ff8375773b2cd167bc6c1c898133e013277bc756beaae156983fd903c1f61",
+    "name": "职业照摄影棚参考",
+    "category": "professional",
+    "prompt_hint": "参考深色商务西装、灰色摄影棚背景与柔和正面光；保持用户原有身份、年龄和五官"
+  },
+  {
+    "file": "portrait-ai-01.png",
+    "sha256": "56da36e6362e9dce76724f04c0171d1d24a8d30f2c79b6a4e69c928b973462f1",
+    "name": "自然写真花园参考",
+    "category": "portrait",
+    "prompt_hint": "参考花园虚化背景与暖色自然光；保持用户原有身份、年龄和五官"
+  }
+]

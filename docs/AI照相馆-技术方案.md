@@ -204,18 +204,18 @@
 ### API 选型（百炼，北京区）
 | 模型 | 用途 | 价格 | 限流 |
 |---|---|---|---|
-| **qwen-image-edit-plus**（主力） | 换背景/换装/多图参考毕业照合成 | **¥0.2/张** | 120 RPM ✅ |
+| **qwen-image-3.0-pro**（主力，2026-10-12 用户确认） | 换背景/换装/多图参考毕业照合成 | 以当前业务空间账单为准 | 以当前业务空间配额为准 |
 | qwen-image-edit-max | 高要求场景备用 | ¥0.5/张 | 2 RPM（仅离线批处理可用） |
 | qwen3-vl-plus / qwen-vl-max | 指令解析、照片质检、自动提示词 | 按 token（每次约几厘钱） | 充足 |
 | qwen-image-2.0（可选） | AI 生成毕业照模板素材 | 按张 | — |
 
-- plus 最新快照 2025-12-15：提升角色一致性、集成打光 LoRA、减轻偏移、响应更快、支持一次返回多张
+- 旧 Edit Plus 选型已被用户批准的 3.0 Pro 替代；不将旧模型价格、限流或快照特性套用于新模型。
 - 数据来源：阿里云百炼官方模型文档
 
 ### 双引擎架构（论文工程亮点）
 ```
 ImageEditProvider (抽象接口)
- ├── DashScopeProvider   ← 默认：云端全精度，秒级~十几秒，¥0.2/张
+ ├── DashScopeProvider   ← 默认：云端全精度，耗时和费用以当前模型实测及账单为准
  └── ComfyUIProvider     ← 备选：本地 Q2_K 量化，免费离线，1-5 分钟/张
 配置文件切换，前端无感；断网/零预算演示走本地
 ```
@@ -241,11 +241,11 @@ ImageEditProvider (抽象接口)
 | F09 智能抠图 | 云端/本地 Edit 模型 | **rembg**（U2-Net，pip 即装，CPU 2-5 秒/张）输出透明底 PNG |
 | F10 背景替换 | 云端或本地 Edit | 双路线：本地合成（rembg 前景 + OpenCV 色彩协调）或云端整图改背景，由 F39 路由 |
 | F11/F13 美颜光照 | OpenCV（不变） | OpenCV 本地处理，强度参数精确可调（本就不适合生成模型） |
-| F12/F14–F16、F21（扩展） | qwen-image-edit-plus 指令编辑（不变） | 调用 C 封装的 DashScopeProvider，B 只做业务逻辑 |
+| F12/F14–F16、F21（扩展） | qwen-image-3.0-pro 指令编辑（不变） | 调用 C 封装的 DashScopeProvider，B 只做业务逻辑 |
 | **F38 扩散模型集成** | ComfyUI + Qwen-Image-Edit-2509 GGUF Q2_K（需 8G 显存） | **SD-Turbo / SD 1.5**（diffusers 现成权重，**CPU 可跑**）→ `LocalDiffusionProvider` |
 
 ### 说明
 - F38 定义为"接入至少一种预训练扩散模型（现成权重）"，SD-Turbo/SD1.5 完全满足字面与实质要求，且保持与 F37（API 路线）的对照组关系
 - 硬件：8G 显存机器从"组内必须"降为"**可选增强**"——后续拿到好显卡可把 LocalDiffusionProvider 内部换回 Qwen-Image-Edit Q2_K，接口不变、其他代码零改动
-- 论文对比实验相应调整为：**云端全精度（qwen-image-edit-plus）vs 本地轻量（SD-Turbo）**的质量/成本/速度三维对比，维度依然完整
+- 论文对比实验相应调整为：**云端全精度（qwen-image-3.0-pro）vs 本地轻量（SD-Turbo）**的质量/成本/速度三维对比，维度依然完整
 - 依赖关系：B 的 API 类功能统一走 C 的 DashScopeProvider，B 不直接持有 API Key

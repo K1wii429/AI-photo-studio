@@ -1,0 +1,50 @@
+{
+  "requested_model": "qwen-image-edit-plus",
+  "actual_model": "qwen-image-2.0",
+  "mock": false,
+  "n": 4,
+  "seconds": 13.11,
+  "prompt": "仅把背景替换为浅灰色摄影棚背景。保持人物完全不变：五官比例、原有年龄、肤色、脸型、发型、表情、姿势、服装均与输入照片一致，不增添皱纹或雀斑，不美颜，不重新设计人物。输出4个只在背景光影上略有变化的独立方案。",
+  "source_sha256": "56da36e6362e9dce76724f04c0171d1d24a8d30f2c79b6a4e69c928b973462f1",
+  "outputs": [
+    {
+      "file": "cloud_580cf9e405ea4c249a4ba52aa99a62e3.png",
+      "size": [
+        832,
+        1248
+      ],
+      "sha256": "e7ab4e58a47023061f5e87d35f659a941d1373c0e32450f8085edf62fca9b55d"
+    },
+    {
+      "file": "cloud_2593ad25541d4a85b8a875e23b05f870.png",
+      "size": [
+        832,
+        1248
+      ],
+      "sha256": "0a723774e29869762431f5e142c55f69ea5dcb211856305c35f617e8221aabcb"
+    },
+    {
+      "file": "cloud_98b4d3c9476049dc8fa34a7d498f18e4.png",
+      "size": [
+        832,
+        1248
+      ],
+      "sha256": "46d8006c990d1d78ce7a05d93af8b96e49c5bdbbe0e2b5acc81deb060ca2c435"
+    },
+    {
+      "file": "cloud_b6e2732066144489959ac51a6a23ed94.png",
+      "size": [
+        832,
+        1248
+      ],
+      "sha256": "e63e6c4393c7c806d7e0e479792295c6a8e63fb31ccb7519433d0a56bca0b5cd"
+    }
+  ],
+  "visual_assessment": {
+    "passed": false,
+    "n4_files_verified": true,
+    "single_photo_outputs": false,
+    "observed": "Option 4 is a four-panel collage; options 2 and 3 change facial age and expression.",
+    "distinct_sha256": true
+  }
+}

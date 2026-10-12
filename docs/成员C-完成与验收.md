@@ -139,4 +139,12 @@ cd backend
 
 真实模板对照：2026-10-12采用花园写真合成人像为图1、职业照参考为图2，加入明确身份/年龄约束，n=3、关闭自动重试。指定Edit Plus依旧不可调用，实际由qwen-image-2.0回退，在15.47秒内返回三张832×1248独立PNG（文件及哈希见摘要）。人工检查：西装、白衬衫与灰底符合要求，但面部新增纹理、发型和表情与原图有较明显差异，身份保持仍不通过。新指令及三方案成功不能替代指定模型/身份验收。
 
-证据：[真实三方案请求与输出摘要](verification/studentC/2026-10-12-template-identity.json)、[原图与三方案对照](verification/studentC/2026-10-12-template-identity-contact.jpg)。失败尝试3份额度加回退3份共计6/30，未绕过预算。F25真实n=3的数量与独立文件已补验，n=4视觉验收仍待完成。
+证据：[真实三方案请求与输出摘要](verification/studentC/2026-10-12-template-identity.json)、[原图与三方案对照](verification/studentC/2026-10-12-template-identity-contact.jpg)。该轮失败尝试3份额度加回退3份共计6/30，未绕过预算。
+
+## 2026-10-12 四方案真实输出检查
+
+使用同一合成人像、仅修改背景的单图请求验证n=4。第一次提示词包含“输出4个方案”，实际返回四张不同哈希的文件，但第四张是四宫格，不能算四张可用的单人照片。保留[失败摘要](verification/studentC/2026-10-12-four-options.json)与[检查图](verification/studentC/2026-10-12-four-options-contact.jpg)。
+
+第二次由API参数n=4控制数量，提示词只描述单张连续照片并禁止拼图，返回四张832×1248、不同哈希的单人PNG，逐张检查无拼图。实际仍为qwen-image-2.0回退，指定Edit Plus未成功。第一、第四方案视觉很接近，第二、第三方案仍改变年龄观感、面部和表情；文件独立不能证明方案多样性或身份保持合格。详见[第二轮摘要](verification/studentC/2026-10-12-four-single-images.json)与[对照图](verification/studentC/2026-10-12-four-single-images-contact.jpg)。
+
+两轮均关闭自动重试、保留正常预算；加上此前三方案请求，今日总记录22/30（包含不可用模型的失败预留）。F25的真实n=4数量与单张照片形式已有证据，但身份保持及有效方案差异尚未通过，成员C整体任务仍未完成。

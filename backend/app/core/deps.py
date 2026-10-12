@@ -1,5 +1,4 @@
 """通用依赖：数据库会话、当前用户、管理员校验。"""
-
 import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
@@ -21,6 +20,7 @@ def get_db() -> Session:
 
 
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:
+    """解析 JWT 并取回用户；token 非法或缺字段统一 401。"""
     try:
         payload = decode_token(token)
         user_id = int(payload["sub"])

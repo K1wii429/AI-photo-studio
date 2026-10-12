@@ -1,0 +1,4 @@
+"""ORM 模型包：导入全部实体，保证 create_all 能建出六张表。"""
+from .entities import Order, Photo, Task, Template, User, Work
+
+__all__ = ["User", "Photo", "Task", "Work", "Order", "Template"]

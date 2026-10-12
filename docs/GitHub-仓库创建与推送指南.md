@@ -76,6 +76,42 @@ git push -u origin feature/F07-face-quality
 | 误提交 .env / 模型文件 | `git rm --cached 文件名` 后提交；**立即更换泄露的 API Key** |
 | 想撤销未 push 的本地改动 | `git checkout -- 文件名`（谨慎，不可恢复） |
 
+## 踩坑记录（本项目真实发生过，务必避免）
+
+### 坑 1：`.gitignore` 的宽泛规则会把源码一起吞掉
+曾经为了忽略下载的模型权重写了一条 `models/`，结果它匹配**任意层级**叫 `models` 的目录，把代码包 `backend/app/models/`（六张表的 ORM 定义）一起排除了：
+- 文件从未进入仓库，但本地磁盘上有，所以本地怎么跑都正常
+- CI 克隆下来没有这个目录 → `ImportError: cannot import name 'models' from 'app'`
+
+**规矩**：忽略规则要锚定到具体路径，绝不用裸目录名。
+
+```gitignore
+❌ models/            # 会误伤任意层级的同名代码目录
+✅ backend/models/    # 只忽略存放权重的目录
+```
+
+### 坑 2：ruff 默认遵守 `.gitignore`，错误会被双重掩盖
+被忽略的目录连 lint 都会被跳过——`app/models/` 同时逃过了入库和代码检查。修好忽略规则后，里面藏着的 `UP017` 才现形。
+
+### 坑 3：CI 报错先看是哪一步失败
+在 Actions 里点进失败的 job，左侧列出的每一步（安装依赖 / 代码检查 / 测试）都有独立状态，**哪一步红就是哪一步的问题**，不要凭猜测改代码。
+
+## 提交前自查三件套
+
+```bash
+# 1. 被忽略的路径里，只应该出现运行期产物（venv/缓存/数据库/上传图）
+git status --ignored
+
+# 2. 关键文件确实入库了（core.quotepath=false 解决中文名被显示成八进制的问题）
+git -c core.quotepath=false ls-files backend/app
+
+# 3. 最可靠：全新克隆一份，在克隆出来的代码上跑 CI 命令
+git clone --depth 1 --branch dev <仓库地址> %TEMP%\verify
+cd %TEMP%\verify\backend && ruff check app && pytest -q
+```
+
+> 第 3 条是排查 CI 问题的终极手段：本地"能跑"不代表仓库里"完整"。
+
 ## 关于分支保护（可选）
 
 - 仓库若为 **Public**：Settings → Branches → Add branch protection rule → 勾选 *Require a pull request before merging* → 保存，main 即受保护

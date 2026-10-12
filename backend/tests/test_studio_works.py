@@ -222,3 +222,21 @@ def test_sqlite_migration_preserves_existing_data_and_is_repeatable(tmp_path):
             'old-title', 'general', 0,
         )
     engine.dispose()
+
+
+def test_dev_timestamp_migration_preserves_legacy_rows(tmp_path):
+    from sqlalchemy import create_engine, text
+
+    from app.core.migrations import migrate_works
+    engine = create_engine(f'sqlite:///{tmp_path / "legacy-timestamps.db"}')
+    with engine.begin() as db:
+        for table in ('works', 'orders', 'templates'):
+            db.execute(text(f'CREATE TABLE {table} (id INTEGER PRIMARY KEY, title TEXT)'))
+            db.execute(text(f"INSERT INTO {table} VALUES (1, 'preserved')"))
+    migrate_works(engine)
+    migrate_works(engine)
+    with engine.connect() as db:
+        for table in ('works', 'orders', 'templates'):
+            title, stamp = db.execute(text(f'SELECT title, created_at FROM {table}')).one()
+            assert title == 'preserved' and stamp
+    engine.dispose()

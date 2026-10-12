@@ -45,6 +45,6 @@ class LocalDiffusionProvider(ImageEditProvider):
         # TODO(成员B)：diffusers 文生图（AutoPipelineForText2Image）
         raise NotImplementedError("成员B：在此实现文生图")
 
-    def check_quality(self, image_path):
+    def check_quality(self, image_path, *, consent=False):
         # 质检走云端 VL（C 的职责）；本地引擎可先用 OpenCV 做基础预筛（可选）
         return {"passed": True, "face_count": 1, "issues": [], "mock": True}

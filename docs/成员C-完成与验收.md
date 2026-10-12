@@ -4,7 +4,7 @@
 
 代码已推送到 `origin/studentC`；[草稿 PR #11](https://github.com/K1wii429/AI-photo-studio/pull/11) 指向 `dev`。功能 Issue：F17 [#1](https://github.com/K1wii429/AI-photo-studio/issues/1)、F18 [#2](https://github.com/K1wii429/AI-photo-studio/issues/2)、F19 [#3](https://github.com/K1wii429/AI-photo-studio/issues/3)、F20 [#4](https://github.com/K1wii429/AI-photo-studio/issues/4)、F23 [#5](https://github.com/K1wii429/AI-photo-studio/issues/5)、F24 [#6](https://github.com/K1wii429/AI-photo-studio/issues/6)、F25 [#7](https://github.com/K1wii429/AI-photo-studio/issues/7)、F26 [#8](https://github.com/K1wii429/AI-photo-studio/issues/8)、F27 [#9](https://github.com/K1wii429/AI-photo-studio/issues/9)、F37 [#10](https://github.com/K1wii429/AI-photo-studio/issues/10)。草稿 PR 尚未获组员 review，不能合并。
 
-当前状态：**代码已进入联调，全部任务尚未验收完成**。2026-10-10 已用北京业务空间密钥做限量真实调用，结果见下；`qwen-image-edit-plus` 请求暂未成功，已加入仅在“模型不存在”错误时使用 `qwen-image-2.0` 的回退。控制台显示 Edit Plus 位于北京模型广场、密钥权限为“全部”；但该业务空间的模型授权查询接口不列出 Edit Plus，具体服务端原因尚待确认，不能将模型广场可见等同于可调用。用户已在控制台重置此前暴露的密钥，并仅在本地忽略的 `.env` 中配置新密钥。抠图真实联调已通过；15 张参考图已在本机筛选并导入模板库，其中 13 张学士服、1 张职业照、1 张写真。
+当前状态：**代码已进入联调，全部任务尚未验收完成**。2026-10-12 用户已批准将主力编辑模型及验收要求更新为 `qwen-image-3.0-pro`；下述旧 Edit Plus 记录属于历史结果。2026-10-10 已用北京业务空间密钥做限量真实调用，结果见下；`qwen-image-edit-plus` 请求暂未成功，已加入仅在“模型不存在”错误时使用 `qwen-image-2.0` 的回退。控制台显示 Edit Plus 位于北京模型广场、密钥权限为“全部”；但该业务空间的模型授权查询接口不列出 Edit Plus，具体服务端原因尚待确认，不能将模型广场可见等同于可调用。用户已在控制台重置此前暴露的密钥，并仅在本地忽略的 `.env` 中配置新密钥。抠图真实联调已通过；15 张参考图已在本机筛选并导入模板库，其中 13 张学士服、1 张职业照、1 张写真。
 
 ## 已实现的代码
 
@@ -16,7 +16,7 @@
 | F25 | n=1–4、结果选择、按 result_index 保存 | 保存第二方案测试及浏览器实操；真实 Qwen n=2 返回不同文件及独立构图 | 真实模型身份保持及有效方案差异 |
 | F26 | 分类、详情、改名、删除、重新编辑 | API 所有权/版本/清理/迁移测试；相册双版本；隔离浏览器中订单引用删除显示错误且保留作品，普通作品删除后消失 | 更多分类和编辑版本边界 |
 | F27 | 高清、带水印分享、六寸排版、Web Share 降级 | 文件内容、尺寸、水印、鉴权测试；浏览器高清、分享降级与六寸排版下载事件；Web Share 参数桩验证；2026-10-12 用户确认真实系统分享面板已出现 | 手机实机分享；未验证发送给接收方 |
-| F37 | 编辑/文生图/VL 三接口、超时、重试、预算、受限下载；仅模型不存在时回退 | VL 和文生图真实成功；新密钥下 Edit Plus 失败后自动由 `qwen-image-2.0` 真实出图 | `qwen-image-edit-plus` 返回 Model not exist；需进一步核对服务端状态，指定三模型验收未完成 |
+| F37 | 编辑/文生图/VL 三接口、超时、重试、预算、受限下载；仅模型不存在时回退 | VL、文生图真实成功；用户批准的 `qwen-image-3.0-pro` 真实编辑成功（无回退） | 新主力头像、多方案和模板效果仍待验收；旧 Edit Plus 失败作为历史记录 |
 
 ## 测试与页面证据
 
@@ -124,8 +124,8 @@ cd backend
 
 - 已安装本地 CPU 抠图依赖，在 Windows/Conda 环境预加载系统 MSVC 运行库，使用 `u2net` 真正抠图；公开 astronaut 测试图的三色小二寸输出均为 390×567、300 DPI、非 mock。已补测三张合成人像，见下方边缘检查；长发仍有少量背景残色，复杂背景质量不宜宣称全部合格。
 - 已取得并核对 15 张参考图（13 张学士服、1 张职业照、1 张写真），以 manifest 校验并导入本地模板表；重复导入 0 张。实际调用公开模板接口，三类分别返回 13、1、1 张，对应图片均返回 HTTP 200。来源、人工筛选与不合格批次见 `docs/成员C-模板素材清单.md`。原图在忽略目录，不随 Git 提交。
-- `qwen-image-edit-plus` 模型版本/服务端状态核查后的真实 demo；职业/写真/头像身份保持效果验收。
-- 真实系统分享面板及剩余页面边界验证；浏览器高清下载、分享图降级下载、证件照六寸排版下载和订单关联删除提示已通过。
+- 用户已批准将编辑模型要求更新为 `qwen-image-3.0-pro`；继续以新模型验证职业/写真/头像身份保持与多方案效果，旧 Edit Plus 失败保留为历史记录。
+- 手机实机分享及剩余页面边界验证（用户已确认电脑系统分享面板出现）；浏览器高清下载、分享图降级下载、证件照六寸排版下载和订单关联删除提示已通过。
 - PR 至少一名其他组员 review 后才能合并；当前仍为草稿。
 
 以上项完成前，本记录不代表成员 C 全部工作已完成。
@@ -154,3 +154,17 @@ cd backend
 以已交接的professional-ai-01.png合成人像直接执行生产服务generate，category=idphoto，分别指定one_inch、two_inch、small_two_inch，每次n=3且从white开始。实际执行OpenCV单人质量检测、人脸定位裁剪、真实U2Net抠图、白/蓝/红底合成与JPEG保存，未替换或模拟检测与抠图。九张输出分别为295×413、413×579、390×567，均300 DPI且mock=false，文件与哈希见[完整流水线摘要](verification/studentC/2026-10-12-id-pipeline.json)。
 
 逐张查看[九张规格与底色对照](verification/studentC/2026-10-12-id-pipeline-contact.jpg)：头部、肩部可见，底色正确；小二寸头顶留白较窄、发丝边缘略软。该样本通过完整功能流水线检查，但未获独立证件办理标准认证，不能泛化为任意输入合格。另一张单人花园写真被上游Haar检测为三张人脸而拒绝，摘要保留其检测结果；这是上游输入检测的已知限制，本次未修改其他成员负责的检测实现。
+
+
+## 2026-10-12：3.0 Pro 模型要求更新与实测
+
+用户明确确认采用 `qwen-image-3.0-pro`，同步代码默认值、配置示例、本机忽略配置、实施分工、技术方案和设计文件。旧 Edit Plus 不再作为当前指定模型的门槛，旧失败证据仍保留。文生图和 VL 模型不变。回退仍仅限模型不存在错误；回退输出不得计作 3.0 Pro 通过。
+
+- 只读模型列表 HTTP 200，共 175 项，包含 3.0 Pro、不包含旧 Edit Plus：[模型列表摘要](verification/studentC/2026-10-12-model-list-audit.json)。
+- 职业照单样本：3.0 Pro 无回退、无自动重试，输出 1664×2496、非 Mock。人工对照发现五官、脸型和年龄接近源图，深色西装和浅灰摄影棚符合指令；姿态、光照和发丝仍有变化。[请求和哈希](verification/studentC/2026-10-12-3pro-identity.json)、[对照图](verification/studentC/2026-10-12-3pro-identity-contact.jpg)。
+- 写真：直接调用生产 `studio_generation.generate`，3.0 Pro 返回 1664×2496、非 Mock。身份观感接近源图，但源图已为花园写真，场景改动较小，不能证明明显风格转换。[生产场景记录](verification/studentC/2026-10-12-3pro-scenarios.json)、[对照图](verification/studentC/2026-10-12-3pro-scenarios-contact.jpg)。
+- 随后头像 n=1、职业照 n=4 被本机每日预算保护拒绝，未发出云端请求。当前 2026-10-12 计数 30/30；每日计数包含失败请求，不等同于账单张数。保持预算不变，没有重置计数。新模型头像、有效多方案差异及模板参考图效果仍待真实验收。
+
+以上是有限合成人像样本的人工检查，不代表所有人物或所有姿态均能保持身份。草稿 PR 继续等待另一名组员审阅。
+
+本轮修改后重新验证：后端 66 项测试通过，Ruff 通过；前端 5 项测试通过，Vite 生产构建通过。后端已重启加载 3.0 Pro 配置。未将因预算拦截的两个场景计为成功。

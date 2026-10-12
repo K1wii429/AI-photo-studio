@@ -24,7 +24,7 @@ class Settings(BaseSettings):
 
     # ---- 云端引擎：阿里云百炼（成员C 实现 F37 时使用）----
     DASHSCOPE_API_KEY: str = ""
-    QWEN_IMAGE_EDIT_MODEL: str = "qwen-image-edit-plus"
+    QWEN_IMAGE_EDIT_MODEL: str = "qwen-image-3.0-pro"
     QWEN_IMAGE_FALLBACK_MODEL: str = "qwen-image-2.0"
     QWEN_TEXT_TO_IMAGE_MODEL: str = "qwen-image-2.0"
     QWEN_VL_CHECK_MODEL: str = "qwen3-vl-plus"

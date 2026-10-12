@@ -24,7 +24,7 @@
 │                                                        │
 │  ★ ImageEditProvider 抽象接口（双引擎）                  │
 │   ├─ DashScopeProvider（F37）── C 负责                  │
-│   │    qwen-image-edit-plus（编辑/换装/换背景/换脸参考）  │
+│   │    qwen-image-3.0-pro（编辑/换装/换背景/换脸参考）  │
 │   │    qwen-image-2.0（文生图模板） qwen3-vl-plus（质检） │
 │   └─ LocalDiffusionProvider（F38）B 负责               │
 │        SD-Turbo / SD 1.5（diffusers 现成权重）           │
@@ -55,7 +55,7 @@
 | | F21 风格迁移（扩展） | 云端指令编辑，保持身份特征 |
 | | **F38 预训练扩散模型集成（首期）** | **SD-Turbo / SD 1.5**（diffusers 现成权重，CPU 可跑）→ LocalDiffusionProvider |
 | **成员 C** | F17 证件照生成（首期） | 规格表（1寸25×35mm/2寸35×49mm 等）+ 底色替换 + 排版 |
-| | F18–F20 职业照/写真/头像（扩展） | 模板 + qwen-image-edit-plus 场景生成，多方案输出 |
+| | F18–F20 职业照/写真/头像（扩展） | 模板 + qwen-image-3.0-pro 场景生成，多方案输出 |
 | | F23–F24 参数调整/前后对比（首期） | 前端滑杆（亮度/对比度/美颜强度）+ 对比视图 + 撤销栈 |
 | | F25 多方案生成（首期） | 一次任务并行 n 个参数/模板 → 方案列表 |
 | | F26–F27 相册/下载/分享（首期） | 作品 CRUD + 高清下载 + 社交分享图（带水印） |
@@ -188,7 +188,7 @@ ai-photo-studio/
 
 ### 成员 C（生成类 + Qwen API 接入 F37）
 - [ ] 注册阿里云并实名 → 开通百炼 → 创建 DashScope API Key（**只发给配置管理者，不进群不入库**）
-- [ ] `pip install dashscope`，跑通三个 demo：qwen-image-edit-plus 编辑、qwen-image-2.0 文生图、qwen3-vl-plus 质检
+- [ ] `pip install dashscope`，跑通三个 demo：qwen-image-3.0-pro 编辑、qwen-image-2.0 文生图、qwen3-vl-plus 质检
 - [ ] 整理证件照规格表：1寸/2寸/小2寸 尺寸、分辨率、底色（白/蓝/红）
 - [ ] 收集模板素材：学士服毕业照模板 10+ 张、职业照/写真风格参考图
 
@@ -214,3 +214,6 @@ ai-photo-studio/
 | 前端同学进度慢 | 页面原型先行 + Element Plus 现成组件拼装 |
 | 支付无法真实接入 | 需求文档允许：模拟支付 + 验收注明模拟方式 |
 | 四人进度不齐 | 看板（Issues）每周五检查，卡住超过 2 天站会求助 |
+
+
+2026-10-12：用户确认将图像编辑主力及对应验收要求由旧 Edit Plus 更新为 `qwen-image-3.0-pro`。文生图 `qwen-image-2.0`、质检 `qwen3-vl-plus` 保持原约定；旧模型失败记录保留，每日预算仍为 30。

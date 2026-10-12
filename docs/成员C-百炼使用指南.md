@@ -37,3 +37,6 @@ cd E:\develop_self\aiCamera\backend
 回退后的职业照已经能生成，但公开 astronaut 样本的人物年龄观感发生了明显变化。因此目前只能确认“能出图”，不能确认“保持人物身份”已经达标。测试时可在控制台“模型监控”查看调用次数，在“费用用量”查看账单；项目还用 `CLOUD_DAILY_LIMIT` 限制每日尝试数量。
 
 参考：[官方 API Key 文档](https://help.aliyun.com/zh/model-studio/get-api-key)、[图像编辑 API](https://docs.bailian.console.aliyun.com/zh/model-studio/qwen-image-edit-api)、[模型权限](https://help.aliyun.com/zh/model-studio/permission-management-overview)。
+
+
+2026-10-12：用户已批准将编辑主力及验收要求更新为 `qwen-image-3.0-pro`，本机配置已同步。旧 Edit Plus 故障为历史记录。3.0 Pro 职业照、写真已真实出图；头像、多方案因每日 30 次计数达到上限尚未实测。详见《成员C-完成与验收》。

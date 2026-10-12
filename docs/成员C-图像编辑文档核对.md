@@ -41,3 +41,8 @@ cd backend
 .\.venv\Scripts\python.exe -m scripts.verify_member_c_matting
 .\.venv\Scripts\python.exe -m scripts.verify_member_c_matting --extra-image ../frontend_prototype/public/images/hero-reference.png
 ```
+
+
+## 2026-10-12 用户批准的模型修订
+
+用户明确选择采用 `qwen-image-3.0-pro` 并更新模型要求。只读模型列表返回 HTTP 200、175 项，包含 3.0 Pro，不包含旧 Edit Plus（见 `verification/studentC/2026-10-12-model-list-audit.json`）。代码默认值、配置示例、本机配置与实施方案已同步。旧模型失败记录用于追溯，不再作为新要求的完成门槛。回退仍仅发生于模型不存在错误，若发生必须记录实际模型，不能计作 3.0 Pro 验收。每日预算保持 30。

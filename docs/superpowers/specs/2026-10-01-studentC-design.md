@@ -33,7 +33,7 @@
 
 ## 云端 Provider
 
-保留 `ImageEditProvider` 三个方法及其本地输出文件契约。配置模型名继续使用项目约定的 `qwen-image-edit-plus`、`qwen-image-2.0`、`qwen3-vl-plus`，地址和模型允许通过服务端配置调整。
+保留 `ImageEditProvider` 三个方法及其本地输出文件契约。配置模型名继续使用项目约定的 `qwen-image-3.0-pro`、`qwen-image-2.0`、`qwen3-vl-plus`，地址和模型允许通过服务端配置调整。
 
 按官方 HTTP 契约封装请求（SDK 已安装；其连接自动重发会绕过结果未知时的重试约束），独立的客户端层负责解析响应和下载图片。对编辑/文生图传递实际 n；对质检要求结构化结果，校验 passed、face_count、issues，拒绝不符合契约的响应。图片上传使用受信任的本地文件；参考图只允许已配置素材目录文件，不接受用户传入任意服务器路径或任意 URL。
 
@@ -78,3 +78,6 @@
 2026-10-01：工作树在 studentC，云端 Provider 真实调用为 NotImplementedError，Work 保存固定取 results[0]，尚无成员 C 功能代码。后端首次基线测试因缺 fastapi/pydantic-settings 在收集阶段失败，正在安装隔离依赖。设计尚未获用户批准，不能据此声称功能已实现。
 
 2026-10-01 更新：用户已批准方案。图像、Provider、任务、作品和页面代码正在联调；状态和未完成验收见 `docs/成员C-完成与验收.md`。
+
+
+2026-10-12：用户确认将图像编辑主力及对应验收要求由旧 Edit Plus 更新为 `qwen-image-3.0-pro`。文生图 `qwen-image-2.0`、质检 `qwen3-vl-plus` 保持原约定；旧模型失败记录保留，每日预算仍为 30。

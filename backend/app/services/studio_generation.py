@@ -84,6 +84,10 @@ def generate(image_path, instruction, params, provider, template=None):
                     converted.append(save_output(ImageOps.fit(image, (512, 512),
                                                                Image.Resampling.LANCZOS), 'avatar'))
             return converted, bool(provider.mock_mode)
+        except Exception:
+            for path in converted:
+                Path(path).unlink(missing_ok=True)
+            raise
         finally:
             for path in paths:
                 Path(path).unlink(missing_ok=True)

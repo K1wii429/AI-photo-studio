@@ -7,8 +7,9 @@
     "reviews": []
   },
   "cloud_console": {
-    "authenticated": false,
-    "user_login_required": true
+    "authenticated": true,
+    "user_login_required": false,
+    "verified_by": "Current logged-in console UI, 2026-10-12"
   },
   "share": {
     "url": "http://127.0.0.1:5173/works/4",
@@ -21,7 +22,9 @@
     "navigator_can_share_type": "function",
     "jpeg_file_can_share": true,
     "real_share_button_clicked": true,
-    "native_panel_observation": "pending user confirmation; native window unavailable in browser screenshot",
-    "passed": false
+    "native_panel_observation": "Human user confirmed the system sharing panel appeared after the real share button was clicked.",
+    "passed": true,
+    "native_panel_open_passed": true,
+    "scope": "Native panel opening only; no recipient selected, external delivery not tested or required for this check."
   }
 }

@@ -204,7 +204,10 @@ def test_download_refuses_untrusted_destination(url):
         CloudClient('unit-test-key').download(url)
 
 
-def test_download_accepts_verified_dashscope_accelerated_host(monkeypatch):
+@pytest.mark.parametrize('host', ['dashscope-0484.oss-accelerate.aliyuncs.com',
+                                 'dashscope-a717.oss-accelerate.aliyuncs.com',
+                                 'dashscope-7c2c.oss-cn-beijing.aliyuncs.com'])
+def test_download_accepts_verified_dashscope_accelerated_host(monkeypatch, host):
     from contextlib import contextmanager
 
     from app.providers.cloud_client import CloudClient
@@ -212,7 +215,7 @@ def test_download_accepts_verified_dashscope_accelerated_host(monkeypatch):
     @contextmanager
     def stream(method, url, **kwargs):
         assert method == 'GET'
-        assert url.startswith('https://dashscope-0484.oss-accelerate.aliyuncs.com/')
+        assert url == 'https://' + host + '/result.png'
         assert kwargs['follow_redirects'] is False
         class Response:
             def raise_for_status(self):
@@ -224,7 +227,49 @@ def test_download_accepts_verified_dashscope_accelerated_host(monkeypatch):
 
     monkeypatch.setattr('app.providers.cloud_client.httpx.stream', stream)
     assert CloudClient('unit-test-key').download(
-        'https://dashscope-0484.oss-accelerate.aliyuncs.com/result.png') == b'verified-image-bytes'
+        'https://' + host + '/result.png') == b'verified-image-bytes'
     with pytest.raises(ValueError, match='不受信任'):
         CloudClient('unit-test-key').download(
             'https://dashscope-0484.oss-accelerate.aliyuncs.com.evil.test/result.png')
+
+
+@pytest.mark.parametrize('url', [
+    'https://dashscope-a717.oss-accelerate.aliyuncs.com.evil.test/result.png',
+    'https://dashscope-a717.oss-cn-beijing.aliyuncs.com.evil.test/result.png',
+    'https://dashscope-a717.oss-accelerate.aliyuncs.com:8443/result.png',
+    'http://dashscope-a717.oss-accelerate.aliyuncs.com/result.png',
+    'https://user@dashscope-a717.oss-accelerate.aliyuncs.com/result.png',
+    'https://dashscope-result.not-oss.aliyuncs.com/result.png',
+])
+def test_download_rejects_spoofed_or_unsafe_oss_address(url):
+    from app.providers.cloud_client import CloudClient
+    with pytest.raises(ValueError, match='不受信任'):
+        CloudClient('unit-test-key').download(url)
+
+
+def test_template_edit_assigns_identity_and_style_to_ordered_images(monkeypatch, tmp_path):
+    from app.providers.dashscope import image_data
+    monkeypatch.setattr(settings, 'DASHSCOPE_API_KEY', 'unit-test-key')
+    monkeypatch.setattr(settings, 'TEMPLATE_DIR', tmp_path / 'templates')
+    settings.TEMPLATE_DIR.mkdir()
+    source = tmp_path / 'person.png'
+    template = settings.TEMPLATE_DIR / 'style.png'
+    Image.new('RGB', (512, 512), 'red').save(source)
+    Image.new('RGB', (512, 512), 'blue').save(template)
+    provider = DashScopeProvider()
+    captured = {}
+    def request(model, messages, **parameters):
+        captured.update(messages=messages)
+        return {}
+    monkeypatch.setattr(provider.client, 'call', request)
+    monkeypatch.setattr(provider, '_images', lambda response, expected: [])
+    provider.edit_image(str(source), '生成职业照',
+                        {'consent': True, 'template_image': str(template)})
+    message = captured['messages'][0]
+    assert message['role'] == 'user'
+    assert message['content'][0]['image'] == image_data(source)
+    assert message['content'][1]['image'] == image_data(template)
+    text = message['content'][2]['text']
+    assert '图1' in text and '图2' in text
+    assert '不得采用图2人物' in text and '年龄' in text
+    assert '生成职业照' in text

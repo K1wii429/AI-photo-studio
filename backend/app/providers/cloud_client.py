@@ -80,9 +80,11 @@ class CloudClient:
     def download(self, url):
         parsed = urlparse(url)
         host = parsed.hostname or ''
-        result_host = host.startswith('dashscope-result') and host.endswith('.aliyuncs.com')
-        accelerated_host = re.fullmatch(r'dashscope-[0-9]+\.oss-accelerate\.aliyuncs\.com', host)
-        if not (parsed.scheme == 'https' and (result_host or accelerated_host)
+        oss_host = re.fullmatch(
+            r'dashscope-(?:[a-z0-9]+|result(?:-[a-z0-9-]+)?)'
+            r'\.oss-(?:accelerate|cn-[a-z0-9]+(?:-[a-z0-9]+)*)\.aliyuncs\.com', host,
+        )
+        if not (parsed.scheme == 'https' and oss_host
                 and parsed.port in (None, 443)
                 and not parsed.username and not parsed.password):
             raise ValueError('云端返回了不受信任的图片下载地址')

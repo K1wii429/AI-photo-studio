@@ -35,3 +35,6 @@ backend/models/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Office 临时锁文件（Word/WPS 打开文档时生成，勿入库）
+~$*

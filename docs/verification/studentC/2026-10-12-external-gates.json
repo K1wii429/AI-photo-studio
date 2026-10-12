@@ -1,0 +1,27 @@
+{
+  "checked_at": "2026-10-12T05:25:04.158995+00:00",
+  "pr": {
+    "url": "https://github.com/K1wii429/AI-photo-studio/pull/11",
+    "head": "6d4479596311d0cc589f583ef80efe7e6fce4ca4",
+    "draft": true,
+    "reviews": []
+  },
+  "cloud_console": {
+    "authenticated": false,
+    "user_login_required": true
+  },
+  "share": {
+    "url": "http://127.0.0.1:5173/works/4",
+    "database": "backend/qa_browser.db",
+    "account": "qa_native_20261012",
+    "source": "synthetic professional template",
+    "cloud_key_disabled_for_test_server": true,
+    "secure_context": true,
+    "navigator_share_type": "function",
+    "navigator_can_share_type": "function",
+    "jpeg_file_can_share": true,
+    "real_share_button_clicked": true,
+    "native_panel_observation": "pending user confirmation; native window unavailable in browser screenshot",
+    "passed": false
+  }
+}

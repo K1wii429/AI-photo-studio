@@ -1,0 +1,19 @@
+# 成员B 的本地重依赖（F09 抠图 / F38 本地扩散引擎）
+#
+# 这些包体积大（torch + 模型权重合计 2GB+），CI 不安装，以保证 CI 轻量快速。
+# 本地开发安装方式：
+#     pip install -r requirements.txt -r requirements-ml.txt
+#
+# 代码里全部采用"导入失败即降级为 mock 模式"的写法，缺依赖不会导致启动失败。
+
+# ---- F09 智能抠图（CPU 可跑，首次运行会自动下载 u2net 权重约 176MB）----
+rembg>=2.0.57
+onnxruntime>=1.18
+
+# ---- F38 本地轻量扩散引擎（SD-Turbo，CPU 可跑）----
+# torch 默认安装为 CPU 版；需要 GPU 加速请按官方 index-url 装 CUDA 版：
+#     pip install torch --index-url https://download.pytorch.org/whl/cu121
+torch>=2.2
+diffusers>=0.30
+transformers>=4.40
+accelerate>=0.30

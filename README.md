@@ -54,7 +54,15 @@ npm run dev
 账号注册登录与个人资料、拍摄上传与格式校验、真实本地质检、构图裁剪、模板筛选预览、双引擎任务交互已实现，数据库六表齐备。测试见 `backend/tests/test_student1.py`，验收说明见 [docs/学生1-完成与验收.md](docs/学生1-完成与验收.md)。
 
 ### 成员B（F09–F16、F21、F38）
-本地图像处理（rembg 抠图 / OpenCV 美颜）与本地轻量扩散模型引擎（diffusers + SD-Turbo），进行中。
+已实现：
+- **F09 智能抠图** — rembg（u2net）输出透明底 PNG
+- **F10 背景替换（本地合成路线）** — 纯色/渐变/自定义背景 + 色调协调（防贴图感）+ 落地投影
+- **F11 美颜 / F13 肤色光照** — OpenCV 保边磨皮（仅作用于人脸区域）+ 亮度/对比度/肤色提亮，参数与前端滑杆一一对应
+- **F38 本地轻量扩散引擎** — diffusers + SD-Turbo，文生图 / 图生图（CPU 可跑，懒加载）
+
+对应接口：`POST /api/ai/matting`、`POST /api/ai/replace-background`、`POST /api/ai/beautify`
+
+待办：F12/F14–F16（五官/发丝/服装/姿态）与 F21 风格迁移需调用成员C 的云端 Provider，等其 API 接入后联调。
 
 ### 成员C（F17–F27、F37）
 证件照、写真、头像生成与作品流程，千问 API 真实接入（qwen-image-edit-plus / qwen-image-2.0 / qwen3-vl-plus），分支 `studentC`，PR 待联调。

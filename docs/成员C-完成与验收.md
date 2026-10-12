@@ -148,3 +148,9 @@ cd backend
 第二次由API参数n=4控制数量，提示词只描述单张连续照片并禁止拼图，返回四张832×1248、不同哈希的单人PNG，逐张检查无拼图。实际仍为qwen-image-2.0回退，指定Edit Plus未成功。第一、第四方案视觉很接近，第二、第三方案仍改变年龄观感、面部和表情；文件独立不能证明方案多样性或身份保持合格。详见[第二轮摘要](verification/studentC/2026-10-12-four-single-images.json)与[对照图](verification/studentC/2026-10-12-four-single-images-contact.jpg)。
 
 两轮均关闭自动重试、保留正常预算；加上此前三方案请求，今日总记录22/30（包含不可用模型的失败预留）。F25的真实n=4数量与单张照片形式已有证据，但身份保持及有效方案差异尚未通过，成员C整体任务仍未完成。
+
+## 2026-10-12 证件照正式流水线检查
+
+以已交接的professional-ai-01.png合成人像直接执行生产服务generate，category=idphoto，分别指定one_inch、two_inch、small_two_inch，每次n=3且从white开始。实际执行OpenCV单人质量检测、人脸定位裁剪、真实U2Net抠图、白/蓝/红底合成与JPEG保存，未替换或模拟检测与抠图。九张输出分别为295×413、413×579、390×567，均300 DPI且mock=false，文件与哈希见[完整流水线摘要](verification/studentC/2026-10-12-id-pipeline.json)。
+
+逐张查看[九张规格与底色对照](verification/studentC/2026-10-12-id-pipeline-contact.jpg)：头部、肩部可见，底色正确；小二寸头顶留白较窄、发丝边缘略软。该样本通过完整功能流水线检查，但未获独立证件办理标准认证，不能泛化为任意输入合格。另一张单人花园写真被上游Haar检测为三张人脸而拒绝，摘要保留其检测结果；这是上游输入检测的已知限制，本次未修改其他成员负责的检测实现。

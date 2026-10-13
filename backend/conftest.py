@@ -40,6 +40,8 @@ def fresh_database():
     from app import models  # noqa: F401
     from app.core.database import Base, engine
 
+    if Path(engine.url.database or '').resolve() != (_root / 'tests.db').resolve():
+        raise RuntimeError('拒绝重建非隔离测试数据库：请在导入应用之前加载 conftest')
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     yield

@@ -13,6 +13,7 @@ from PIL import Image
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--run-paid', action='store_true', required=True)
+    parser.add_argument('--scene', choices=['avatar', 'professional', 'portrait'])
     args = parser.parse_args()
     if not args.run_paid:
         return
@@ -58,6 +59,8 @@ def main():
              '轻微侧身肖像；自然微笑；中国园林背景。不要改变人物身份与年龄'),
         ]
         for category, name, count, instruction in scenes:
+            if args.scene and category != args.scene:
+                continue
             with SessionLocal() as db:
                 template = db.query(Template).filter(Template.image_path == '/files/templates/' + name).one()
                 template_id = template.id

@@ -26,6 +26,12 @@ def test_processed_resource_is_private_and_can_be_saved(client, monkeypatch, end
             cutout.putalpha(Image.new('L', cutout.size, 120))
         return imaging._save(cutout, 'test_foreground'), False
     monkeypatch.setattr(imaging, 'run_matting', foreground)
+    if endpoint == 'replace-background':
+        compose = imaging.replace_background
+        def background(source, **kwargs):
+            path, _ = foreground(source)
+            return compose(source, foreground_path=settings_path(path), **kwargs)
+        monkeypatch.setattr(imaging, 'replace_background', background)
     owner = account(client, 'bc_owner')
     other = account(client, 'bc_other')
     photo = upload(client, owner).json()

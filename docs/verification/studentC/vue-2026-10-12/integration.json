@@ -1,0 +1,125 @@
+{
+  "date": "2026-10-12",
+  "scope": "native Vue visual and API migration",
+  "cloud_calls": 0,
+  "qa_database": "backend/qa_browser.db",
+  "backend_tests": 71,
+  "frontend_tests": 7,
+  "ruff": "passed",
+  "vue_build": "passed",
+  "react_reference_build": "passed",
+  "carousel": {
+    "interval_ms": 6000,
+    "manual_vue": [
+      1,
+      2,
+      3
+    ],
+    "manual_react": [
+      2,
+      3
+    ],
+    "observed_auto_vue": "1 -> 2",
+    "observed_auto_react": "3 -> 1 -> 2",
+    "portrait_fit": "contain"
+  },
+  "preview_pair_pixels": [
+    292,
+    413
+  ],
+  "tasks": [
+    {
+      "id": 4,
+      "user_id": 2,
+      "photo_id": 3,
+      "template_id": null,
+      "route": "local",
+      "params": {
+        "instruction": "",
+        "spec": "one_inch",
+        "category": "idphoto",
+        "background": "blue",
+        "n": 2
+      },
+      "status": "done",
+      "progress": 100,
+      "error": null,
+      "results": [
+        "/files/outputs/idphoto_ba8f183d69c649aeb548ebb5eb5724db.jpg",
+        "/files/outputs/idphoto_e8910e6e7f824f0eb3af24acc12c174f.jpg"
+      ],
+      "mock": 0,
+      "created_at": "2026-10-12 13:36:51.703009"
+    }
+  ],
+  "works": [
+    {
+      "id": 7,
+      "user_id": 2,
+      "task_id": 3,
+      "title": "AI照相馆 · 方案 2 · 编辑",
+      "image_path": "/files/outputs/edited_3cd4e7f69f5f4cb7803360be71958d95.jpg",
+      "category": "idphoto",
+      "result_index": 1,
+      "edit_params": {
+        "brightness": 1.01,
+        "contrast": 1.0,
+        "beauty": 0.0,
+        "background": "original",
+        "crop_left": 0.0,
+        "crop_top": 0.0,
+        "crop_right": 0.0,
+        "crop_bottom": 0.0
+      },
+      "source_path": "/files/outputs/idphoto_e5ce564be09748a8afbe98b62dfca495.jpg",
+      "source_work_id": 6,
+      "created_at": "2026-10-12 13:32:04.904878"
+    },
+    {
+      "id": 9,
+      "user_id": 2,
+      "task_id": 4,
+      "title": "AI照相馆 · 方案 2",
+      "image_path": "/files/outputs/idphoto_e8910e6e7f824f0eb3af24acc12c174f.jpg",
+      "category": "idphoto",
+      "result_index": 1,
+      "edit_params": {},
+      "source_path": "/files/outputs/idphoto_e8910e6e7f824f0eb3af24acc12c174f.jpg",
+      "source_work_id": null,
+      "created_at": "2026-10-12 13:38:23.530140"
+    },
+    {
+      "id": 10,
+      "user_id": 2,
+      "task_id": 4,
+      "title": "AI照相馆 · 方案 2 · 编辑",
+      "image_path": "/files/outputs/edited_361be9a5b3c64f589286913cd81266f1.jpg",
+      "category": "idphoto",
+      "result_index": 1,
+      "edit_params": {
+        "brightness": 1.0,
+        "contrast": 1.0,
+        "beauty": 0.0,
+        "background": "original",
+        "crop_left": 0.01,
+        "crop_top": 0.0,
+        "crop_right": 0.0,
+        "crop_bottom": 0.0
+      },
+      "source_path": "/files/outputs/idphoto_e8910e6e7f824f0eb3af24acc12c174f.jpg",
+      "source_work_id": 9,
+      "created_at": "2026-10-12 13:50:42.539375"
+    }
+  ],
+  "orders": [
+    {
+      "id": 3,
+      "user_id": 2,
+      "work_id": 9,
+      "amount": 0.0,
+      "status": "delivered",
+      "created_at": "2026-10-12 13:40:41.267537"
+    }
+  ],
+  "qa_role_restored": true
+}

@@ -1,0 +1,13 @@
+{
+  "format": "PNG",
+  "mode": "RGBA",
+  "alpha_extrema": [
+    0,
+    255
+  ],
+  "size": [
+    1024,
+    1536
+  ],
+  "matches_saved": true
+}

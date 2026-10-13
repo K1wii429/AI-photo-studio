@@ -1,5 +1,6 @@
 """Pydantic 请求/响应模型（全部 API 的数据契约，第 1 周冻结 v1）。"""
 
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -53,8 +54,10 @@ class QualityOut(BaseModel):
 class TaskParams(BaseModel):
     model_config = ConfigDict(extra="forbid")
     instruction: str = Field(default="", max_length=2000)
-    spec: Literal["one_inch", "two_inch", "avatar", "portrait"] | None = None
-    category: str = Field(default="", max_length=50)
+    spec: Literal["one_inch", "two_inch", "small_two_inch", "avatar", "portrait"] | None = None
+    category: Literal["", "general", "idphoto", "professional", "portrait", "avatar",
+                      "graduation", "background"] = ""
+    background: Literal["white", "blue", "red"] = "white"
     strength: float | None = Field(default=None, ge=0, le=1)
     n: int = Field(default=1, ge=1, le=4)
 
@@ -86,11 +89,48 @@ class MattingOut(BaseModel):
 
     image_path: str
     mock: bool = False
+    processed_id: int
+
+
+class BeautifyIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    photo_id: int = Field(gt=0)
+    smooth: int = Field(default=4, ge=0, le=10)
+    brightness: int = Field(default=0, ge=-100, le=100)
+    contrast: int = Field(default=0, ge=-100, le=100)
+    whiten: int = Field(default=0, ge=0, le=10)
+
+
+class BeautifyOut(BaseModel):
+    image_path: str
+    mock: bool = False
+    processed_id: int
+
+
+class ReplaceBackgroundIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    photo_id: int = Field(gt=0)
+    color: Literal["white", "blue", "red", "gray", "gradient"] = "white"
+    template_id: int | None = Field(default=None, gt=0)
+    tone_match: float = Field(default=0.7, ge=0, le=1, allow_inf_nan=False)
+    shadow: bool = True
+
+
+class ReplaceBackgroundOut(BeautifyOut):
+    pass
+
+
+class LocalWorkCreateIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    processed_id: int = Field(gt=0)
+    title: str = Field(default="未命名作品", min_length=1, max_length=100)
 
 
 class WorkCreateIn(BaseModel):
-    task_id: int
-    title: str = "未命名作品"
+    model_config = ConfigDict(extra="forbid")
+    task_id: int = Field(gt=0)
+    title: str = Field(default="未命名作品", min_length=1, max_length=100)
+    result_index: int = Field(default=0, ge=0)
 
 
 class WorkOut(BaseModel):
@@ -100,6 +140,31 @@ class WorkOut(BaseModel):
     title: str
     image_path: str
     task_id: int | None
+    category: str = "general"
+    result_index: int = 0
+    edit_params: dict = Field(default_factory=dict)
+    source_path: str = ""
+    source_work_id: int | None = None
+    created_at: datetime | None = None
+
+
+class WorkUpdateIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str = Field(min_length=1, max_length=100)
+    category: Literal["general", "idphoto", "professional", "portrait", "avatar",
+                      "graduation", "background"] = "general"
+
+
+class EditParams(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    brightness: float = Field(default=1, ge=0.5, le=1.5, allow_inf_nan=False)
+    contrast: float = Field(default=1, ge=0.5, le=1.5, allow_inf_nan=False)
+    beauty: float = Field(default=0, ge=0, le=1, allow_inf_nan=False)
+    background: Literal['original', 'white', 'blue', 'red'] = 'original'
+    crop_left: float = Field(default=0, ge=0, le=0.45, allow_inf_nan=False)
+    crop_top: float = Field(default=0, ge=0, le=0.45, allow_inf_nan=False)
+    crop_right: float = Field(default=0, ge=0, le=0.45, allow_inf_nan=False)
+    crop_bottom: float = Field(default=0, ge=0, le=0.45, allow_inf_nan=False)
 
 
 class OrderCreateIn(BaseModel):
@@ -144,4 +209,4 @@ class PhotoCheckIn(BaseModel):
 
 
 class CropIn(PhotoCheckIn):
-    spec: Literal["one_inch", "two_inch", "avatar", "portrait"] = "one_inch"
+    spec: Literal["one_inch", "two_inch", "small_two_inch", "avatar", "portrait"] = "one_inch"

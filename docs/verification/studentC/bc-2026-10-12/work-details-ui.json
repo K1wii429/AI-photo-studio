@@ -1,0 +1,28 @@
+{
+  "url": "http://127.0.0.1:5177/works",
+  "browserPlugin": "absent",
+  "fallback": "regular Playwright",
+  "database": "qa-cloud-ui-20261013.db",
+  "details": "作品详情\n关闭\n清透蓝底头像 · 已核对\n作品编号\n#1\n作品分类\n头像\n创建时间\n2026/10/13 17:58:04\n选中方案\n1\n版本来源\n原始作品\n继续编辑\n下载高清",
+  "updated": "作品详情\n关闭\n清透蓝底头像 · 原始\n作品编号\n#1\n作品分类\n艺术写真\n创建时间\n2026/10/13 17:58:04\n选中方案\n1\n版本来源\n原始作品\n继续编辑\n下载高清",
+  "version": "作品详情\n关闭\n正在加载…\n清透蓝底头像 · 原始 · 编辑\n作品编号\n#2\n作品分类\n艺术写真\n创建时间\n2026/10/13 21:02:22\n选中方案\n1\n版本来源\n作品 #1\n继续编辑\n下载高清",
+  "layout": {
+    "viewport": 375,
+    "width": 375,
+    "dialogWidth": 325
+  },
+  "consoleErrors": [],
+  "flow": [
+    "login",
+    "gallery",
+    "fetch detail",
+    "rename and classify",
+    "filter",
+    "fresh detail",
+    "mobile dialog",
+    "edit",
+    "save brightness version",
+    "verify version source"
+  ],
+  "cloudGenerationCalls": 0
+}

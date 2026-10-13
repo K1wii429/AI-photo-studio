@@ -1,0 +1,57 @@
+{
+  "date": "20261013-180131",
+  "model": "qwen-image-3.0-pro",
+  "source": "AI-generated fictional adult cn-career.png",
+  "scenes": [
+    {
+      "category": "professional",
+      "template": "cn-career.png",
+      "task_id": 1,
+      "status": "done",
+      "mock": false,
+      "error": null,
+      "results": [
+        {
+          "index": 0,
+          "size": [
+            1664,
+            2496
+          ],
+          "sha256": "69f58a5fbb40d3867fd0c077daf0e242a89b6367933ac69a34045af8074e70bc"
+        },
+        {
+          "index": 1,
+          "size": [
+            1664,
+            2496
+          ],
+          "sha256": "f36d5d1205eaa01ec49a35aff4adc91db9a1bfb800d39e35c19f7eb0752638be"
+        },
+        {
+          "index": 2,
+          "size": [
+            1664,
+            2496
+          ],
+          "sha256": "374bfc668b30b5f99a18a4afca9d0bbb47f8db98eb087302921600ab1e0431e2"
+        },
+        {
+          "index": 3,
+          "size": [
+            1664,
+            2496
+          ],
+          "sha256": "1b1fc38e6752278bec3754f84a4b211fdfacd65c11ddd78ea2933f5430306b64"
+        }
+      ],
+      "cloud_job": {
+        "task_id": "967f0b97-5c30-4c3f-8a6e-64c54b7c2e8a",
+        "model": "qwen-image-3.0-pro",
+        "base_url": "https://ws-t7azymcsie2898k2.cn-beijing.maas.aliyuncs.com/api/v1",
+        "state": "PENDING"
+      },
+      "saved_result_index": 3,
+      "download_matches_selected": true
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "fixture": "copy of isolated successful avatar QA; original row changed to query-interrupted for UI verification",
+  "budget_before": 8,
+  "budget_after": 8,
+  "tasks": [
+    {
+      "id": 1,
+      "status": "failed",
+      "cloud_job": {
+        "task_id": "7b4561da-dcb9-4394-b696-c69fa98561eb",
+        "model": "qwen-image-3.0-pro",
+        "base_url": "https://ws-t7azymcsie2898k2.cn-beijing.maas.aliyuncs.com/api/v1",
+        "state": "SUCCEEDED"
+      },
+      "mock": false
+    },
+    {
+      "id": 2,
+      "status": "done",
+      "cloud_job": {
+        "task_id": "7b4561da-dcb9-4394-b696-c69fa98561eb",
+        "model": "qwen-image-3.0-pro",
+        "base_url": "https://ws-t7azymcsie2898k2.cn-beijing.maas.aliyuncs.com/api/v1",
+        "state": "SUCCEEDED"
+      },
+      "mock": false
+    }
+  ]
+}

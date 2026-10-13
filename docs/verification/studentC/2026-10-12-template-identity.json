@@ -1,0 +1,43 @@
+{
+  "requested_model": "qwen-image-edit-plus",
+  "actual_model": "qwen-image-2.0",
+  "mock": false,
+  "n": 3,
+  "seconds": 15.47,
+  "prompt": "保持图1人物原有年龄、五官比例、脸型、肤色、表情和发型，人物身份只能来自图1。仅将图1人物服装换为女士深色职业西装和白色衬衫，背景改为浅灰摄影棚。图2仅作服装材质与摄影光照参考，不得采用图2人物的性别、年龄、发型或面部。不要增加皱纹、改变脸颊或颌骨，不要美颜重塑五官。生成3个轻微光影不同的半身构图。",
+  "source_sha256": "56da36e6362e9dce76724f04c0171d1d24a8d30f2c79b6a4e69c928b973462f1",
+  "template_sha256": "e58ff8375773b2cd167bc6c1c898133e013277bc756beaae156983fd903c1f61",
+  "outputs": [
+    {
+      "file": "cloud_2545bc55ac1543b7a416d8913aeb52d7.png",
+      "size": [
+        832,
+        1248
+      ],
+      "sha256": "820e755db2c524ad89be1cf7e404b24a1e23941db5c5332c5eaed55e9fd8ad26"
+    },
+    {
+      "file": "cloud_f794ce72ee2a48b78fe0d952cd5504ae.png",
+      "size": [
+        832,
+        1248
+      ],
+      "sha256": "7efeb21d41abb09af58f49c0e50bf33931217513724627a2696d690d40aa283c"
+    },
+    {
+      "file": "cloud_b0a67bd65a8b439ea2cad3052801a28d.png",
+      "size": [
+        832,
+        1248
+      ],
+      "sha256": "d6d7932cb079b3e4b9f2501776086a2c0c4e275b5e68b5e761dbc7742dca9266"
+    }
+  ],
+  "visual_assessment": {
+    "passed": false,
+    "observed": "All 3 outputs depict a woman in dark business jacket and white shirt against gray background; compared to source, added facial texture/lines, changed hair styling and expressions. Identity preservation not accepted.",
+    "n3_verified": true,
+    "distinct_sha256": true,
+    "model_requirement": "Edit Plus unavailable; these are Qwen Image 2.0 fallback outputs, not proof of specified-model success."
+  }
+}

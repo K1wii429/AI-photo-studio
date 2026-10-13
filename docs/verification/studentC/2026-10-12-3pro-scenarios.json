@@ -1,0 +1,54 @@
+[
+  {
+    "category": "portrait",
+    "n": 1,
+    "requested_model": "qwen-image-3.0-pro",
+    "fallback_disabled": true,
+    "automatic_retries": 0,
+    "source": "portrait-ai-01.png",
+    "prompt": "暖色自然光，花园摄影，保持同一个人的身份和年龄，不要拼图。",
+    "actual_model": "qwen-image-3.0-pro",
+    "mock": false,
+    "outputs": [
+      {
+        "file": "cloud_96410943c5b14d1090e8d7c34ceb0f04.png",
+        "size": [
+          1664,
+          2496
+        ],
+        "sha256": "42b38e8eb65b974ec7a639096d9fde502c8260de4d6c946c4878291ac0c63415"
+      }
+    ],
+    "transport_passed": true,
+    "seconds": 48.3,
+    "visual_review": "人工检查：单张自然写真，五官、脸型与年龄观感接近原图；源图本身已为花园写真，因此场景改动较小，不能证明明显风格转换。"
+  },
+  {
+    "category": "avatar",
+    "n": 1,
+    "requested_model": "qwen-image-3.0-pro",
+    "fallback_disabled": true,
+    "automatic_retries": 0,
+    "source": "portrait-ai-01.png",
+    "prompt": "浅灰纯色背景，正面居中头像，保持五官和年龄，不要拼图。",
+    "transport_passed": false,
+    "error_type": "ValueError",
+    "safe_error": "今日云端调用已达到上限，请明日再试或选择本地路线",
+    "seconds": 0.01,
+    "cloud_request_sent": false
+  },
+  {
+    "category": "professional",
+    "n": 4,
+    "requested_model": "qwen-image-3.0-pro",
+    "fallback_disabled": true,
+    "automatic_retries": 0,
+    "source": "portrait-ai-01.png",
+    "prompt": "自然商务形象，不同方案可改变摄影角度和光照，保持同一个人的身份、五官和年龄。每张只包含一个人，禁止拼图。",
+    "transport_passed": false,
+    "error_type": "ValueError",
+    "safe_error": "今日云端调用已达到上限，请明日再试或选择本地路线",
+    "seconds": 0.02,
+    "cloud_request_sent": false
+  }
+]

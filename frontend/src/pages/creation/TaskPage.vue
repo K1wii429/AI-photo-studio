@@ -8,6 +8,7 @@ import ErrorNotice from '../../live/ErrorNotice.vue';
 import MockNotice from '../../live/MockNotice.vue';
 const route = useRoute(), router = useRouter(), remote = useRemote(() => session.loggedIn ? '/tasks/' + route.params.id : null);
 const task = computed(() => remote.data), chosen = ref(0), busy = ref(false), error = ref('');
+const canQueryCloud = computed(() => task.value?.params?._cloud_job && !['FAILED', 'CANCELED'].includes(task.value.params._cloud_job.state));
 let timer, controller = new AbortController(), alive = true;
 watch([() => remote.data, () => remote.error], () => { clearTimeout(timer); if (['pending','running'].includes(task.value?.status) && !remote.error) timer = setTimeout(() => remote.reload(), 1500); }, { immediate:true });
 watch(() => route.params.id, () => { clearTimeout(timer); controller.abort(); controller = new AbortController(); chosen.value = 0; error.value = ''; });
@@ -25,7 +26,7 @@ async function retry() { if (busy.value) return; busy.value = true; error.value 
     <RouterLink v-if="!session.loggedIn" to="/login">请先登录</RouterLink>
     <template v-else-if="task"><MockNotice v-if="task.mock">本任务返回的是模拟生成结果</MockNotice>
       <template v-if="task.status === 'done'"><div class="result-grid"><button v-for="(src,index) in task.results" :key="index" class="result-card" :class="{ selected:chosen === index }" @click="chosen = index"><PrivateImage :src="src" :alt="'方案 ' + (index + 1)" /><div><span>方案 0{{ index + 1 }}</span><Check v-if="chosen === index" :size="16" /></div></button></div><div class="result-actions"><button class="button secondary" :disabled="busy || !task.results?.length" @click="save(false)">保存到作品</button><button class="button primary" :disabled="busy || !task.results?.length" @click="save(true)">继续编辑<ArrowRight :size="17" /></button></div></template>
-      <div v-else class="processing panel"><Sparkles :size="40" /><h2>{{ task.status === 'failed' ? '处理失败' : '正在整理你的照片' }}</h2><div class="progress-track"><span :style="{ width:task.progress + '%' }" /></div><p>{{ task.progress }}%</p><template v-if="task.status !== 'failed'"><MockNotice>任务取消接口尚未实现</MockNotice><button class="button secondary" disabled>取消任务 · Mock</button></template><ErrorNotice :error="task.error" /><button v-if="task.status === 'failed'" class="button primary" :disabled="busy" @click="retry">重试任务</button></div>
+      <div v-else class="processing panel"><Sparkles :size="40" /><h2>{{ task.status === 'failed' ? (canQueryCloud ? '云端结果待确认' : '处理失败') : '正在整理你的照片' }}</h2><div class="progress-track"><span :style="{ width:task.progress + '%' }" /></div><p>{{ task.progress }}%</p><template v-if="task.status !== 'failed'"><MockNotice>任务取消接口尚未实现</MockNotice><button class="button secondary" disabled>取消任务 · Mock</button></template><ErrorNotice :error="task.error" /><button v-if="task.status === 'failed'" class="button primary" :disabled="busy" @click="retry">{{ canQueryCloud ? '重新查询云端结果' : '重试任务' }}</button></div>
     </template><p v-else class="notice">正在读取任务…</p>
   </main>
 </template>

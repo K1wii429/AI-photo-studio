@@ -1,0 +1,14 @@
+{
+  "observed_local_time": "2026-10-13 17:43:51",
+  "region": "cn-beijing",
+  "workspace": "default",
+  "range_start": "2026-10-13 00:00:00",
+  "range_end": "2026-10-13 17:43:51",
+  "model": "qwen-image-3.0-pro",
+  "total_calls": 1,
+  "generated_images": 1,
+  "failed_calls": 0,
+  "result_url_available_in_usage_page": false,
+  "first_local_task_result": "unknown; no downloaded result",
+  "billing_invoice_checked": false
+}

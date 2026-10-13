@@ -76,7 +76,7 @@ def main():
             task = client.get('/api/tasks/' + str(created.json()['id']), headers=headers).json()
             record = {'category': category, 'template': name, 'task_id': task['id'],
                       'status': task['status'], 'mock': task['mock'], 'error': task.get('error'),
-                      'results': []}
+                      'results': [], 'cloud_job': task.get('params', {}).get('_cloud_job')}
             report['scenes'].append(record)
             (output / 'results.json').write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
             if task['status'] != 'done' or task['mock'] or len(task['results']) != count:

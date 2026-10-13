@@ -171,11 +171,18 @@ def retry_task(
     old = own_task(db, user, task_id)
     if old.status != "failed":
         raise HTTPException(400, "仅失败的任务可以重试")
-    return create_task(
+    params = {k: v for k, v in old.params.items() if k != '_cloud_job'}
+    new = create_task(
         TaskCreateIn(
-            photo_id=old.photo_id, route=old.route, template_id=old.template_id, params=old.params
+            photo_id=old.photo_id, route=old.route, template_id=old.template_id, params=params
         ),
         background,
         user,
         db,
     )
+    job = old.params.get('_cloud_job')
+    if job and job.get('state') not in ('FAILED', 'CANCELED'):
+        new.params = {**new.params, '_cloud_job': job}
+        db.commit()
+        db.refresh(new)
+    return new

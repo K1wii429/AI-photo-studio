@@ -6,7 +6,7 @@ from ..core.config import settings
 from ..core.database import SessionLocal
 from ..models import Photo, Task, Template
 from ..providers import get_provider
-from ..providers.cloud_client import CloudResultUnknownError
+from ..providers.cloud_client import CloudResultUnknownError, CloudTaskPendingError
 from .studio_generation import generate
 
 
@@ -40,6 +40,12 @@ def run_task(task_id: int) -> None:
         if task.route == "cloud" and not photo.consent:
             raise ValueError("照片未获得上云授权")
         provider = get_provider(task.route)
+        if task.route == 'cloud' and hasattr(provider, 'client'):
+            provider.client.resume_job = (task.params or {}).get('_cloud_job')
+            def record_job(job):
+                task.params = {**(task.params or {}), '_cloud_job': job}
+                db.commit()
+            provider.client.on_accepted = record_job
         task.mock = False if (task.params or {}).get('category') == 'idphoto' else bool(provider.mock_mode)
         task.progress = 40
         db.commit()
@@ -69,6 +75,8 @@ def run_task(task_id: int) -> None:
             )
             if isinstance(exc, CloudResultUnknownError):
                 failed.error = '云端连接异常，任务结果未知；请先检查云端记录，确认后再重试'
+            if isinstance(exc, CloudTaskPendingError):
+                failed.error = str(exc)
             # 服务器记录详情；避免把带密钥的 SDK 异常返回给客户端。
             import logging
 

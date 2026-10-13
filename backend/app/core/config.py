@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     QWEN_VL_CHECK_MODEL: str = "qwen3-vl-plus"
     DASHSCOPE_BASE_URL: str = "https://dashscope.aliyuncs.com/api/v1"
     CLOUD_TIMEOUT: float = 120
+    CLOUD_TASK_TIMEOUT: float = 600
     CLOUD_MAX_RETRIES: int = 2
     CLOUD_DAILY_LIMIT: int = 30
     CLOUD_QUOTA_DB: Path = BASE_DIR / "cloud_usage.db"

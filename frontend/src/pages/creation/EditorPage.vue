@@ -51,7 +51,7 @@ function download(variant, share = false) { return action(async (signal,id) => {
 </script>
 <template>
   <main class="page editor-page">
-    <header class="page-heading"><div><p class="eyebrow">REFINE YOUR PORTRAIT</p><h1>细节，更合心意。</h1><p class="muted">{{ work?.title || '照片编辑' }} · 保存生成独立版本</p></div><div class="row-actions"><RouterLink to="/works" class="button secondary">返回作品</RouterLink><button v-if="work" class="button primary" :disabled="busy || rendering || !preview" @click="save"><Save :size="16" />{{ busy ? '保存中…' : '保存新版本' }}</button></div></header>
+    <header class="page-heading"><div><p class="eyebrow">REFINE YOUR PORTRAIT</p><h1>细节，更合心意。</h1><p class="muted">{{ work?.title || '照片编辑' }} · 保存生成独立版本</p></div><div class="row-actions"><RouterLink to="/tools" class="button secondary">本地照片工具</RouterLink><RouterLink to="/works" class="button secondary">返回作品</RouterLink><button v-if="work" class="button primary" :disabled="busy || rendering || !preview" @click="save"><Save :size="16" />{{ busy ? '保存中…' : '保存新版本' }}</button></div></header>
     <ErrorNotice :error="remote.error || error" />
     <RouterLink v-if="!session.loggedIn" to="/login">请先登录</RouterLink>
     <div v-else-if="work" class="editor-layout">

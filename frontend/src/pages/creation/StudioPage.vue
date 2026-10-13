@@ -6,18 +6,23 @@ import { request, session, useRemote } from '../../live/api';
 import PrivateImage from '../../live/PrivateImage.vue';
 import ErrorNotice from '../../live/ErrorNotice.vue';
 import MockNotice from '../../live/MockNotice.vue';
+import {isFeaturedStyle, selectStyles} from '../../lib/styleCatalog';
 const query = useRoute(), router = useRouter();
 const templates = useRemote('/templates'), routes = useRemote(() => session.loggedIn ? '/tasks/routes' : null);
 const categories = [['general','全部'],['idphoto','证件照'],['professional','职业形象'],['portrait','自然写真'],['avatar','头像'],['graduation','毕业纪念']];
 const covers = { idphoto:'/images/portrait-reference.png', professional:'/images/professional-reference.png', portrait:'/images/portrait-reference.png', graduation:'/images/graduation-reference.png' };
 const file = ref(null), photo = ref(''), template = ref(Number(query.query.template) || 0), category = ref(query.query.category || 'general');
 const engine = ref('cloud'), spec = ref('one_inch'), background = ref('white'), count = ref(1), instruction = ref(''), consent = ref(false), busy = ref(false), error = ref(''), quality = ref(''), camera = ref(false), input = ref(null), video = ref(null);
+const styling = ref({face:'',hair:'',clothes:'',pose:'',expression:''});
+const styleControls = [['face','五官细节',['保持原五官','自然提亮眼周，保留眼形','轻微淡化黑眼圈，保留五官比例']],['hair','发型',['保持原发型','自然短发','自然披肩发','低马尾']],['clothes','服装',['保持原服装','深色商务西装','简洁白衬衫','现代新中式立领服装','黑色学士服']],['pose','姿态',['保持原姿态','自然正面站姿','轻微侧身肖像','放松坐姿']],['expression','表情',['保持原表情','自然微笑','平静自信']]];
 let stream, alive = true, selectVersion = 0;
 const controller = new AbortController();
-const visibleTemplates = computed(() => (templates.data || []).filter(t => category.value === 'general' || t.category === category.value));
+const expandedStyles = ref(false);
+const scopedTemplates = computed(() => (templates.data || []).filter(t => category.value === 'general' || t.category === category.value));
+const visibleTemplates = computed(() => selectStyles(templates.data || [],category.value,expandedStyles.value));
 const engineMock = computed(() => category.value !== 'idphoto' && routes.data?.routes?.find(r => r.value === engine.value)?.mock);
 watch(() => routes.data, data => { if (data) engine.value = data.default; });
-watch(() => templates.data, data => { const selected = data?.find(t => t.id === Number(query.query.template)); if (selected) category.value = selected.category; });
+watch(() => templates.data, data => { const selected = data?.find(t => t.id === Number(query.query.template)); if (selected) { category.value = selected.category; expandedStyles.value = !isFeaturedStyle(selected); } });
 watch(file, value => { if (photo.value) URL.revokeObjectURL(photo.value); photo.value = value ? URL.createObjectURL(value) : ''; });
 function closeCamera() { stream?.getTracks().forEach(t => t.stop()); stream = null; camera.value = false; }
 onBeforeUnmount(() => { alive = false; selectVersion++; controller.abort(); closeCamera(); if (photo.value) URL.revokeObjectURL(photo.value); });
@@ -58,7 +63,8 @@ async function generate() {
   if (!consent.value) { error.value = '请先同意上传和处理照片。'; return; }
   busy.value = true;
   // Snapshot the authorized file and parameters for this task.
-  const selected = { category:category.value, spec:category.value === 'idphoto' ? spec.value : null, background:background.value, n:count.value, instruction:instruction.value };
+  const selected = { category:category.value, spec:category.value === 'idphoto' ? spec.value : null, background:background.value, n:count.value, instruction:[instruction.value,...(category.value === 'idphoto' ? [] : Object.entries(styling.value).filter(([,value]) => value && !value.startsWith('保持')).map(([key,value]) => styleControls.find(item => item[0] === key)[1]+'：'+value))].filter(Boolean).join('；') };
+  if (selected.instruction.length > 2000) { error.value = '创作描述与细节设置合计不能超过 2000 字，请缩短描述后重试。'; busy.value = false; return; }
   const selectedRoute = selected.category === 'idphoto' ? 'local' : engine.value, selectedTemplate = template.value;
   try {
     const body = new FormData(); body.append('file', file.value); body.append('consent', 'true');
@@ -73,7 +79,7 @@ async function generate() {
 </script>
 <template>
   <main class="page creation-page">
-    <header class="page-heading"><div><p class="eyebrow">YOUR CREATIVE SPACE</p><h1>让下一张，更像你。</h1><p class="muted">从一张照片开始，探索你的表达。</p></div><RouterLink to="/tasks" class="button secondary">创作任务</RouterLink></header>
+    <header class="page-heading"><div><p class="eyebrow">YOUR CREATIVE SPACE</p><h1>让下一张，更像你。</h1><p class="muted">从一张照片开始，探索你的表达。</p></div><div class="studio-actions"><RouterLink to="/tools" class="button secondary">照片精修与换底</RouterLink><RouterLink to="/tasks" class="button secondary">创作任务</RouterLink></div></header>
     <div class="creation-layout">
       <section class="panel upload-panel">
         <div class="creation-title"><span>01</span><h3>你的原始照片</h3></div>
@@ -87,12 +93,15 @@ async function generate() {
       <section class="configuration">
         <div class="panel">
           <div class="creation-title"><span>02</span><h3>找到适合你的风格</h3></div>
-          <div class="segmented"><button v-for="[code,label] in categories" :key="code" :class="{ active:category === code }" @click="category = code; template = 0">{{ label }}</button></div>
+          <div class="segmented"><button v-for="[code,label] in categories" :key="code" :class="{ active:category === code }" @click="category = code; template = 0; expandedStyles = false">{{ label }}</button></div>
+          <p class="style-selection-note">先选用途，再选风格。精选中国职场、校园与日常场景，参考图仅迁移服装和环境。</p>
           <ErrorNotice :error="templates.error" />
           <div class="template-options"><button v-for="t in visibleTemplates" :key="t.id" class="template-option" :class="{ selected:template === t.id }" @click="template = t.id; category = t.category"><PrivateImage :src="t.image_path || covers[t.category] || '/images/hero-reference.png'" :alt="t.name" /><span>{{ t.name }}</span><Check v-if="template === t.id" :size="18" /></button></div>
+          <button v-if="scopedTemplates.length > visibleTemplates.length || expandedStyles" class="button secondary style-expand" @click="expandedStyles = !expandedStyles">{{ expandedStyles ? '收起历史参考素材' : '查看更多参考素材（'+(scopedTemplates.length-visibleTemplates.length)+'）' }}</button>
+          <p v-if="category === 'graduation'" class="muted style-selection-note">学士服素材库保留不同服装与构图供创作参考，精选款优先展示。生成时保持你的五官，不采用参考人物的脸。</p>
           <div v-if="category === 'idphoto'" class="form-grid"><label class="field">尺寸规格<select v-model="spec"><option value="one_inch">一寸 · 25×35mm</option><option value="two_inch">二寸 · 35×49mm</option><option value="small_two_inch">小二寸 · 33×48mm</option></select></label><label class="field">背景颜色<select v-model="background"><option value="white">白色</option><option value="blue">蓝色</option><option value="red">红色</option></select></label></div>
           <label class="field">创作描述<textarea v-model="instruction" maxlength="2000" placeholder="自然的表情、柔和侧光，保留真实五官和年龄特征" /></label>
-          <details><summary class="advanced-toggle">细节设置 · 发型 / 服装 / 姿态</summary><MockNotice>独立参数控件暂未接入；可在创作描述中表达这些要求</MockNotice><div class="form-grid"><label v-for="label in ['发型','服装','姿态']" :key="label" class="field">{{ label }}<select disabled><option>功能未完成，暂时 Mock</option></select></label></div></details>
+          <details v-if="category !== 'idphoto'"><summary class="advanced-toggle">细节设置 · 五官 / 发型 / 服装 / 姿态 / 表情</summary><p class="style-selection-note">这些要求会和创作描述一起交给当前生成引擎。默认保留原样，生成效果请以实际结果为准。</p><div class="form-grid"><label v-for="[key,label,options] in styleControls" :key="key" class="field">{{ label }}<select v-model="styling[key]"><option value="">保持原样</option><option v-for="value in options.filter(value => !value.startsWith('保持'))" :key="value" :value="value">{{ value }}</option></select></label></div></details>
         </div>
         <div class="panel engine-panel">
           <div class="creation-title"><span>03</span><h3>把想法，变成作品。</h3></div>

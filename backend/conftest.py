@@ -15,6 +15,8 @@ os.environ["UPLOAD_DIR"] = str(_root / "uploads")
 os.environ["OUTPUT_DIR"] = str(_root / "outputs")
 # 强制 mock 模式：测试不调用真实千问 API、不产生费用
 os.environ["DASHSCOPE_API_KEY"] = ""
+# Unit tests must not load production multi-GB weights from the developer .env.
+os.environ["LOCAL_DIFFUSION_MODEL"] = str(_root / "unconfigured-test-model")
 
 
 @pytest.fixture(scope="session", autouse=True)

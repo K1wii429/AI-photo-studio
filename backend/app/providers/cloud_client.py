@@ -1,5 +1,6 @@
 """百炼 HTTP 调用、并发安全的每日预算和受限结果下载。"""
 
+import logging
 import re
 import sqlite3
 import time
@@ -16,6 +17,10 @@ MAX_DOWNLOAD = 20 * 1024 * 1024
 
 class ModelUnavailableError(ValueError):
     """The requested model is unavailable while the credential remains valid."""
+
+
+class CloudResultUnknownError(ValueError):
+    """A submitted request failed locally; cloud completion cannot be inferred."""
 
 
 class CloudClient:
@@ -60,8 +65,14 @@ class CloudClient:
             self._reserve(amount)
             try:
                 response = self._send(model, messages, **parameters)
-            except Exception:
-                raise ValueError('云端连接异常，任务结果未知；请检查云端记录后再重试') from None
+            except Exception as exc:
+                logging.getLogger(__name__).warning(
+                    'Cloud request result unknown: model=%s error_type=%s',
+                    model, type(exc).__name__,
+                )
+                raise CloudResultUnknownError(
+                    '云端连接异常，任务结果未知；请先检查云端记录，确认后再重试'
+                ) from None
             status = response.get('status_code', 200)
             if status == 200:
                 return response

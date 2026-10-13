@@ -6,6 +6,7 @@ from ..core.config import settings
 from ..core.database import SessionLocal
 from ..models import Photo, Task, Template
 from ..providers import get_provider
+from ..providers.cloud_client import CloudResultUnknownError
 from .studio_generation import generate
 
 
@@ -66,6 +67,8 @@ def run_task(task_id: int) -> None:
                 if isinstance(exc, NotImplementedError)
                 else "生成失败，请重试；如持续失败，请联系维护人员检查引擎和图片文件"
             )
+            if isinstance(exc, CloudResultUnknownError):
+                failed.error = '云端连接异常，任务结果未知；请先检查云端记录，确认后再重试'
             # 服务器记录详情；避免把带密钥的 SDK 异常返回给客户端。
             import logging
 
@@ -85,7 +88,7 @@ def settings_path(web_path: str) -> str:
             if not name or Path(name).name != name:
                 break
             path = directory / name
-            if path.is_file():
+            if path.is_file() and path.resolve().parent == directory.resolve():
                 return str(path)
     raise ValueError("图片文件不存在或路径无效")
 

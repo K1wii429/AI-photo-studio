@@ -56,9 +56,12 @@ def adjust_image(image: Image.Image, brightness=1.0, contrast=1.0, beauty=0.0) -
         pixels = np.array(result)
         smooth = cv2.bilateralFilter(pixels, 9, 75, 75)
         result = Image.fromarray(cv2.addWeighted(pixels, 1 - beauty, smooth, beauty, 0))
-    return ImageEnhance.Contrast(ImageEnhance.Brightness(result).enhance(brightness)).enhance(
+    result = ImageEnhance.Contrast(ImageEnhance.Brightness(result).enhance(brightness)).enhance(
         contrast
     )
+    if 'A' in image.getbands():
+        result.putalpha(image.getchannel('A'))
+    return result
 
 
 def share_image(image: Image.Image) -> Image.Image:
@@ -83,6 +86,10 @@ def share_image(image: Image.Image) -> Image.Image:
 
 def save_output(image: Image.Image, tag='studio', directory=None) -> str:
     directory = Path(directory) if directory is not None else settings.OUTPUT_DIR
-    path = directory / f'{tag}_{uuid.uuid4().hex}.jpg'
-    image.convert('RGB').save(path, 'JPEG', quality=95, dpi=(300, 300))
+    transparent = 'A' in image.getbands() and image.getchannel('A').getextrema()[0] < 255
+    path = directory / f'{tag}_{uuid.uuid4().hex}.{ "png" if transparent else "jpg" }'
+    if transparent:
+        image.save(path, 'PNG', dpi=(300, 300))
+    else:
+        image.convert('RGB').save(path, 'JPEG', quality=95, dpi=(300, 300))
     return str(path)

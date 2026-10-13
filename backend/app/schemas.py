@@ -88,6 +88,41 @@ class MattingOut(BaseModel):
 
     image_path: str
     mock: bool = False
+    processed_id: int
+
+
+class BeautifyIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    photo_id: int = Field(gt=0)
+    smooth: int = Field(default=4, ge=0, le=10)
+    brightness: int = Field(default=0, ge=-100, le=100)
+    contrast: int = Field(default=0, ge=-100, le=100)
+    whiten: int = Field(default=0, ge=0, le=10)
+
+
+class BeautifyOut(BaseModel):
+    image_path: str
+    mock: bool = False
+    processed_id: int
+
+
+class ReplaceBackgroundIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    photo_id: int = Field(gt=0)
+    color: Literal["white", "blue", "red", "gray", "gradient"] = "white"
+    template_id: int | None = Field(default=None, gt=0)
+    tone_match: float = Field(default=0.7, ge=0, le=1, allow_inf_nan=False)
+    shadow: bool = True
+
+
+class ReplaceBackgroundOut(BeautifyOut):
+    pass
+
+
+class LocalWorkCreateIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    processed_id: int = Field(gt=0)
+    title: str = Field(default="未命名作品", min_length=1, max_length=100)
 
 
 class WorkCreateIn(BaseModel):

@@ -1,0 +1,86 @@
+[
+  {
+    "id": 4,
+    "path": "/files/uploads/photo_308f2a7df55f43b39800c7efb3f69a5d.jpg",
+    "status": "checked",
+    "consent": 0,
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB",
+    "sha256": "992a195c8ea24c3b849049c63bd41e7e9e4e7d707220ada3dc33fc9138635aa3",
+    "dpi": [
+      300,
+      300
+    ]
+  },
+  {
+    "id": 5,
+    "path": "/files/outputs/beauty_b3c8b439.jpg",
+    "status": "beautify",
+    "consent": 0,
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB",
+    "sha256": "ced6bd63e36e67a34364e1f3ca627fb2b058832d5fb167bcb504977f58a9b7d2",
+    "dpi": [
+      300,
+      300
+    ]
+  },
+  {
+    "id": 6,
+    "path": "/files/outputs/beauty_c4a152ff.jpg",
+    "status": "beautify",
+    "consent": 0,
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB",
+    "sha256": "b7c8dbe077f8e03607fd31ce8974fa7f929af02d595f4a459c80176f336423e1",
+    "dpi": [
+      300,
+      300
+    ]
+  },
+  {
+    "id": 7,
+    "path": "/files/outputs/matting_211e95b1.png",
+    "status": "matting",
+    "consent": 0,
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGBA",
+    "sha256": "22cc4911d4b04c487c2e7f4e0b6ea3c6c3bf1f0721d0a1d4b455314ecc1809e3",
+    "dpi": [
+      299.9994,
+      299.9994
+    ],
+    "alpha_extrema": [
+      0,
+      255
+    ]
+  },
+  {
+    "id": 8,
+    "path": "/files/outputs/bg_9e4bbef7.jpg",
+    "status": "background",
+    "consent": 0,
+    "size": [
+      1024,
+      1536
+    ],
+    "mode": "RGB",
+    "sha256": "793c53a71490b117863a5ad91d55dd947981a8658eb6ee460df86577d9ef2283",
+    "dpi": [
+      300,
+      300
+    ]
+  }
+]

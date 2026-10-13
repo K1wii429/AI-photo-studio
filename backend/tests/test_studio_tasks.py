@@ -17,6 +17,22 @@ def submit(client, category, **params):
     return client.get(f"/api/tasks/{response.json()['id']}", headers=headers).json()
 
 
+def test_unknown_cloud_result_is_not_presented_as_safe_to_retry(client, monkeypatch):
+    from app.providers.cloud_client import CloudClient
+    monkeypatch.setattr(settings, 'DASHSCOPE_API_KEY', 'unit-test-key')
+    monkeypatch.setattr(CloudClient, '_reserve', lambda self, amount: None)
+    calls = []
+    def timeout(self, *args, **kwargs):
+        calls.append(1)
+        raise TimeoutError('private vendor response with credential')
+    monkeypatch.setattr(CloudClient, '_send', timeout)
+    task = submit(client, 'avatar', n=1)
+    assert task['status'] == 'failed' and not task['results']
+    assert '结果未知' in task['error'] and '云端记录' in task['error']
+    assert 'private' not in task['error'] and 'credential' not in task['error']
+    assert len(calls) == 1
+
+
 def test_id_photo_exact_spec_and_backgrounds(client, monkeypatch):
     from app.services import imaging
     def matting(path):

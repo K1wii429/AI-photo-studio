@@ -38,6 +38,7 @@ def inspect_photo(db: Session, photo: Photo) -> dict:
 async def upload(
     file: UploadFile = File(...),
     consent: bool = Form(False),
+    local_only: bool = Form(False),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -53,7 +54,8 @@ async def upload(
         user_id=user.id,
         filename=(file.filename or "camera.jpg")[:255],
         path=path,
-        consent=consent,
+        # Ownership confirmation permits upload, but local-only does not authorize cloud use.
+        consent=consent and not local_only,
         width=image.width,
         height=image.height,
     )

@@ -1,5 +1,7 @@
 """学生1质检和任务入口；保留学生2的抠图接口。"""
 
+from pathlib import Path
+
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -7,7 +9,17 @@ from ..core.config import settings
 from ..core.deps import get_current_user, get_db
 from ..models import Photo, Task, Template, User
 from ..providers import get_provider
-from ..schemas import MattingOut, PhotoCheckIn, QualityOut, TaskCreateIn, TaskOut
+from ..schemas import (
+    BeautifyIn,
+    BeautifyOut,
+    MattingOut,
+    PhotoCheckIn,
+    QualityOut,
+    ReplaceBackgroundIn,
+    ReplaceBackgroundOut,
+    TaskCreateIn,
+    TaskOut,
+)
 from ..services import imaging
 from ..services.orchestrator import run_task, settings_path
 from .photos import inspect_photo, own_photo
@@ -29,12 +41,55 @@ def matting(
 ):
     photo = own_photo(db, user, body.photo_id)
     web_path, is_mock = imaging.run_matting(settings_path(photo.path))
-    # 鉴权资源入口需要持久化输出的归属，沿用照片表跟踪派生图片。
+    derived = register_processed(db, user, photo, web_path, 'matting', is_mock)
+    return MattingOut(image_path=web_path, mock=is_mock, processed_id=derived.id)
+
+
+def register_processed(db, user, photo, web_path, status, is_mock=False):
+    """Track every local output in the existing private resource ownership table."""
     derived = Photo(user_id=user.id, filename=photo.filename, path=web_path,
-                    consent=photo.consent, status="matting", width=photo.width, height=photo.height)
+                    consent=photo.consent, status=status + ('_mock' if is_mock else ''),
+                    width=photo.width, height=photo.height)
     db.add(derived)
     db.commit()
-    return MattingOut(image_path=web_path, mock=is_mock)
+    db.refresh(derived)
+    return derived
+
+
+@router.post('/beautify', response_model=BeautifyOut)
+def beautify(body: BeautifyIn, user: User = Depends(get_current_user),
+             db: Session = Depends(get_db)):
+    photo = own_photo(db, user, body.photo_id)
+    web_path = imaging.beautify(settings_path(photo.path), smooth=body.smooth,
+                               brightness=body.brightness, contrast=body.contrast,
+                               whiten=body.whiten)
+    derived = register_processed(db, user, photo, web_path, 'beautify')
+    return BeautifyOut(image_path=web_path, processed_id=derived.id)
+
+
+@router.post('/replace-background', response_model=ReplaceBackgroundOut)
+def replace_background(body: ReplaceBackgroundIn, user: User = Depends(get_current_user),
+                       db: Session = Depends(get_db)):
+    photo = own_photo(db, user, body.photo_id)
+    background_image = None
+    if body.template_id:
+        template = db.get(Template, body.template_id)
+        if not template or not template.active or template.category != 'background':
+            raise HTTPException(400, '请选择已上架的背景模板')
+        prefix = '/files/templates/'
+        name = (template.image_path or '').removeprefix(prefix)
+        path = settings.TEMPLATE_DIR / name
+        if (not (template.image_path or '').startswith(prefix) or not name
+                or '/' in name or '\\' in name or Path(name).name != name
+                or path.resolve().parent != settings.TEMPLATE_DIR.resolve() or not path.is_file()):
+            raise HTTPException(400, '背景素材不存在或路径无效')
+        background_image = str(path)
+    web_path, is_mock = imaging.replace_background(
+        settings_path(photo.path), color=body.color, background_image=background_image,
+        tone_match=body.tone_match, shadow=body.shadow,
+    )
+    derived = register_processed(db, user, photo, web_path, 'background', is_mock)
+    return ReplaceBackgroundOut(image_path=web_path, mock=is_mock, processed_id=derived.id)
 
 
 @tasks_router.get("/routes")

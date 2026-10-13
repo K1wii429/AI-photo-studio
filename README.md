@@ -58,7 +58,7 @@ npm run dev
 - **F09 智能抠图** — rembg（u2net）输出透明底 PNG
 - **F10 背景替换（本地合成路线）** — 纯色/渐变/自定义背景 + 色调协调（防贴图感）+ 落地投影
 - **F11 美颜 / F13 肤色光照** — OpenCV 保边磨皮（仅作用于人脸区域）+ 亮度/对比度/肤色提亮，参数与前端滑杆一一对应
-- **F38 本地轻量扩散引擎** — diffusers + SD-Turbo，文生图 / 图生图（CPU 可跑，懒加载）；验收脚本 `backend/scripts/verify_local_diffusion.py`（真实出图验证需先下载权重，网络受限环境见《开发环境注意事项》5.1 节）
+- **F38 本地轻量扩散引擎** — diffusers + SD-Turbo，文生图 / 图生图（CPU 可跑，懒加载）；✅ **真实出图验收通过**（ModelScope fp16 本地权重，CPU：256px 文生图 + 512px 图生图），验收脚本 `backend/scripts/verify_local_diffusion.py`，权重下载方法见《开发环境注意事项》5.1 节
 
 对应接口：`POST /api/ai/matting`、`POST /api/ai/replace-background`、`POST /api/ai/beautify`
 

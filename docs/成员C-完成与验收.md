@@ -2,21 +2,27 @@
 
 分支：studentC。姓名：张裼旭。功能范围：F17–F20、F23–F27、F37。
 
-代码已推送到 `origin/studentC`；[草稿 PR #11](https://github.com/K1wii429/AI-photo-studio/pull/11) 指向 `dev`。功能 Issue：F17 [#1](https://github.com/K1wii429/AI-photo-studio/issues/1)、F18 [#2](https://github.com/K1wii429/AI-photo-studio/issues/2)、F19 [#3](https://github.com/K1wii429/AI-photo-studio/issues/3)、F20 [#4](https://github.com/K1wii429/AI-photo-studio/issues/4)、F23 [#5](https://github.com/K1wii429/AI-photo-studio/issues/5)、F24 [#6](https://github.com/K1wii429/AI-photo-studio/issues/6)、F25 [#7](https://github.com/K1wii429/AI-photo-studio/issues/7)、F26 [#8](https://github.com/K1wii429/AI-photo-studio/issues/8)、F27 [#9](https://github.com/K1wii429/AI-photo-studio/issues/9)、F37 [#10](https://github.com/K1wii429/AI-photo-studio/issues/10)。草稿 PR 尚未获组员 review，不能合并。
+代码已推送到 `origin/studentC`；[草稿 PR #11](https://github.com/K1wii429/AI-photo-studio/pull/11) 指向 `dev`。功能 Issue：F17–F20 为 #1–#4，F23–F27 为 #5–#9，F37 为 #10。
 
-当前状态：**代码已进入联调，全部任务尚未验收完成**。2026-10-12 用户已批准将主力编辑模型及验收要求更新为 `qwen-image-3.0-pro`；下述旧 Edit Plus 记录属于历史结果。2026-10-10 已用北京业务空间密钥做限量真实调用，结果见下；`qwen-image-edit-plus` 请求暂未成功，已加入仅在“模型不存在”错误时使用 `qwen-image-2.0` 的回退。控制台显示 Edit Plus 位于北京模型广场、密钥权限为“全部”；但该业务空间的模型授权查询接口不列出 Edit Plus，具体服务端原因尚待确认，不能将模型广场可见等同于可调用。用户已在控制台重置此前暴露的密钥，并仅在本地忽略的 `.env` 中配置新密钥。抠图真实联调已通过；15 张参考图已在本机筛选并导入模板库，其中 13 张学士服、1 张职业照、1 张写真。
+当前状态（2026-10-13）：**成员 C 功能、素材与真实模型场景已有验收证据，等待负责人对最新 PR 给出审阅结论，尚未合并。** 当前编辑主力为用户确认的 `qwen-image-3.0-pro`；文生图为 `qwen-image-2.0`，视觉质检为 `qwen3-vl-plus`。已有 21 张核验素材，其中毕业参考 14 张；详情见 [素材清单](成员C-模板素材清单.md)。密钥只在本机忽略的 `.env` 中。下文带日期的旧 Edit Plus 失败、额度限制和旧界面记录保留作为历史，当前证据优先查阅 [最新 B/C 联调说明](verification/studentC/bc-2026-10-12/README.md)。
 
-## 已实现的代码
+## 逐项交付与限制
 
-| 功能 | 当前实现 | 已获得的证据 | 仍需验证 |
+| 功能 | 当前行为 | 可核查的证据 | 效果或环境限制 |
 |---|---|---|---|
-| F17 | 一寸/二寸/小二寸、白蓝红透明合成、六寸排版 | 像素、透明边缘、300 DPI、任务路径测试；真实 U2Net 小二寸三色输出；浏览器六寸排版下载 | 长发边缘残色与复杂背景继续优化 |
-| F18–F20 | 职业照、写真、头像、毕业照场景指令；头像 512px 输出 | 场景指令、授权传递和多方案任务测试 | 真实身份保持、模板参考图效果 |
-| F23–F24 | 亮度/对比度/美颜、背景替换和四边裁剪；对比缩放、撤销重做、另存版本 | 图像编辑与历史测试；真实白底替换/裁剪/保存/重新打开/恢复原图；320/390px 布局检查 | 更多人像边缘与手机实机交互 |
-| F25 | n=1–4、结果选择、按 result_index 保存 | 保存第二方案测试及浏览器实操；真实 Qwen n=2 返回不同文件及独立构图 | 真实模型身份保持及有效方案差异 |
-| F26 | 分类、详情、改名、删除、重新编辑 | API 所有权/版本/清理/迁移测试；相册双版本；隔离浏览器中订单引用删除显示错误且保留作品，普通作品删除后消失 | 更多分类和编辑版本边界 |
-| F27 | 高清、带水印分享、六寸排版、Web Share 降级 | 文件内容、尺寸、水印、鉴权测试；浏览器高清、分享降级与六寸排版下载事件；Web Share 参数桩验证；2026-10-12 用户确认真实系统分享面板已出现 | 手机实机分享；未验证发送给接收方 |
-| F37 | 编辑/文生图/VL 三接口、超时、重试、预算、受限下载；仅模型不存在时回退 | VL、文生图真实成功；用户批准的 `qwen-image-3.0-pro` 真实编辑成功（无回退） | 新主力头像、多方案和模板效果仍待验收；旧 Edit Plus 失败作为历史记录 |
+| F17 | 一寸/二寸/小二寸、白蓝红底、单张/六寸排版，真实本地抠图合成 | [完整九张规格与底色流水线](verification/studentC/2026-10-12-id-pipeline.json)、[对照图](verification/studentC/2026-10-12-id-pipeline-contact.jpg)、[Vue 下载与保存](verification/studentC/vue-2026-10-12/integration.json) | 发丝边缘略软；上游 Haar 会误检部分输入；不保证官方审核合格 |
+| F18–F20 | 职业照、写真、头像的真实模板场景生成；头像 512px | [职业照四张](verification/studentC/cloud-scenes-20261013-180131/results.json)、[新中式写真](verification/studentC/cloud-scenes-20261013-180327/results.json)、[头像](verification/studentC/cloud-scenes-20261013-175638/results.json)，均 mock=false，样张已人工查看 | 人物保持是人工观感检查，局部调整不保证每个细节精准遵循 |
+| F23–F24 | 亮度/对比度/美颜、背景、裁剪、对比缩放、撤销重做、恢复原图、另存版本；透明图片保留 Alpha | [Vue 编辑流程](verification/studentC/vue-2026-10-12/integration.json)、[透明编辑下载](verification/studentC/bc-2026-10-12/transparent-edit-download.json)、对应后端/历史测试 | 移动端为浏览器视口检查，未覆盖所有实机 |
+| F25 | n=1–4 返回独立结果，按 result_index 保存所选方案 | [真实四方案保存第四张且下载一致](verification/studentC/cloud-scenes-20261013-180131/results.json)，Vue 本地第二方案保存见上述流程 | 本次职业照四张构图相近，不宣称四种明显不同风格 |
+| F26 | 类别筛选、详情、改名、删除、重新编辑；保护订单/图片引用与版本关系 | test_studio_works.py 覆盖 CRUD/归属/引用/迁移，Vue 详情读取真实接口、显示创建时间/选中方案/版本来源，并验证改名分类后数据更新 | 有订单引用的作品需按订单售后流程处理，不能直接删除 |
+| F27 | 私有高清、带水印分享图、六寸排版、Web Share 与下载降级 | Vue 浏览器下载记录、文件哈希/尺寸/300DPI、水印/权限测试；2026-10-12 用户确认真实系统分享面板出现 | 未发送到第三方接收方；浏览器不支持分享时下载分享图 |
+| F37 | 三个真实模型接口、授权、每日配额、有界重试、受限下载、Qwen 3.0 持久化异步编号与重新查询 | 10 月 10 日真实 VL/文生图记录及文件；10 月 13 日 3.0 Pro 三场景；[浏览器原编号恢复](verification/studentC/bc-2026-10-12/cloud-requery-ui.json)前后预算均 8/30；130 项回归通过 | 旧同步超时不能推断未计费；云端编号和下载有有效期，过期不会自动重复生成 |
+
+## 当前审阅分工
+
+2026-10-13 用户确认小组线下决定由成员 C（张裼旭）统一负责全部代码审阅、功能验收与合并把关。该分工更新原来的任意组员审阅约定，具体 PR 仍应记录对应提交和结论。GitHub 不允许作者 Approve 自己的 PR；若分支规则强制审批，作者自己的 PR 需要其他成员提交平台审批。尚未修改仓库权限、保护规则或合并 PR。此前旧提交的 Request Changes 不等同于最新提交批准。
+
+开发数据库曾被错误测试启动顺序重建；已从 10 月 12 日 20:04 的本机备份恢复并增加路径保护。不能证明该备份之后的新增记录全部恢复；事故与恢复范围详见 B/C 联调说明。
 
 ## 测试与页面证据
 

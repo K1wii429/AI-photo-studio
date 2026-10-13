@@ -41,9 +41,11 @@ def test_select_result_classify_rename_and_detail(client):
     work = response.json()
     assert work['image_path'].endswith('blue.jpg')
     assert work['category'] == 'idphoto' and work['result_index'] == 1
+    assert work['created_at']
     updated = client.put(f"/api/works/{work['id']}", headers=headers,
                          json={'title': '我的证件照', 'category': 'idphoto'})
     assert updated.status_code == 200 and updated.json()['title'] == '我的证件照'
+    assert updated.json()['created_at'] == work['created_at']
     assert client.get('/api/works?category=avatar', headers=headers).json() == []
     assert client.get(f"/api/works/{work['id']}", headers=headers).json()['title'] == '我的证件照'
     assert client.post('/api/works', headers=headers,

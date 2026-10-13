@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { Heart } from 'lucide-vue-next';
 import { request, session, useRemote, saveDownload } from '../../live/api';
@@ -13,8 +13,25 @@ import Dialog from './Dialog.vue';
 const remote = useRemote(() => session.loggedIn ? '/works' : null), router = useRouter();
 const search = ref(''), category = ref(''), dialog = ref(null), draft = ref(''), draftCategory = ref('general'), amount = ref('19.90'), busy = ref(false), error = ref(''), message = ref('');
 const all = computed(() => remote.data || []);
+const detailController = new AbortController();
+let alive = true;
+onBeforeUnmount(() => { alive = false; detailController.abort(); });
 const works = computed(() => all.value.filter(w => w.title.includes(search.value.trim()) && (!category.value || w.category === category.value)));
 function open(kind, work) { error.value = ''; message.value = ''; dialog.value = { kind, work }; draft.value = work.title; draftCategory.value = work.category || 'general'; }
+async function showDetail(work) {
+  if (busy.value) return;
+  busy.value = true; error.value = ''; message.value = '';
+  try {
+    const latest = await request('/works/' + work.id, { signal: detailController.signal });
+    if (alive) open('detail', latest);
+  } catch (e) { if (alive && e.name !== 'AbortError') error.value = e; }
+  finally { if (alive) busy.value = false; }
+}
+function displayDate(value) {
+  if (!value) return '暂无记录';
+  const parsed = new Date(/(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : value + 'Z');
+  return Number.isNaN(parsed.getTime()) ? '暂无记录' : parsed.toLocaleString('zh-CN', { hour12: false });
+}
 async function action(run) { busy.value = true; error.value = ''; message.value = ''; try { await run(); } catch (e) { error.value = e; } finally { busy.value = false; } }
 function download(work, kind) { return action(async () => { await saveDownload(work.id, kind, kind === 'share'); message.value = kind === 'share' ? '分享文件已准备' : kind === 'sheet' ? '打印排版文件已下载' : '高清文件已下载'; }); }
 async function confirm() {
@@ -32,7 +49,7 @@ async function confirm() {
     dialog.value = null; remote.reload();
   });
 }
-const dialogTitle = computed(() => dialog.value?.kind === 'rename' ? '修改作品资料' : dialog.value?.kind === 'delete' ? '删除这件作品？' : '创建高清作品订单');
+const dialogTitle = computed(() => dialog.value?.kind === 'detail' ? '作品详情' : dialog.value?.kind === 'rename' ? '修改作品资料' : dialog.value?.kind === 'delete' ? '删除这件作品？' : '创建高清作品订单');
 </script>
 <template>
   <AuthRequired v-if="!session.loggedIn" :ready="session.ready" />
@@ -41,11 +58,19 @@ const dialogTitle = computed(() => dialog.value?.kind === 'rename' ? '修改作�
     <div class="toolbar"><div class="segmented"><button :class="{ active: !category }" @click="category = ''">全部作品</button><button :title="MOCK" @click="message = '收藏：' + MOCK">我的收藏 · Mock</button></div><label class="user-search">搜索作品<input v-model="search" placeholder="输入作品名称" /></label><RouterLink class="button primary" to="/studio">＋ 创作新作品</RouterLink></div>
     <label class="live-category">作品分类<select v-model="category"><option value="">全部分类</option><option v-for="(name, code) in categoryNames" :key="code" :value="code">{{ name }}</option></select></label>
     <Notice :error="error" :message="message" /><RemoteState :remote="remote" />
-    <div class="user-gallery user-works-gallery"><article v-for="(w, i) in works" :key="w.id" class="photo-card user-photo" :class="{ 'user-featured': i === 0 }"><div class="user-image"><PrivateImage :src="w.image_path" :alt="w.title" /><button class="user-heart" :aria-label="'收藏' + w.title + '，' + MOCK" :title="MOCK" @click="message = '收藏：' + MOCK"><Heart :size="20" /></button><span class="user-image-tag">{{ labelCategory(w.category) }} / #{{ w.id }}{{ w.source_work_id ? ' · 编辑版本' : '' }}</span></div><div class="user-work-bottom"><h2>{{ w.title }}</h2><div class="row-actions"><RouterLink class="button secondary" :to="'/editor/' + w.id">编辑</RouterLink><button :disabled="busy" class="button secondary" @click="download(w)">下载高清</button><button :disabled="busy" class="button primary" @click="open('order', w)">订购高清版</button><button :disabled="busy" class="button secondary" @click="download(w, 'share')">分享</button><button v-if="w.category === 'idphoto'" :disabled="busy" class="button secondary" @click="download(w, 'sheet')">打印排版</button></div><div class="user-minor"><button :disabled="busy" @click="open('rename', w)">重命名 / 分类</button><button :disabled="busy" @click="open('delete', w)">删除作品</button></div></div></article></div>
+    <div class="user-gallery user-works-gallery"><article v-for="(w, i) in works" :key="w.id" class="photo-card user-photo" :class="{ 'user-featured': i === 0 }"><div class="user-image"><PrivateImage :src="w.image_path" :alt="w.title" /><button class="user-heart" :aria-label="'收藏' + w.title + '，' + MOCK" :title="MOCK" @click="message = '收藏：' + MOCK"><Heart :size="20" /></button><span class="user-image-tag">{{ labelCategory(w.category) }} / #{{ w.id }}{{ w.source_work_id ? ' · 编辑版本' : '' }}</span></div><div class="user-work-bottom"><h2>{{ w.title }}</h2><div class="row-actions"><button :disabled="busy" class="button secondary" @click="showDetail(w)">查看详情</button><RouterLink class="button secondary" :to="'/editor/' + w.id">编辑</RouterLink><button :disabled="busy" class="button secondary" @click="download(w)">下载高清</button><button :disabled="busy" class="button primary" @click="open('order', w)">订购高清版</button><button :disabled="busy" class="button secondary" @click="download(w, 'share')">分享</button><button v-if="w.category === 'idphoto'" :disabled="busy" class="button secondary" @click="download(w, 'sheet')">打印排版</button></div><div class="user-minor"><button :disabled="busy" @click="open('rename', w)">重命名 / 分类</button><button :disabled="busy" @click="open('delete', w)">删除作品</button></div></div></article></div>
     <div v-if="!remote.loading && !remote.error && !works.length" class="empty-state"><h2>这里还没有作品</h2><p>完成创作后，保存的作品会出现在这里。</p><RouterLink to="/studio" class="button primary">开始创作</RouterLink></div>
-    <Dialog v-if="dialog" :title="dialogTitle" @close="!busy && (dialog = null)"><form @submit.prevent="confirm"><template v-if="dialog.kind === 'rename'"><label class="field">作品名称<input v-model="draft" maxlength="100" required /></label><label class="field">分类<select v-model="draftCategory"><option v-for="(name, code) in categoryNames" :key="code" :value="code">{{ name }}</option></select></label></template><p v-else-if="dialog.kind === 'delete'" class="muted">将删除「{{ dialog.work.title }}」。关联订单的作品无法删除。</p><template v-else><p class="notice">支付：{{ MOCK }}。此处创建真实订单记录，尚未接入支付平台，不会扣款。</p><label class="field">模拟订单金额（元）<input v-model="amount" type="number" min="0" step="0.01" required /></label></template><Notice :error="error" /><div class="row-actions"><button type="button" class="button secondary" :disabled="busy" @click="dialog = null">取消</button><button :disabled="busy" class="button" :class="dialog.kind === 'delete' ? 'danger' : 'primary'" type="submit">{{ busy ? '处理中…' : dialog.kind === 'rename' ? '保存资料' : dialog.kind === 'delete' ? '确认删除' : '创建订单' }}</button></div></form></Dialog>
+    <Dialog v-if="dialog" :title="dialogTitle" @close="!busy && (dialog = null)"><div v-if="dialog.kind === 'detail'" class="work-detail"><div class="work-detail-image"><PrivateImage :src="dialog.work.image_path" :alt="dialog.work.title" /></div><h3>{{ dialog.work.title }}</h3><dl><div><dt>作品编号</dt><dd>#{{ dialog.work.id }}</dd></div><div><dt>作品分类</dt><dd>{{ labelCategory(dialog.work.category) }}</dd></div><div><dt>创建时间</dt><dd>{{ displayDate(dialog.work.created_at) }}</dd></div><div><dt>选中方案</dt><dd>{{ dialog.work.result_index + 1 }}</dd></div><div><dt>版本来源</dt><dd>{{ dialog.work.source_work_id ? '作品 #' + dialog.work.source_work_id : '原始作品' }}</dd></div></dl><div class="row-actions"><RouterLink class="button primary" :to="'/editor/' + dialog.work.id">继续编辑</RouterLink><button class="button secondary" :disabled="busy" @click="download(dialog.work)">下载高清</button></div><Notice :error="error" :message="message" /></div><form v-else @submit.prevent="confirm"><template v-if="dialog.kind === 'rename'"><label class="field">作品名称<input v-model="draft" maxlength="100" required /></label><label class="field">分类<select v-model="draftCategory"><option v-for="(name, code) in categoryNames" :key="code" :value="code">{{ name }}</option></select></label></template><p v-else-if="dialog.kind === 'delete'" class="muted">将删除「{{ dialog.work.title }}」。关联订单的作品无法删除。</p><template v-else><p class="notice">支付：{{ MOCK }}。此处创建真实订单记录，尚未接入支付平台，不会扣款。</p><label class="field">模拟订单金额（元）<input v-model="amount" type="number" min="0" step="0.01" required /></label></template><Notice :error="error" /><div class="row-actions"><button type="button" class="button secondary" :disabled="busy" @click="dialog = null">取消</button><button :disabled="busy" class="button" :class="dialog.kind === 'delete' ? 'danger' : 'primary'" type="submit">{{ busy ? '处理中…' : dialog.kind === 'rename' ? '保存资料' : dialog.kind === 'delete' ? '确认删除' : '创建订单' }}</button></div></form></Dialog>
   </main>
 </template>
 <style scoped>
 .user-heart { display: grid; place-items: center; }
+.work-detail { display: grid; gap: 20px; }
+.work-detail-image { height: min(38vh, 340px); display: grid; place-items: center; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.1); border-radius: 14px; overflow: hidden; }
+.work-detail-image :deep(img) { width: 100%; height: 100%; max-height: min(38vh, 340px); object-fit: contain; }
+.work-detail h3 { margin: 0; overflow-wrap: anywhere; }
+.work-detail dl { margin: 0; display: grid; gap: 12px; }
+.work-detail dl > div { display: flex; gap: 20px; justify-content: space-between; }
+.work-detail dt { opacity: .6; flex-shrink: 0; }
+.work-detail dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 </style>

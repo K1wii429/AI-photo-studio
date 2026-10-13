@@ -1,5 +1,6 @@
 """Pydantic 请求/响应模型（全部 API 的数据契约，第 1 周冻结 v1）。"""
 
+from datetime import datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -144,6 +145,7 @@ class WorkOut(BaseModel):
     edit_params: dict = Field(default_factory=dict)
     source_path: str = ""
     source_work_id: int | None = None
+    created_at: datetime | None = None
 
 
 class WorkUpdateIn(BaseModel):

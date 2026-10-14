@@ -1,0 +1,16 @@
+{
+  "date": "20261013-174505",
+  "model": "qwen-image-3.0-pro",
+  "source": "AI-generated fictional adult cn-career.png",
+  "scenes": [
+    {
+      "category": "avatar",
+      "template": "cn-avatar.png",
+      "task_id": 1,
+      "status": "failed",
+      "mock": false,
+      "error": "云端连接异常，任务结果未知；请先检查云端记录，确认后再重试",
+      "results": []
+    }
+  ]
+}

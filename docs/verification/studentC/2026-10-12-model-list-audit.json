@@ -1,0 +1,23 @@
+{
+  "checked_at": "2026-10-12T10:12:56.575100+00:00",
+  "request": "GET /compatible-mode/v1/models",
+  "host": "ws-t7azymcsie2898k2.cn-beijing.maas.aliyuncs.com",
+  "generation_calls": 0,
+  "status": 200,
+  "model_count": 175,
+  "image_models": [
+    "qwen-image-2.1-pro",
+    "qwen-image-3.0-pro",
+    "qwen-image-3.0",
+    "qwen-image-2.0-pro-2026-06-22",
+    "qwen-image-2.0-pro-2026-04-22",
+    "wan2.7-image-pro",
+    "wan2.7-image",
+    "qwen-image-2.0-2026-03-03",
+    "qwen-image-2.0-pro",
+    "qwen-image-2.0-pro-2026-03-03",
+    "qwen-image-2.0",
+    "z-image-turbo"
+  ],
+  "required_model_listed": false
+}

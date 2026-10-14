@@ -1,0 +1,2 @@
+<script setup>import MockNotice from '../live/MockNotice.vue'</script>
+<template><main class="page"><header class="page-heading"><div><p class="eyebrow">WE ARE HERE TO HELP</p><h1>创作路上，为你解答。</h1></div></header><section class="panel"><h2>照片与隐私</h2><p class="muted">上传清晰的单人照片并授权处理。云端处理会发送至模型服务，私人作品需登录本人账号访问。</p><h2>编辑与下载</h2><p class="muted">保存修改会生成独立版本，原作品保留。下载的是已保存版本，证件照支持六寸排版。</p><h2>订单与反馈</h2><MockNotice>支付为模拟支付；客服反馈接口暂未实现。</MockNotice><RouterLink class="button primary" to="/studio">前往创作室 ↗</RouterLink></section></main></template>

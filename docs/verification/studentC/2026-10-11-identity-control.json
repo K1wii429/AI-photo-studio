@@ -1,0 +1,20 @@
+{
+  "date": "2026-10-11",
+  "case": "synthetic-portrait-identity-control",
+  "model": "qwen-image-2.0",
+  "prompt": "只编辑图中这位成年女性的服装和背景。保持原图人物身份、年龄、五官比例、脸型、发型、表情、头部角度不变；不得增加皱纹或改变年龄，不得重新设计人脸。仅把颈部以下服装改为深灰色西装和白色衬衫，背景改为浅灰色摄影棚。每个结果是一张独立的人像照片，不要拼图。",
+  "elapsed_seconds": 9.1,
+  "source": "template_assets\\portrait-ai-01.png",
+  "source_sha256": "56da36e6362e9dce76724f04c0171d1d24a8d30f2c79b6a4e69c928b973462f1",
+  "mock": false,
+  "outputs": [
+    {
+      "path": "E:\\develop_self\\aiCamera\\backend\\outputs\\cloud_8abdafab245146158a50a98ff46edf62.png",
+      "size": [
+        832,
+        1248
+      ],
+      "sha256": "3904e2321743330695607daae32190d8bc7ad615d74a8b94fc0f412f29983a11"
+    }
+  ]
+}

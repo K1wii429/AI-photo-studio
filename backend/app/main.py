@@ -10,14 +10,15 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
 
 from . import models  # noqa: F401 —— 导入以注册全部 ORM 模型
 from .api import api_router
-from .core.config import settings
+from .api.assets import router as assets_router
 from .core.database import Base, engine
+from .core.migrations import migrate_works
 
 Base.metadata.create_all(bind=engine)
+migrate_works(engine)
 
 
 @asynccontextmanager
@@ -50,9 +51,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# 结果图与上传原图通过静态目录提供给前端
-app.mount("/files/outputs", StaticFiles(directory=str(settings.OUTPUT_DIR)), name="outputs")
-app.mount("/files/uploads", StaticFiles(directory=str(settings.UPLOAD_DIR)), name="uploads")
+# 上传原图及结果图经过所有权校验后提供给前端。
+app.include_router(assets_router)
 
 app.include_router(api_router)
 

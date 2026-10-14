@@ -1,6 +1,8 @@
 """学生1：图片校验、人脸和质量检测、按规格构图。"""
 
 import io
+import shutil
+import tempfile
 import uuid
 import warnings
 from pathlib import Path
@@ -18,6 +20,7 @@ MAX_PIXELS = 24_000_000
 SPECS = {
     "one_inch": (295, 413),
     "two_inch": (413, 579),
+    "small_two_inch": (390, 567),
     "avatar": (512, 512),
     "portrait": (600, 800),
 }
@@ -51,15 +54,37 @@ def decode_image(data: bytes) -> Image.Image:
 
 _detectors = local()
 
+_CASCADE_NAME = "haarcascade_frontalface_default.xml"
+
+
+def _load_cascade() -> cv2.CascadeClassifier:
+    """加载正面人脸级联模型。
+
+    注意：OpenCV 在 Windows 上打不开路径含中文/非 ASCII 字符的文件
+    （项目目录是 D:\\软件工程 时必然踩到），直接加载会得到空分类器。
+    因此直接加载失败时，把 XML 复制到 ASCII 临时目录再加载。
+    """
+    source = cv2.data.haarcascades + _CASCADE_NAME
+    cascade = cv2.CascadeClassifier(source)
+    if not cascade.empty():
+        return cascade
+
+    ascii_dir = Path(tempfile.gettempdir()) / "ai_photo_studio_cascades"
+    ascii_dir.mkdir(parents=True, exist_ok=True)
+    ascii_path = ascii_dir / _CASCADE_NAME
+    if not ascii_path.exists():
+        shutil.copy(source, ascii_path)
+    cascade = cv2.CascadeClassifier(str(ascii_path))
+    if cascade.empty():
+        raise RuntimeError("正面人脸检测模型未安装")
+    return cascade
+
 
 def detector():
     if getattr(_detectors, "cascade", None) is not None:
         return _detectors.cascade
-    cascade = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
-    if cascade.empty():
-        raise RuntimeError("正面人脸检测模型未安装")
-    _detectors.cascade = cascade
-    return cascade
+    _detectors.cascade = _load_cascade()
+    return _detectors.cascade
 
 
 def check_image(path: str) -> dict:

@@ -1,0 +1,399 @@
+{
+  "engine": "rembg u2net",
+  "samples": [
+    {
+      "sample": "professional",
+      "input_sha256": "e58ff8375773b2cd167bc6c1c898133e013277bc756beaae156983fd903c1f61",
+      "mock": false,
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 141189,
+      "partial_alpha_pixels": 215078,
+      "opaque_pixels": 36949,
+      "outputs": [
+        {
+          "spec": "one_inch",
+          "color": "white",
+          "size": [
+            295,
+            413
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "65247f876393fb74ae1128a0ad54cb0af9746b96c0c3a99d414656fa52bd3521"
+        },
+        {
+          "spec": "one_inch",
+          "color": "blue",
+          "size": [
+            295,
+            413
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "85f9490aeb4eba0cbc9bf869ab0d899c8c7b5cfcca5a09c168e86d3e9c27b9a7"
+        },
+        {
+          "spec": "one_inch",
+          "color": "red",
+          "size": [
+            295,
+            413
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "47960093747e21f596562a768349186df615a53767240999b97ac2951b6ac7fa"
+        },
+        {
+          "spec": "two_inch",
+          "color": "white",
+          "size": [
+            413,
+            579
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "0f2f96e64e23cd15cb118c88c088a2b4acd5f284560fbb08610b089550d2c7c7"
+        },
+        {
+          "spec": "two_inch",
+          "color": "blue",
+          "size": [
+            413,
+            579
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "bfa3475a67cba27a76dfabed18feca36149d09115a6120c2e0ae3a87951230d3"
+        },
+        {
+          "spec": "two_inch",
+          "color": "red",
+          "size": [
+            413,
+            579
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "84820b679816d6360933c93644050e69a0064d3a1591ca7a1639d25179f3d293"
+        },
+        {
+          "spec": "small_two_inch",
+          "color": "white",
+          "size": [
+            390,
+            567
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "6bd7acca55c11c15670d964a730d1ee7272331729f676d4671400a1b457ae9ba"
+        },
+        {
+          "spec": "small_two_inch",
+          "color": "blue",
+          "size": [
+            390,
+            567
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "e32eef6d8ecb240fe14aa9a387cd4db0429537b2c0cd11601d7f0e405471e73b"
+        },
+        {
+          "spec": "small_two_inch",
+          "color": "red",
+          "size": [
+            390,
+            567
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "96fd844e6e1c48e1db9505f3d0dc43058ccf4103cf6c30d27640d70c79bf0200"
+        }
+      ]
+    },
+    {
+      "sample": "portrait",
+      "input_sha256": "56da36e6362e9dce76724f04c0171d1d24a8d30f2c79b6a4e69c928b973462f1",
+      "mock": false,
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 120671,
+      "partial_alpha_pixels": 271615,
+      "opaque_pixels": 930,
+      "outputs": [
+        {
+          "spec": "one_inch",
+          "color": "white",
+          "size": [
+            295,
+            413
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "d29a6a58dde0b6b5a06ebdb088ddce6d99cd899f8a887aa1d30d6943ac260dfc"
+        },
+        {
+          "spec": "one_inch",
+          "color": "blue",
+          "size": [
+            295,
+            413
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "f4fd2e59606f63ff147845a479a5a6d7265999cf4850e150f03a5c9d1231a94a"
+        },
+        {
+          "spec": "one_inch",
+          "color": "red",
+          "size": [
+            295,
+            413
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "38c900e274379cfee899dd769f8b26ff1c1b542879667e4a8ecd752271a408e8"
+        },
+        {
+          "spec": "two_inch",
+          "color": "white",
+          "size": [
+            413,
+            579
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "b2b599d88a8e376cf59299975e440d1bf52eeacb86408bbd3b85a16502514f2e"
+        },
+        {
+          "spec": "two_inch",
+          "color": "blue",
+          "size": [
+            413,
+            579
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "0dff4dc578d1b21f73780591cde4933a7660e6e91834d09ebd8bd0ca6ce24efd"
+        },
+        {
+          "spec": "two_inch",
+          "color": "red",
+          "size": [
+            413,
+            579
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "4fbe59979f34062b4e3faac832fc423f5a433f2712d3bc761ac900fd9bb484f7"
+        },
+        {
+          "spec": "small_two_inch",
+          "color": "white",
+          "size": [
+            390,
+            567
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "b24bcc941d522c4f26477dcd89edf35466b7c81fa344535dd3bfb3dfb170d330"
+        },
+        {
+          "spec": "small_two_inch",
+          "color": "blue",
+          "size": [
+            390,
+            567
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "6dec36597b88defb7a9da36a3604ce0c1f0ee878d52cc48a3a24ce94d55ad5d5"
+        },
+        {
+          "spec": "small_two_inch",
+          "color": "red",
+          "size": [
+            390,
+            567
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "529335dd138c2b4ba5d54489ece2f0cccf9276c4e8c00b04b9747216612e9edb"
+        }
+      ]
+    },
+    {
+      "sample": "longhair",
+      "input_sha256": "32709e45f225b4f6ff1ea73664ed3713c906585461723e4f20830768c3f55465",
+      "mock": false,
+      "alpha_extrema": [
+        0,
+        255
+      ],
+      "transparent_pixels": 142355,
+      "partial_alpha_pixels": 188957,
+      "opaque_pixels": 464,
+      "outputs": [
+        {
+          "spec": "one_inch",
+          "color": "white",
+          "size": [
+            295,
+            413
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "0953b597bded48f7e981cc7caefc33eb4655cccc8237023a4a0562e1a7d55dcc"
+        },
+        {
+          "spec": "one_inch",
+          "color": "blue",
+          "size": [
+            295,
+            413
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "1116cfc1215feb03c6a9ec5310635dd03132780cb4f6a6bd2ef389c18182ec5c"
+        },
+        {
+          "spec": "one_inch",
+          "color": "red",
+          "size": [
+            295,
+            413
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "2350dd80ed4623e258904b636236bb0f4c6a87b10f3a11e34dbf346eed1496f0"
+        },
+        {
+          "spec": "two_inch",
+          "color": "white",
+          "size": [
+            413,
+            579
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "2c2780846d9fb43b499a8c8988a43aedb0347ed9a1a6d00558ae30de48d69ec6"
+        },
+        {
+          "spec": "two_inch",
+          "color": "blue",
+          "size": [
+            413,
+            579
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "d1ce045d32388637fea190db77d1aa7d623fe5558afcc3ca97950c92a0f577dc"
+        },
+        {
+          "spec": "two_inch",
+          "color": "red",
+          "size": [
+            413,
+            579
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "c035f5f1050bf6657b6d0f3cfe7924c70fce91285b5b9069a493ff4642bf4ff0"
+        },
+        {
+          "spec": "small_two_inch",
+          "color": "white",
+          "size": [
+            390,
+            567
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "3f9770fec971d427444a51aa67ee3fa26c4d6ee1ede8f6d00ef91365096c3026"
+        },
+        {
+          "spec": "small_two_inch",
+          "color": "blue",
+          "size": [
+            390,
+            567
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "97fa65d79a5c044fa5ab2cb54c931e5e25ffa5adcb777d7894e5dec004454995"
+        },
+        {
+          "spec": "small_two_inch",
+          "color": "red",
+          "size": [
+            390,
+            567
+          ],
+          "dpi": [
+            300,
+            300
+          ],
+          "sha256": "fe641b68c169e1b4ea8a2d9d71dcd25e750ca11408692146c81855e2bc80647a"
+        }
+      ]
+    }
+  ],
+  "scope": "Local alpha and specification check; visual edge quality requires inspection. Full-frame samples do not prove official ID-photo framing compliance."
+}

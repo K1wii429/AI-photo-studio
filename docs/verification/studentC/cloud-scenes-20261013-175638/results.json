@@ -1,0 +1,33 @@
+{
+  "date": "20261013-175638",
+  "model": "qwen-image-3.0-pro",
+  "source": "AI-generated fictional adult cn-career.png",
+  "scenes": [
+    {
+      "category": "avatar",
+      "template": "cn-avatar.png",
+      "task_id": 1,
+      "status": "done",
+      "mock": false,
+      "error": null,
+      "results": [
+        {
+          "index": 0,
+          "size": [
+            512,
+            512
+          ],
+          "sha256": "5e66512c50317066e7524251c1dd0bce8f34dc5d50cafe7111e3c58e1261a053"
+        }
+      ],
+      "cloud_job": {
+        "task_id": "7b4561da-dcb9-4394-b696-c69fa98561eb",
+        "model": "qwen-image-3.0-pro",
+        "base_url": "https://ws-t7azymcsie2898k2.cn-beijing.maas.aliyuncs.com/api/v1",
+        "state": "PENDING"
+      },
+      "saved_result_index": 0,
+      "download_matches_selected": true
+    }
+  ]
+}

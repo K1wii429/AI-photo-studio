@@ -2,6 +2,7 @@
 __pycache__/
 *.py[cod]
 .venv/
+.venv-*/
 venv/
 *.egg-info/
 .pytest_cache/
@@ -11,18 +12,23 @@ venv/
 node_modules/
 dist/
 *.local
+.playwright-cli/
+output/playwright/
 
 # 环境与密钥（绝不入库）
 .env
 .env.*
 !.env.example
 
-# 数据与模型（体积大，走网盘/本地）
+# 运行期数据（上传原图/生成结果/本地数据库）
+backend/uploads/
+backend/outputs/
 *.db
 *.sqlite3
-uploads/
-outputs/
-models/
+backend/template_assets/
+
+# 模型权重；不忽略 backend/app/models 源码包
+backend/models/
 *.gguf
 *.safetensors
 

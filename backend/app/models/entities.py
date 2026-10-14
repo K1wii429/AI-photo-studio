@@ -1,6 +1,7 @@
-"""六张核心表（成员D：F28/F31 数据层基础，可按 ER 图继续细化）。
+"""核心数据表。
 
-users / photos / tasks / works / orders / templates
+users / photos / tasks / works / orders / templates —— 六张基础表。
+成员D（F28–F36）新增：payments（支付流水）、after_sales（售后工单）、audit_logs（操作审计）。
 对应需求文档数据需求：用户数据、原始照片、AI处理数据、作品数据、订单数据。
 """
 from datetime import UTC, datetime
@@ -9,6 +10,7 @@ from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, Stri
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..core.database import Base
+from ..core.ids import new_order_no, new_payment_no
 
 
 def utcnow() -> datetime:
@@ -27,6 +29,8 @@ class User(Base):
     display_name: Mapped[str] = mapped_column(String(50), default="")
     email: Mapped[str] = mapped_column(String(120), default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # F31 账号状态：disabled 后不能登录，已签发的 token 也会被拒绝
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
 
     photos: Mapped[list["Photo"]] = relationship(back_populates="user")
 
@@ -90,10 +94,20 @@ class Work(Base):
     source_path: Mapped[str] = mapped_column(String(512), default="")
     source_work_id: Mapped[int | None] = mapped_column(ForeignKey("works.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # F34 生成内容审核标记：none（未送审）/ pending（待审核）/ approved / rejected
+    review_status: Mapped[str] = mapped_column(String(20), default="none", index=True)
+    review_note: Mapped[str] = mapped_column(Text, default="")
+    reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class Order(Base):
-    """F28 订单：作品 → 下单 → 支付 → 交付（成员D 的状态机）。"""
+    """F28 订单：作品 → 下单 → 支付 → 制作 → 交付（成员D 的状态机）。
+
+    状态见 services/order_flow.py 的 ORDER_STATUS：
+    pending（待支付）→ paid（已支付）→ producing（制作中）→ delivered（已交付），
+    分支状态 after_sale（售后中）、终态 refunded（已退款）/ cancelled（已取消）。
+    """
 
     __tablename__ = "orders"
 
@@ -101,13 +115,77 @@ class Order(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     work_id: Mapped[int] = mapped_column(ForeignKey("works.id"))
     amount: Mapped[float] = mapped_column(Float, default=0.0)
-    # pending → paid → delivered / refunded（F33 售后扩展）
-    status: Mapped[str] = mapped_column(String(20), default="pending")
+    # pending → paid → producing → delivered / after_sale / refunded / cancelled
+    status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # ---- F28 订单号、商品与规格 ----
+    order_no: Mapped[str] = mapped_column(
+        String(32), unique=True, index=True, default=new_order_no
+    )
+    item_name: Mapped[str] = mapped_column(String(100), default="")
+    # 规格快照：{spec, background, quantity, category, template_id, route, ...}
+    spec: Mapped[dict] = mapped_column(JSON, default=dict)
+    quantity: Mapped[int] = mapped_column(Integer, default=1)
+    unit_price: Mapped[float] = mapped_column(Float, default=0.0)
+    contact: Mapped[str] = mapped_column(String(120), default="")
+    remark: Mapped[str] = mapped_column(Text, default="")
+    # ---- F30 交付信息 ----
+    delivery_path: Mapped[str] = mapped_column(String(500), default="")
+    delivered_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    download_count: Mapped[int] = mapped_column(Integer, default=0)
+    last_download_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Payment(Base):
+    """F29 支付流水：一次支付尝试一条记录，异常/待确认状态可查询与人工确认。"""
+
+    __tablename__ = "payments"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    payment_no: Mapped[str] = mapped_column(
+        String(40), unique=True, index=True, default=new_payment_no
+    )
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    # mock = 模拟支付（首期）；alipay_sandbox = 支付宝沙箱（预留）
+    channel: Mapped[str] = mapped_column(String(20), default="mock")
+    amount: Mapped[float] = mapped_column(Float, default=0.0)
+    # created → pending → success / failed；unknown = 待确认（回调超时或金额不符）
+    status: Mapped[str] = mapped_column(String(20), default="created", index=True)
+    trade_no: Mapped[str] = mapped_column(String(64), default="")
+    fail_reason: Mapped[str] = mapped_column(String(200), default="")
+    # 第三方回调原文，便于对账与排查
+    raw: Mapped[dict] = mapped_column(JSON, default=dict)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AfterSale(Base):
+    """F33 售后工单：退款 / 重做 / 投诉。"""
+
+    __tablename__ = "after_sales"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    order_id: Mapped[int] = mapped_column(ForeignKey("orders.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    # refund（退款）| redo（重做）| complaint（投诉）
+    type: Mapped[str] = mapped_column(String(20), default="refund", index=True)
+    reason: Mapped[str] = mapped_column(Text, default="")
+    # pending → processing → approved / rejected → done
+    status: Mapped[str] = mapped_column(String(20), default="pending", index=True)
+    # 发起售后前的订单状态；售后驳回/完结且不涉及退款重做时回滚到这里
+    order_status_before: Mapped[str] = mapped_column(String(20), default="")
+    resolution: Mapped[str] = mapped_column(Text, default="")
+    handler_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class Template(Base):
-    """F22/F32 模板与背景素材（管理员上架/下架）。"""
+    """F22/F32 模板与背景素材（管理员新增/编辑/上架/下架）。"""
 
     __tablename__ = "templates"
 
@@ -119,3 +197,31 @@ class Template(Base):
     prompt_hint: Mapped[str] = mapped_column(Text, default="")
     active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # ---- F32 内容管理补充字段 ----
+    description: Mapped[str] = mapped_column(Text, default="")
+    # 是否作为背景素材（同 category=background 的模板一起供 F10 换背景使用）
+    is_background: Mapped[bool] = mapped_column(Boolean, default=False)
+    sort_order: Mapped[int] = mapped_column(Integer, default=0)
+    updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AuditLog(Base):
+    """F36 操作审计日志：关键操作与异常统一留痕。"""
+
+    __tablename__ = "audit_logs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    # 系统自动写入的日志（如支付回调）没有操作人
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)
+    actor_name: Mapped[str] = mapped_column(String(50), default="system")
+    # order.create / order.pay / order.deliver / order.download / user.role_change …
+    action: Mapped[str] = mapped_column(String(50), index=True)
+    # info | warning | error —— F36 异常监控按 level 过滤
+    level: Mapped[str] = mapped_column(String(10), default="info", index=True)
+    target_type: Mapped[str] = mapped_column(String(30), default="")
+    target_id: Mapped[str] = mapped_column(String(40), default="")
+    detail: Mapped[dict] = mapped_column(JSON, default=dict)
+    ip: Mapped[str] = mapped_column(String(64), default="")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, index=True
+    )

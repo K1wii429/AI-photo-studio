@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class RegisterIn(BaseModel):
@@ -167,25 +167,198 @@ class EditParams(BaseModel):
     crop_bottom: float = Field(default=0, ge=0, le=0.45, allow_inf_nan=False)
 
 
+# ---------------------------------------------------------------- F28 订单
+
+
+class OrderSpecIn(BaseModel):
+    """订单规格快照：与任务参数对齐，保证作品/路线/关键参数能关联到订单。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    spec: Literal["one_inch", "two_inch", "small_two_inch", "avatar", "portrait"] | None = None
+    background: Literal["white", "blue", "red", "original"] = "white"
+    category: Literal["", "general", "idphoto", "professional", "portrait", "avatar",
+                      "graduation", "background"] = ""
+    template_id: int | None = Field(default=None, gt=0)
+    route: Literal["cloud", "local"] | None = None
+    note: str = Field(default="", max_length=200)
+
+
 class OrderCreateIn(BaseModel):
-    work_id: int
-    amount: float = 0.0
+    """F28 下单入参；amount / unit_price 缺省时按 order_flow 的价格表计算。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    work_id: int = Field(gt=0)
+    item_name: str = Field(default="", max_length=100)
+    quantity: int = Field(default=1, ge=1, le=99)
+    unit_price: float | None = Field(default=None, ge=0, le=100000, allow_inf_nan=False)
+    amount: float | None = Field(default=None, ge=0, le=100000, allow_inf_nan=False)
+    spec: OrderSpecIn = Field(default_factory=OrderSpecIn)
+    contact: str = Field(default="", max_length=120)
+    remark: str = Field(default="", max_length=500)
 
 
 class OrderOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    order_no: str
+    user_id: int
     work_id: int
+    item_name: str
+    quantity: int
+    unit_price: float
     amount: float
     status: str
+    status_label: str = ""
+    spec: dict = Field(default_factory=dict)
+    contact: str = ""
+    remark: str = ""
+    delivery_path: str = ""
+    delivered_at: datetime | None = None
+    download_count: int = 0
+    last_download_at: datetime | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    # 以下由服务端按状态机推导，前端据此决定按钮可用性
+    can_pay: bool = False
+    can_cancel: bool = False
+    can_deliver: bool = False
+    can_download: bool = False
+    can_after_sale: bool = False
+
+    @field_validator("order_no", "item_name", "contact", "remark", mode="before")
+    @classmethod
+    def _blank_to_empty(cls, value: object) -> str:
+        """历史库迁移出的列可能是 NULL，统一折叠成空串而不是 500。"""
+        return value if isinstance(value, str) else ""
+
+
+class OrderDetailOut(OrderOut):
+    """F28/F29/F33 订单详情：内嵌支付流水与售后工单。"""
+
+    work_title: str = ""
+    work_image_path: str = ""
+    payments: list["PaymentOut"] = Field(default_factory=list)
+    after_sales: list["AfterSaleOut"] = Field(default_factory=list)
+
+
+class OrderStatusIn(BaseModel):
+    """后台手工推进订单状态（制作/交付/退款等），仍受状态机约束。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: Literal["paid", "producing", "delivered", "after_sale", "refunded", "cancelled"]
+    note: str = Field(default="", max_length=500)
+
+
+# ---------------------------------------------------------------- F29 支付
+
+
+class PayIn(BaseModel):
+    """F29 提交支付。
+
+    channel=mock（首期模拟支付，验收需注明模拟方式）：outcome 用来演示
+    成功 / 失败 / 待确认三种结果，前端可据此验证"异常或待确认状态可以查询"。
+    channel=alipay_sandbox 为预留通道，未配置商户参数时返回 503。
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    channel: Literal["mock", "alipay_sandbox"] = "mock"
+    outcome: Literal["success", "failed", "unknown"] = "success"
+
+
+class PaymentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    payment_no: str
+    order_id: int
+    order_no: str = ""
+    user_id: int
+    channel: str
+    amount: float
+    status: str
+    status_label: str = ""
+    trade_no: str = ""
+    fail_reason: str = ""
+    paid_at: datetime | None = None
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    # 待确认（unknown）的流水允许人工确认
+    can_confirm: bool = False
+
+    @field_validator("payment_no", "order_no", "trade_no", "fail_reason", mode="before")
+    @classmethod
+    def _blank_to_empty(cls, value: object) -> str:
+        return value if isinstance(value, str) else ""
+
+
+class PaymentConfirmIn(BaseModel):
+    """F29 人工确认待确认流水（对账/回调补发场景）。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: Literal["success", "failed"] = "success"
+    trade_no: str = Field(default="", max_length=64)
+    note: str = Field(default="", max_length=200)
+
+
+class PaymentPageOut(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    items: list[PaymentOut] = Field(default_factory=list)
+
+
+# ---------------------------------------------------------------- F30 交付
+
+
+class DeliveryOut(BaseModel):
+    """F30 电子交付：支付完成后可交付，并支持从订单历史再次下载。"""
+
+    order_id: int
+    order_no: str
+    status: str
+    status_label: str
+    work_id: int
+    work_title: str = ""
+    image_path: str = ""
+    delivered_at: datetime | None = None
+    download_count: int = 0
+    last_download_at: datetime | None = None
+    download_url: str = ""
+    available: bool = False
+    reason: str = ""
+
+
+# ---------------------------------------------------------------- F32 模板与内容管理
 
 
 class TemplateIn(BaseModel):
-    name: str
-    category: str = "idphoto"
-    image_path: str = ""
-    prompt_hint: str = ""
+    name: str = Field(min_length=1, max_length=100)
+    category: str = Field(default="idphoto", max_length=30)
+    image_path: str = Field(default="", max_length=500)
+    prompt_hint: str = Field(default="", max_length=2000)
+    description: str = Field(default="", max_length=1000)
+    is_background: bool = False
+    sort_order: int = Field(default=0, ge=-9999, le=9999)
+    active: bool = True
+
+
+class TemplateUpdateIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    category: str | None = Field(default=None, max_length=30)
+    image_path: str | None = Field(default=None, max_length=500)
+    prompt_hint: str | None = Field(default=None, max_length=2000)
+    description: str | None = Field(default=None, max_length=1000)
+    is_background: bool | None = None
+    sort_order: int | None = Field(default=None, ge=-9999, le=9999)
+    active: bool | None = None
 
 
 class TemplateOut(BaseModel):
@@ -197,6 +370,11 @@ class TemplateOut(BaseModel):
     image_path: str
     prompt_hint: str
     active: bool
+    description: str = ""
+    is_background: bool = False
+    sort_order: int = 0
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
 
 
 class ProfileIn(BaseModel):
@@ -210,3 +388,205 @@ class PhotoCheckIn(BaseModel):
 
 class CropIn(PhotoCheckIn):
     spec: Literal["one_inch", "two_inch", "small_two_inch", "avatar", "portrait"] = "one_inch"
+
+
+# ---------------------------------------------------------------- F31 用户与权限
+
+
+class AdminUserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    username: str
+    role: str
+    role_label: str = ""
+    display_name: str = ""
+    email: str = ""
+    active: bool = True
+    created_at: datetime | None = None
+    order_count: int = 0
+    work_count: int = 0
+
+
+class AdminUserUpdateIn(BaseModel):
+    """F31 角色调整 / 启停账号。字段缺省表示不改动。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    role: Literal["user", "staff", "admin"] | None = None
+    active: bool | None = None
+    display_name: str | None = Field(default=None, max_length=50)
+    email: str | None = Field(default=None, max_length=120)
+
+
+class AdminUserPageOut(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    items: list[AdminUserOut] = Field(default_factory=list)
+
+
+# ---------------------------------------------------------------- F33 售后
+
+
+class AfterSaleCreateIn(BaseModel):
+    """F33 用户提交售后：退款 / 重做 / 投诉。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["refund", "redo", "complaint"] = "refund"
+    reason: str = Field(min_length=2, max_length=1000)
+
+
+class AfterSaleHandleIn(BaseModel):
+    """F33 工作人员处理售后工单。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: Literal["processing", "approved", "rejected", "done"]
+    resolution: str = Field(default="", max_length=1000)
+
+
+class AfterSaleOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    order_id: int
+    order_no: str = ""
+    user_id: int
+    username: str = ""
+    type: str
+    type_label: str = ""
+    reason: str
+    status: str
+    status_label: str = ""
+    resolution: str = ""
+    handler_id: int | None = None
+    handler_name: str = ""
+    created_at: datetime | None = None
+    updated_at: datetime | None = None
+    resolved_at: datetime | None = None
+
+
+class AfterSalePageOut(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    items: list[AfterSaleOut] = Field(default_factory=list)
+
+
+# ---------------------------------------------------------------- F34 内容审核
+
+
+class WorkReviewIn(BaseModel):
+    """F34 生成内容审核标记。"""
+
+    model_config = ConfigDict(extra="forbid")
+
+    status: Literal["none", "pending", "approved", "rejected"]
+    note: str = Field(default="", max_length=500)
+
+
+class WorkReviewOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    title: str
+    user_id: int
+    username: str = ""
+    category: str
+    image_path: str
+    review_status: str
+    review_status_label: str = ""
+    review_note: str = ""
+    reviewed_by: int | None = None
+    reviewed_at: datetime | None = None
+    created_at: datetime | None = None
+
+
+class WorkReviewPageOut(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    items: list[WorkReviewOut] = Field(default_factory=list)
+
+
+# ---------------------------------------------------------------- F35 运营统计
+
+
+class RevenuePoint(BaseModel):
+    date: str
+    orders: int = 0
+    amount: float = 0.0
+
+
+class StatsOverviewOut(BaseModel):
+    """F35 运营统计看板：用户、订单、作品等汇总。"""
+
+    generated_at: datetime
+    user_total: int = 0
+    user_by_role: dict[str, int] = Field(default_factory=dict)
+    user_active: int = 0
+    user_disabled: int = 0
+    photo_total: int = 0
+    photo_by_status: dict[str, int] = Field(default_factory=dict)
+    task_total: int = 0
+    task_by_status: dict[str, int] = Field(default_factory=dict)
+    task_failed: int = 0
+    work_total: int = 0
+    work_by_category: dict[str, int] = Field(default_factory=dict)
+    work_by_review: dict[str, int] = Field(default_factory=dict)
+    order_total: int = 0
+    order_by_status: dict[str, int] = Field(default_factory=dict)
+    order_paid: int = 0
+    order_delivered: int = 0
+    revenue: float = 0.0
+    refunded_amount: float = 0.0
+    payment_total: int = 0
+    payment_by_status: dict[str, int] = Field(default_factory=dict)
+    after_sale_total: int = 0
+    after_sale_by_status: dict[str, int] = Field(default_factory=dict)
+    after_sale_pending: int = 0
+    trend: list[RevenuePoint] = Field(default_factory=list)
+
+
+# ---------------------------------------------------------------- F36 日志监控
+
+
+class AuditLogOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    actor_id: int | None = None
+    actor_name: str = "system"
+    action: str
+    level: str = "info"
+    target_type: str = ""
+    target_id: str = ""
+    detail: dict = Field(default_factory=dict)
+    ip: str = ""
+    created_at: datetime | None = None
+
+
+class AuditLogPageOut(BaseModel):
+    total: int
+    page: int
+    page_size: int
+    items: list[AuditLogOut] = Field(default_factory=list)
+
+
+class MonitorOut(BaseModel):
+    """F36 异常监控摘要。"""
+
+    generated_at: datetime
+    failed_tasks: int = 0
+    pending_payments: int = 0
+    unknown_payments: int = 0
+    pending_after_sales: int = 0
+    rejected_works: int = 0
+    stale_pending_orders: int = 0
+    recent_errors: list[AuditLogOut] = Field(default_factory=list)
+
+
+# 前向引用（订单详情内嵌支付流水与售后工单）在全部类定义完成后解析
+OrderDetailOut.model_rebuild()

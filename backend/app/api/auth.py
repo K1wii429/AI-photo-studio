@@ -40,6 +40,9 @@ def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get
     user = db.query(User).filter(User.username == form.username).first()
     if not user or not verify_password(form.password, user.password_hash):
         raise HTTPException(status_code=401, detail="用户名或密码错误")
+    # F31：被管理员停用的账号不能登录，已签发的 token 也会被 get_current_user 拒绝
+    if not user.active:
+        raise HTTPException(status_code=403, detail="账号已被停用，请联系管理员")
     return TokenOut(access_token=create_token(user.id, user.role))
 
 

@@ -1,0 +1,13 @@
+/* 成员D（F28–F36）：后台与工作人员页面新增的真实接口控件样式 */
+.management-upload{display:inline-block;cursor:pointer;white-space:nowrap}
+.management-upload input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.management-check{display:flex;align-items:center;gap:9px;margin:0 0 16px;font-size:12px;color:#b8c3bd}
+.management-check input{width:auto}
+/* 工作人员工作台有四个待办指标，覆盖默认三列 */
+.production-page .production-stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.management-inline-input{max-width:220px;margin-bottom:8px;font-size:11px;padding:9px 10px}
+.management-metric-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff0f;font-size:12px;color:#b6c0ba}
+.management-metric-row:last-child{border-bottom:0}
+.management-metric-row strong{color:#deedce;font-weight:500}
+@media(max-width:1150px){.production-page .production-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:740px){.production-page .production-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.management-inline-input{max-width:100%}}

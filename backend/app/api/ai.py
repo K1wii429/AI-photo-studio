@@ -6,12 +6,14 @@
     POST /api/ai/replace-background   F10 背景替换（本地合成路线）
 """
 
+from pathlib import Path
+
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from ..core.config import settings
 from ..core.deps import get_current_user, get_db
-from ..models import Task, Template, User
+from ..models import Photo, Task, Template, User
 from ..providers import get_provider
 from ..schemas import (
     BeautifyIn,
@@ -45,7 +47,55 @@ def matting(
 ):
     photo = own_photo(db, user, body.photo_id)
     web_path, is_mock = imaging.run_matting(settings_path(photo.path))
-    return MattingOut(image_path=web_path, mock=is_mock)
+    derived = register_processed(db, user, photo, web_path, 'matting', is_mock)
+    return MattingOut(image_path=web_path, mock=is_mock, processed_id=derived.id)
+
+
+def register_processed(db, user, photo, web_path, status, is_mock=False):
+    """Track every local output in the existing private resource ownership table."""
+    derived = Photo(user_id=user.id, filename=photo.filename, path=web_path,
+                    consent=photo.consent, status=status + ('_mock' if is_mock else ''),
+                    width=photo.width, height=photo.height)
+    db.add(derived)
+    db.commit()
+    db.refresh(derived)
+    return derived
+
+
+@router.post('/beautify', response_model=BeautifyOut)
+def beautify(body: BeautifyIn, user: User = Depends(get_current_user),
+             db: Session = Depends(get_db)):
+    photo = own_photo(db, user, body.photo_id)
+    web_path = imaging.beautify(settings_path(photo.path), smooth=body.smooth,
+                               brightness=body.brightness, contrast=body.contrast,
+                               whiten=body.whiten)
+    derived = register_processed(db, user, photo, web_path, 'beautify')
+    return BeautifyOut(image_path=web_path, processed_id=derived.id)
+
+
+@router.post('/replace-background', response_model=ReplaceBackgroundOut)
+def replace_background(body: ReplaceBackgroundIn, user: User = Depends(get_current_user),
+                       db: Session = Depends(get_db)):
+    photo = own_photo(db, user, body.photo_id)
+    background_image = None
+    if body.template_id:
+        template = db.get(Template, body.template_id)
+        if not template or not template.active or template.category != 'background':
+            raise HTTPException(400, '请选择已上架的背景模板')
+        prefix = '/files/templates/'
+        name = (template.image_path or '').removeprefix(prefix)
+        path = settings.TEMPLATE_DIR / name
+        if (not (template.image_path or '').startswith(prefix) or not name
+                or '/' in name or '\\' in name or Path(name).name != name
+                or path.resolve().parent != settings.TEMPLATE_DIR.resolve() or not path.is_file()):
+            raise HTTPException(400, '背景素材不存在或路径无效')
+        background_image = str(path)
+    web_path, is_mock = imaging.replace_background(
+        settings_path(photo.path), color=body.color, background_image=background_image,
+        tone_match=body.tone_match, shadow=body.shadow,
+    )
+    derived = register_processed(db, user, photo, web_path, 'background', is_mock)
+    return ReplaceBackgroundOut(image_path=web_path, mock=is_mock, processed_id=derived.id)
 
 
 @router.post("/beautify", response_model=BeautifyOut)
@@ -111,15 +161,19 @@ def create_task(
     db: Session = Depends(get_db),
 ):
     photo = own_photo(db, user, body.photo_id)
-    selected = body.route or settings.AI_DEFAULT_ROUTE
-    provider = get_provider(selected)
-    if selected == "cloud" and not photo.consent:
-        raise HTTPException(403, "原图上云前必须取得授权，请重新上传并勾选授权")
+    template = None
     if body.template_id:
         template = db.get(Template, body.template_id)
         if template is None or not template.active:
             raise HTTPException(400, "模板不存在或已下架，请重新选择")
     params = body.params.model_dump(exclude_none=True)
+    if not params.get('category') and template:
+        params['category'] = template.category
+    id_photo = params.get('category') == 'idphoto'
+    selected = 'local' if id_photo else (body.route or settings.AI_DEFAULT_ROUTE)
+    provider = get_provider(selected)
+    if selected == "cloud" and not photo.consent:
+        raise HTTPException(403, "原图上云前必须取得授权，请重新上传并勾选授权")
     quality = inspect_photo(db, photo)
     if not quality["passed"]:
         raise HTTPException(400, "照片未通过质检：" + "；".join(quality["issues"]))
@@ -129,7 +183,7 @@ def create_task(
         route=selected,
         template_id=body.template_id,
         params=params,
-        mock=bool(provider.mock_mode),
+        mock=False if id_photo else bool(provider.mock_mode),
     )
     db.add(task)
     db.commit()
@@ -166,11 +220,18 @@ def retry_task(
     old = own_task(db, user, task_id)
     if old.status != "failed":
         raise HTTPException(400, "仅失败的任务可以重试")
-    return create_task(
+    params = {k: v for k, v in old.params.items() if k != '_cloud_job'}
+    new = create_task(
         TaskCreateIn(
-            photo_id=old.photo_id, route=old.route, template_id=old.template_id, params=old.params
+            photo_id=old.photo_id, route=old.route, template_id=old.template_id, params=params
         ),
         background,
         user,
         db,
     )
+    job = old.params.get('_cloud_job')
+    if job and job.get('state') not in ('FAILED', 'CANCELED'):
+        new.params = {**new.params, '_cloud_job': job}
+        db.commit()
+        db.refresh(new)
+    return new

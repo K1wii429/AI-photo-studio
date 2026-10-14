@@ -1,0 +1,50 @@
+{
+  "verified_at": "2026-10-12T16:13:17.345130+00:00",
+  "mock": false,
+  "model": "E:\\develop_self\\aiCamera\\backend\\models\\sd-turbo",
+  "device": "cpu",
+  "torch": "2.8.0+cpu",
+  "threads": 8,
+  "text_to_image": {
+    "path": "E:\\develop_self\\aiCamera\\backend\\outputs\\memberB-diffusion-qa\\text.png",
+    "size": [
+      512,
+      512
+    ],
+    "dpi": [
+      299.9994,
+      299.9994
+    ],
+    "seconds": 31.185,
+    "pixel_std": 41.64170837402344,
+    "sha256": "4d8a96b00f22922c677bedc68a84dbc5afcdf8b6d01a255706b7f3e31d75940b"
+  },
+  "image_to_image": {
+    "path": "E:\\develop_self\\aiCamera\\backend\\outputs\\memberB-diffusion-qa\\img2img.png",
+    "size": [
+      512,
+      512
+    ],
+    "dpi": [
+      299.9994,
+      299.9994
+    ],
+    "seconds": 24.715,
+    "pixel_std": 38.76134490966797,
+    "sha256": "f7fc518020e11ad4628bf38ef0f913868ecb24f3303addd7eacb216e9f05b26a",
+    "source_rms_difference": 16.028030395507812
+  },
+  "shared_components": {
+    "unet": true,
+    "vae": true,
+    "text_encoder": true
+  },
+  "rss_after_text": 4234125312,
+  "rss_after_image": 5882073088,
+  "rss_before": 213553152,
+  "available_ram_before": 1963687936,
+  "available_ram_after": 159330304,
+  "rss_peak": 5911953408,
+  "available_ram_min": 8536064,
+  "scope": "Runtime/nonblank/pixel-change checks; visual quality reviewed separately. Identity preservation and production portrait quality are not proven."
+}

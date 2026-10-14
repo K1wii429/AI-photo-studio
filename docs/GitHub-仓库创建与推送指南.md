@@ -64,8 +64,10 @@ git add .
 git commit -m "F07: 人脸质量检测接入VL模型"  # 3. commit 带功能编号
 git push -u origin feature/F07-face-quality
 # 4. 网页上发起 Pull Request（base: dev ← compare: feature/xxx）
-# 5. 至少 1 名组员 review 通过 → Merge
+# 5. 成员 C 统一 review 与验收，记录结论 → Merge
 ```
+
+2026-10-13 分工更新：小组已线下确认由成员 C 统一负责全部审阅及合并把关。GitHub 不允许 PR 作者批准自己的 PR；如目标分支要求平台审批，作者自己的 PR 需其他成员提交审批。具体审阅结论应关联最新提交；分工调整本身不表示某个 PR 已获批准，不改变现有保护设置。
 
 ## 常见问题
 

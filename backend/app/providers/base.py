@@ -38,8 +38,10 @@ class ImageEditProvider(ABC):
         """文生图（F18-F20 写真/职业照模板、F32 素材生成）。"""
 
     @abstractmethod
-    def check_quality(self, image_path: str) -> dict:
+    def check_quality(self, image_path: str, *, consent: bool = False) -> dict:
         """F06/F07 人脸检测与质量检测。
+
+        consent 为原图上云授权；云端实现必须在发送照片前检查，本地实现不上传。
 
         Returns:
             {"passed": bool, "face_count": int, "issues": [str], "mock": bool}

@@ -24,9 +24,17 @@ class Settings(BaseSettings):
 
     # ---- 云端引擎：阿里云百炼（成员C 实现 F37 时使用）----
     DASHSCOPE_API_KEY: str = ""
-    QWEN_IMAGE_EDIT_MODEL: str = "qwen-image-edit-plus"
+    QWEN_IMAGE_EDIT_MODEL: str = "qwen-image-3.0-pro"
+    QWEN_IMAGE_FALLBACK_MODEL: str = "qwen-image-2.0"
     QWEN_TEXT_TO_IMAGE_MODEL: str = "qwen-image-2.0"
     QWEN_VL_CHECK_MODEL: str = "qwen3-vl-plus"
+    DASHSCOPE_BASE_URL: str = "https://dashscope.aliyuncs.com/api/v1"
+    CLOUD_TIMEOUT: float = 120
+    CLOUD_TASK_TIMEOUT: float = 600
+    CLOUD_MAX_RETRIES: int = 2
+    CLOUD_DAILY_LIMIT: int = 30
+    CLOUD_QUOTA_DB: Path = BASE_DIR / "cloud_usage.db"
+    TEMPLATE_DIR: Path = BASE_DIR / "template_assets"
 
     # ---- 本地引擎：轻量扩散模型（成员B 实现 F38 时使用）----
     LOCAL_DIFFUSION_MODEL: str = "stabilityai/sd-turbo"

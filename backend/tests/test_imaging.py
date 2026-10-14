@@ -13,7 +13,11 @@ import pytest
 from PIL import Image
 
 from app.core.config import settings
-from app.providers.local_diffusion import LocalDiffusionProvider, diffusion_available
+from app.providers.local_diffusion import (
+    LocalDiffusionProvider,
+    diffusion_available,
+    weights_available,
+)
 from app.services import imaging
 
 FACE = Path(__file__).parent / "fixtures" / "astronaut.jpg"
@@ -166,7 +170,8 @@ def test_replace_background_gradient_is_vertical(tmp_path):
     assert luminance(out[:20]) > luminance(out[-20:])
 
 
-def test_replace_background_reports_mock_without_rembg(tmp_path):
+def test_replace_background_reports_mock_without_rembg(tmp_path, monkeypatch):
+    monkeypatch.setattr(imaging, 'rembg_available', lambda: False)
     source = write_image(tmp_path / "src.jpg")
     _, is_mock = imaging.replace_background(str(source), color="white")
     # 未安装 rembg 时无法分离人物 → 必须以 mock 结果返回并标注
@@ -196,6 +201,13 @@ def u2net_weights_ready() -> bool:
     """rembg 的 u2net 权重是否已就绪（避免测试在下载 176MB 权重时长时间挂住）。"""
     import os
 
+    imaging.prepare_matting_runtime()
+    try:
+        from rembg.sessions.u2net import U2netSession
+        if hasattr(U2netSession, 'resolve_existing'):
+            return U2netSession.resolve_existing('u2net.onnx') is not None
+    except ImportError:
+        return False
     home = Path(os.environ.get("U2NET_HOME", Path.home() / ".u2net"))
     return (home / "u2net.onnx").exists()
 
@@ -215,7 +227,8 @@ def test_matting_output_is_transparent_png(tmp_path):
     assert alpha.max() > 200  # 人物主体保持不透明
 
 
-def test_matting_mock_fallback_marks_flag(tmp_path):
+def test_matting_mock_fallback_marks_flag(tmp_path, monkeypatch):
+    monkeypatch.setattr(imaging, 'rembg_available', lambda: False)
     source = write_image(tmp_path / "src.jpg")
     web_path, is_mock = imaging.run_matting(str(source))
     assert is_mock is (not imaging.rembg_available())
@@ -227,7 +240,7 @@ def test_matting_mock_fallback_marks_flag(tmp_path):
 # --------------------------------------------------------------------------- #
 def test_local_provider_mock_mode_matches_environment():
     provider = LocalDiffusionProvider()
-    assert provider.mock_mode is (not diffusion_available())
+    assert provider.mock_mode is (not (diffusion_available() and weights_available(provider.model_id)))
 
 
 def test_local_provider_mock_edit_returns_file():

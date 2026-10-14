@@ -12,6 +12,8 @@ venv/
 node_modules/
 dist/
 *.local
+.playwright-cli/
+output/playwright/
 
 # 环境与密钥（绝不入库）
 .env
@@ -23,9 +25,9 @@ backend/uploads/
 backend/outputs/
 *.db
 *.sqlite3
+backend/template_assets/
 
-# 模型权重（体积大，走网盘/本地）
-# 注意：绝不要写成 models/ —— 那样会连带忽略代码包 backend/app/models/
+# 模型权重；不忽略 backend/app/models 源码包
 backend/models/
 *.gguf
 *.safetensors

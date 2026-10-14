@@ -3,10 +3,10 @@
 面向普通消费者、摄影师及照相馆运营人员的数字化照相馆系统：拍摄/上传 → 人脸与质量检测 → 智能构图裁剪 → AI 抠图/换背景/美颜/换装/证件照生成 → 作品管理 → 订单与交付。
 
 ## 技术栈
-- **前端**：Vue 3 + Vite + Element Plus（用户端 + 后台管理端）
+- **前端**：Vue 3 + Vue Router + Vite，原生 Vue 玻璃质感组件（用户端 + 后台管理端）；独立 React 参考版见 `prototypes/react-reference/`
 - **后端**：Python FastAPI + SQLAlchemy（SQLite 起步）
 - **AI 双引擎**（`ImageEditProvider` 接口，F39 路由选择）：
-  - `DashScopeProvider`（F37）：阿里云百炼 qwen-image-edit-plus / qwen-image-2.0 / qwen3-vl-plus
+  - `DashScopeProvider`（F37）：阿里云百炼 qwen-image-3.0-pro / qwen-image-2.0 / qwen3-vl-plus
   - `LocalDiffusionProvider`（F38）：diffusers + SD-Turbo / SD 1.5（离线免费模式，CPU 可跑）
 - **本地图像处理**：rembg（人像抠图，出透明底）+ OpenCV（美颜/白平衡/裁剪）
 
@@ -37,6 +37,10 @@ npm install
 npm run dev
 ```
 
+生产前端地址 http://127.0.0.1:5173/。首页、风格、创作、任务、编辑、作品、订单、个人中心、登录、管理员和工作人员页面均使用原生 Vue。已有接口直接联调；未提供接口的操作明确标记“功能未完成，暂时 Mock”。
+
+执行 `npm test` 检查接口请求、编辑历史、生成路线和轮播生命周期，`npm run build` 构建。隔离联调可通过 `API_PROXY_TARGET` 指定测试后端，默认仍为本机 8000。
+
 ## 协作规范（务必阅读 docs/ 下的项目实施方案）
 - 分支：`main`（保护，PR 合入）← `dev` ← `feature/F编号-描述`
 - commit：`F07: 人脸质量检测接入VL模型`；一个功能编号一个 Issue + 一个 PR
@@ -65,7 +69,7 @@ npm run dev
 待办：F12/F14–F16（五官/发丝/服装/姿态）与 F21 风格迁移需调用成员C 的云端 Provider，等其 API 接入后联调。
 
 ### 成员C（F17–F27、F37）
-证件照、写真、头像生成与作品流程，千问 API 真实接入（qwen-image-edit-plus / qwen-image-2.0 / qwen3-vl-plus），分支 `studentC`，PR 待联调。
+证件照、写真、头像生成与作品流程，千问 API 接入（qwen-image-3.0-pro / qwen-image-2.0 / qwen3-vl-plus），分支 `studentC`。职业照和写真已真实出图；3.0 Pro 头像、多方案及模板效果的视觉验收受每日调用预算限制，仍待完成。具体证据见 `docs/成员C-完成与验收.md`。
 
 > 外部服务未接入时框架处于 **mock 模式**（结果图会注明），验收中需注明模拟方式。
 

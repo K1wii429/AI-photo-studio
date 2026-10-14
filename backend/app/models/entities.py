@@ -84,6 +84,11 @@ class Work(Base):
     task_id: Mapped[int | None] = mapped_column(ForeignKey("tasks.id"), nullable=True)
     title: Mapped[str] = mapped_column(String(100), default="未命名作品")
     image_path: Mapped[str] = mapped_column(String(500))
+    category: Mapped[str] = mapped_column(String(30), default="general")
+    result_index: Mapped[int] = mapped_column(Integer, default=0)
+    edit_params: Mapped[dict] = mapped_column(JSON, default=dict)
+    source_path: Mapped[str] = mapped_column(String(512), default="")
+    source_work_id: Mapped[int | None] = mapped_column(ForeignKey("works.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 

@@ -1,0 +1,26 @@
+{
+  "checked_at": "2026-10-12T10:15:34.341914+00:00",
+  "requested_model": "qwen-image-3.0-pro",
+  "fallback_disabled": true,
+  "automatic_retries": 0,
+  "n": 1,
+  "source_file": "portrait-ai-01.png",
+  "prompt": "只编辑这一张照片。保留照片中同一个人的身份、年龄、五官比例、脸型、肤色、发型和表情，尤其不要增加皱纹、改变眼睛鼻子或下颌。只把服装改成女士深色职业西装与白衬衫，背景改为浅灰摄影棚，自然柔光。保持原图的人物姿态与连续的单张半身摄影构图，禁止拼图、分屏、文字与水印。",
+  "default_configuration_unchanged": true,
+  "source_sha256": "56da36e6362e9dce76724f04c0171d1d24a8d30f2c79b6a4e69c928b973462f1",
+  "actual_model": "qwen-image-3.0-pro",
+  "mock": false,
+  "outputs": [
+    {
+      "file": "cloud_c9b2d7effe94408ba185464715ee6c5f.png",
+      "size": [
+        1664,
+        2496
+      ],
+      "sha256": "340abf6f06d95b75e17b27656113d1c129368fb2ff976920e1f18972811fcba6"
+    }
+  ],
+  "transport_passed": true,
+  "identity_visual_acceptance": "人工检查单个合成人像：五官、脸型与年龄观感接近原图，服装与背景符合职业照指令；姿态、光照与发丝有变化。不能推广为所有人物均保持身份。",
+  "seconds": 47.49
+}

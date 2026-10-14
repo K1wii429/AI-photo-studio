@@ -1,0 +1,13 @@
+/* Landscape scenes: photographs never translate, scale or warp. */
+.reference-landing .landscape-hero .hero-scene{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;pointer-events:none;overflow:hidden}
+.reference-landing .landscape-hero .hero-scene.is-active{opacity:1}
+.reference-landing .landscape-hero .hero-still{inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transform:none;animation:none}
+.reference-landing .landscape-hero .hero-vignette{background:linear-gradient(90deg,#050808b8 0%,#05080872 35%,transparent 68%),linear-gradient(0deg,#080b0b60,transparent 25%);pointer-events:none}
+.hero-environment{position:absolute;inset:0;pointer-events:none;opacity:.02;animation:studio-light 14s ease-in-out infinite;animation-play-state:paused;background:radial-gradient(ellipse at 8% 24%,#ddd9c8,transparent 48%);mask-image:linear-gradient(90deg,#000 0%,transparent 54%)}
+.is-active .hero-environment{animation-play-state:running}
+.scene-1 .hero-environment{background:radial-gradient(ellipse at 18% 10%,#ffd796,transparent 55%);animation-name:garden-light;animation-duration:18s}
+.motion-paused .hero-environment{animation-play-state:paused}
+@keyframes studio-light{0%,100%{opacity:.015}50%{opacity:.065}}
+@keyframes garden-light{0%,100%{opacity:.025}50%{opacity:.09}}
+@media(max-width:750px){.reference-landing .landscape-hero .hero-scene{height:55%}.reference-landing .landscape-hero .hero-still{object-position:78% center}.reference-landing .landscape-hero .hero-vignette{background:linear-gradient(0deg,#080b0b 42%,#080b0b05 76%)}.reference-landing .landscape-hero .hero-copy{top:47%}}
+@media(prefers-reduced-motion:reduce){.reference-landing .landscape-hero .hero-scene{transition:none}.hero-environment{animation:none;opacity:0}}

@@ -9,7 +9,9 @@
 
 from __future__ import annotations
 
+import ctypes
 import io
+import os
 import uuid
 from functools import lru_cache
 from pathlib import Path
@@ -32,6 +34,17 @@ _GRADIENT_BOTTOM = (196, 205, 216)
 _IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
 
 
+@lru_cache(maxsize=1)
+def prepare_matting_runtime():
+    """Preload Windows MSVC libraries before importing ONNX under Conda."""
+    if os.name != 'nt':
+        return ()
+    system_dir = Path(os.environ.get('WINDIR', r'C:\Windows')) / 'System32'
+    return tuple(ctypes.WinDLL(str(system_dir / name)) for name in (
+        'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll',
+    ))
+
+
 # --------------------------------------------------------------------------- #
 # 基础工具
 # --------------------------------------------------------------------------- #
@@ -40,15 +53,16 @@ def _save(image: Image.Image, prefix: str, suffix: str = ".png") -> str:
     suffix = suffix if suffix in _IMAGE_SUFFIXES else ".jpg"
     name = f"{prefix}_{uuid.uuid4().hex[:8]}{suffix}"
     if suffix in {".jpg", ".jpeg"}:
-        image.convert("RGB").save(settings.OUTPUT_DIR / name, quality=95)
+        image.convert("RGB").save(settings.OUTPUT_DIR / name, quality=95, dpi=(300, 300))
     else:
-        image.save(settings.OUTPUT_DIR / name)
+        image.save(settings.OUTPUT_DIR / name, dpi=(300, 300))
     return f"/files/outputs/{name}"
 
 
 def rembg_available() -> bool:
     """rembg（含 onnxruntime）是否可用。"""
     try:
+        prepare_matting_runtime()
         import rembg  # noqa: F401
     except Exception:
         return False
@@ -66,6 +80,7 @@ def _open_rgb(image_path: str) -> Image.Image:
 @lru_cache(maxsize=1)
 def _rembg_session():
     """缓存 rembg 会话：u2net 权重约 176MB，每次调用都新建会话会反复重载模型。"""
+    prepare_matting_runtime()
     from rembg import new_session
 
     return new_session("u2net")

@@ -1,0 +1,38 @@
+[
+  {
+    "page": "用户管理",
+    "url": "http://127.0.0.1:5177/admin/users",
+    "heading": "用户管理",
+    "hasMock": true
+  },
+  {
+    "page": "风格模板",
+    "url": "http://127.0.0.1:5177/admin/templates",
+    "heading": "风格模板",
+    "hasMock": true
+  },
+  {
+    "page": "订单管理",
+    "url": "http://127.0.0.1:5177/admin/orders",
+    "heading": "订单管理",
+    "hasMock": true
+  },
+  {
+    "page": "内容审核",
+    "url": "http://127.0.0.1:5177/admin/review",
+    "heading": "内容审核",
+    "hasMock": true
+  },
+  {
+    "page": "数据统计",
+    "url": "http://127.0.0.1:5177/admin/analytics",
+    "heading": "数据统计",
+    "hasMock": true
+  },
+  {
+    "page": "操作日志",
+    "url": "http://127.0.0.1:5177/admin/logs",
+    "heading": "操作日志",
+    "hasMock": true
+  }
+]

@@ -6,6 +6,8 @@ from ..core.config import settings
 from ..core.database import SessionLocal
 from ..models import Photo, Task, Template
 from ..providers import get_provider
+from ..providers.cloud_client import CloudResultUnknownError, CloudTaskPendingError
+from .studio_generation import generate
 
 
 def build_instruction(task: Task, photo: Photo, template: Template | None) -> str:
@@ -38,13 +40,21 @@ def run_task(task_id: int) -> None:
         if task.route == "cloud" and not photo.consent:
             raise ValueError("照片未获得上云授权")
         provider = get_provider(task.route)
-        task.mock = bool(provider.mock_mode)
+        if task.route == 'cloud' and hasattr(provider, 'client'):
+            provider.client.resume_job = (task.params or {}).get('_cloud_job')
+            def record_job(job):
+                task.params = {**(task.params or {}), '_cloud_job': job}
+                db.commit()
+            provider.client.on_accepted = record_job
+        task.mock = False if (task.params or {}).get('category') == 'idphoto' else bool(provider.mock_mode)
         task.progress = 40
         db.commit()
-        results = provider.edit_image(
+        results, task.mock = generate(
             settings_path(photo.path),
             build_instruction(task, photo, template),
-            params=task.params or {},
+            params={**(task.params or {}), "consent": photo.consent},
+            provider=provider,
+            template=template,
         )
         if not results:
             raise ValueError("生成引擎未返回图片，请重试或选择其他路线")
@@ -63,6 +73,10 @@ def run_task(task_id: int) -> None:
                 if isinstance(exc, NotImplementedError)
                 else "生成失败，请重试；如持续失败，请联系维护人员检查引擎和图片文件"
             )
+            if isinstance(exc, CloudResultUnknownError):
+                failed.error = '云端连接异常，任务结果未知；请先检查云端记录，确认后再重试'
+            if isinstance(exc, CloudTaskPendingError):
+                failed.error = str(exc)
             # 服务器记录详情；避免把带密钥的 SDK 异常返回给客户端。
             import logging
 
@@ -82,7 +96,7 @@ def settings_path(web_path: str) -> str:
             if not name or Path(name).name != name:
                 break
             path = directory / name
-            if path.is_file():
+            if path.is_file() and path.resolve().parent == directory.resolve():
                 return str(path)
     raise ValueError("图片文件不存在或路径无效")
 

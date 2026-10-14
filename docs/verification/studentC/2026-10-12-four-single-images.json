@@ -1,0 +1,50 @@
+{
+  "requested_model": "qwen-image-edit-plus",
+  "actual_model": "qwen-image-2.0",
+  "mock": false,
+  "n": 4,
+  "seconds": 10.61,
+  "prompt": "仅把背景替换为浅灰色摄影棚背景，人物完全保留原样，保留原有年龄、五官、皮肤、发型、表情、姿势与服装。每张输出只能是一张连续完整的单人摄影照片，不得分屏、拼图、四宫格、重复人物或文字。",
+  "source_sha256": "56da36e6362e9dce76724f04c0171d1d24a8d30f2c79b6a4e69c928b973462f1",
+  "outputs": [
+    {
+      "file": "cloud_4fece8ddcea940058b7ceecfb44c94d1.png",
+      "size": [
+        832,
+        1248
+      ],
+      "sha256": "b8dd71cbe6e035d4575c15f693d155ea3c1a9db74a2aab9b9d767691af341a37"
+    },
+    {
+      "file": "cloud_9264595ce8014a53a1e0f8291bc6d42a.png",
+      "size": [
+        832,
+        1248
+      ],
+      "sha256": "fcea400e96ce18d56f72cdba724d6e4955eba6f503a6385d2ff667e9871b775e"
+    },
+    {
+      "file": "cloud_30c9c0e0360c4f838b09e2149e40eecb.png",
+      "size": [
+        832,
+        1248
+      ],
+      "sha256": "7f68a158a078930c234efb1f56f5e47445eb5d87a0197d364ae1bb5445493ef4"
+    },
+    {
+      "file": "cloud_505436ec57124071a1b681f4a7999d92.png",
+      "size": [
+        832,
+        1248
+      ],
+      "sha256": "053985f73bed6578703a45e60afd0866239f90335bda8760c810d81a53b13716"
+    }
+  ],
+  "visual_assessment": {
+    "passed": false,
+    "n4_files_verified": true,
+    "single_photo_outputs": true,
+    "observed": "All 4 outputs are single-person continuous photos. Options 1 and 4 are visually very similar; options 2 and 3 change perceived age, face and expression. Identity and meaningful diversity not accepted.",
+    "distinct_sha256": true
+  }
+}

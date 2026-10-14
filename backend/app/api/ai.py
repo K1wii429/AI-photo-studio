@@ -98,49 +98,6 @@ def replace_background(body: ReplaceBackgroundIn, user: User = Depends(get_curre
     return ReplaceBackgroundOut(image_path=web_path, mock=is_mock, processed_id=derived.id)
 
 
-@router.post("/beautify", response_model=BeautifyOut)
-def beautify(
-    body: BeautifyIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
-):
-    """F11 美颜 + F13 肤色光照：本地 OpenCV 处理，无需调用云端，秒级返回。"""
-    photo = own_photo(db, user, body.photo_id)
-    return BeautifyOut(
-        image_path=imaging.beautify(
-            settings_path(photo.path),
-            smooth=body.smooth,
-            brightness=body.brightness,
-            contrast=body.contrast,
-            whiten=body.whiten,
-        )
-    )
-
-
-@router.post("/replace-background", response_model=ReplaceBackgroundOut)
-def replace_background(
-    body: ReplaceBackgroundIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
-):
-    """F10 背景替换（本地合成路线）：抠图 + 纯色/渐变/自定义背景 + 色调协调 + 投影。"""
-    photo = own_photo(db, user, body.photo_id)
-
-    background_image = None
-    if body.template_id:
-        template = db.get(Template, body.template_id)
-        if template is None or not template.active:
-            raise HTTPException(400, "背景模板不存在或已下架")
-        if not template.image_path:
-            raise HTTPException(400, "该模板还没有背景图素材")
-        background_image = settings_path(template.image_path)
-
-    web_path, is_mock = imaging.replace_background(
-        settings_path(photo.path),
-        color=body.color,
-        background_image=background_image,
-        tone_match=body.tone_match,
-        shadow=body.shadow,
-    )
-    return ReplaceBackgroundOut(image_path=web_path, mock=is_mock)
-
-
 @tasks_router.get("/routes")
 def routes(user: User = Depends(get_current_user)):
     return {

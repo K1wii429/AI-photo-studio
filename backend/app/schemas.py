@@ -126,38 +126,6 @@ class LocalWorkCreateIn(BaseModel):
     title: str = Field(default="未命名作品", min_length=1, max_length=100)
 
 
-class BeautifyIn(BaseModel):
-    """F11 美颜 + F13 肤色光照参数（F23 前端滑杆直接透传）。"""
-
-    photo_id: int = Field(gt=0)
-    smooth: int = Field(default=4, ge=0, le=10, description="磨皮强度 0-10")
-    brightness: int = Field(default=0, ge=-100, le=100)
-    contrast: int = Field(default=0, ge=-100, le=100)
-    whiten: int = Field(default=0, ge=0, le=10, description="肤色提亮 0-10")
-
-
-class BeautifyOut(BaseModel):
-    image_path: str
-    mock: bool = False
-
-
-class ReplaceBackgroundIn(BaseModel):
-    """F10 背景替换参数（本地合成路线）。"""
-
-    photo_id: int = Field(gt=0)
-    color: Literal["white", "blue", "red", "gray", "gradient"] = "white"
-    template_id: int | None = Field(
-        default=None, gt=0, description="背景素材模板 id（优先于 color）"
-    )
-    tone_match: float = Field(default=0.7, ge=0, le=1, description="色调协调强度")
-    shadow: bool = True
-
-
-class ReplaceBackgroundOut(BaseModel):
-    image_path: str
-    mock: bool = False
-
-
 class WorkCreateIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     task_id: int = Field(gt=0)

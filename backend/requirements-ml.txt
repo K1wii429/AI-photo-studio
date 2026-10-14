@@ -5,6 +5,7 @@
 #     pip install -r requirements.txt -r requirements-ml.txt
 #
 # 缺推理依赖或本地 SD-Turbo 权重时明确标注 mock；服务不会自动下载扩散权重。
+# 权重下载（国内网络首选 ModelScope，~7.2MB/s）：《开发环境注意事项》5.1 节。
 
 # ---- F09 智能抠图（CPU 可跑，首次运行会自动下载 u2net 权重约 176MB）----
 -r requirements-imaging.txt
@@ -13,6 +14,8 @@
 # 先按设备安装适用的 PyTorch 构建，再安装此文件；真实验收需要预先下载模型。
 # 2026-10-12 Windows/Python 3.11 实测组合；先从官方 CPU index 安装 torch。
 # torch==2.8.0 也接受已安装的 2.8.0+cpu 本地版本。
+# GPU 加速请按官方 index-url 安装 CUDA 版：
+#     pip install torch --index-url https://download.pytorch.org/whl/cu121
 torch==2.8.0
 diffusers==0.35.2
 transformers==4.57.1

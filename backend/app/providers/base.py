@@ -11,6 +11,14 @@ class ImageEditProvider(ABC):
 
     name: str = "base"
 
+    @property
+    @abstractmethod
+    def mock_mode(self) -> bool:
+        """本引擎当前是否只能给出 mock 结果（缺依赖/未配密钥）。
+
+        前端与任务表据此提示"当前为模拟结果"（分工表要求：外部服务未接入时注明模拟方式）。
+        """
+
     @abstractmethod
     def edit_image(
         self, image_path: str, instruction: str, params: dict | None = None

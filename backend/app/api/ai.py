@@ -1,4 +1,10 @@
-"""学生1质检和任务入口；保留学生2的抠图接口。"""
+"""AI 处理入口：质检与任务编排（成员A）+ 本地图像处理接口（成员B）。
+
+成员B 负责的接口：
+    POST /api/ai/matting             F09 智能抠图（透明底 PNG）
+    POST /api/ai/beautify            F11 美颜 + F13 肤色光照
+    POST /api/ai/replace-background   F10 背景替换（本地合成路线）
+"""
 
 from pathlib import Path
 

@@ -1,0 +1,10 @@
+
+Running 3 tests using 1 worker
+
+(node:86670) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 frontend/e2e/camera.spec.js:96:1 › countdown, preview, retake and confirmation adopt only the confirmed file (7.5s)
+  ✓  2 frontend/e2e/camera.spec.js:116:1 › closing while permission is pending stops a late stream and does not adopt a file (221ms)
+  ✓  3 frontend/e2e/camera.spec.js:130:1 › unmount during countdown stops the stream and cancels the pending capture (3.6s)
+
+  3 passed (13.4s)

@@ -118,9 +118,15 @@ def create_task(
         if template is None or not template.active:
             raise HTTPException(400, "模板不存在或已下架，请重新选择")
     params = body.params.model_dump(exclude_none=True)
+    if params.get('category') == 'general':
+        params['category'] = ''
+    if template and params.get('category') and params['category'] != template.category:
+        raise HTTPException(400, "模板类型与照片类型不一致，请重新选择模板")
     if not params.get('category') and template:
         params['category'] = template.category
     id_photo = params.get('category') == 'idphoto'
+    if id_photo and params.get('spec') not in (None, 'one_inch', 'two_inch', 'small_two_inch'):
+        raise HTTPException(400, "证件照仅支持一寸、二寸或小二寸规格")
     selected = 'local' if id_photo else (body.route or settings.AI_DEFAULT_ROUTE)
     provider = get_provider(selected)
     if selected == "cloud" and not photo.consent:

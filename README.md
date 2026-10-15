@@ -23,12 +23,15 @@ cd backend
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+python -m scripts.prepare_face_quality
 uvicorn app.main:app --reload
 ```
 
-Windows：进入 backend 后使用 `py -3.11 -m venv .venv`，再执行 `.venv\Scripts\Activate.ps1`、`pip install -r requirements.txt` 和 `uvicorn app.main:app --reload`。
+Windows：进入 backend 后使用 `py -3.11 -m venv .venv`，再执行 `.venv\Scripts\Activate.ps1`、`pip install -r requirements.txt` 、`python -m scripts.prepare_face_quality` 和 `uvicorn app.main:app --reload`。
 
 接口文档：http://127.0.0.1:8000/docs 。配置读取仓库根目录 `.env`。
+
+质检使用本机 CPU。准备脚本下载固定版本的官方 MediaPipe 模型并校验 SHA256，默认保存到 `backend/models/face_landmarker.task`，模型不入 Git；可通过 `FACE_QUALITY_MODEL` 改路径。运行时不自动下载，模型缺失或损坏会阻止质检通过及创建生成任务。
 
 ### 前端
 ```bash
@@ -55,7 +58,9 @@ npm run dev
 ## 实现状态
 
 ### 成员A（F01–F08、F22、F39）
-账号注册登录与个人资料、拍摄上传与格式校验、真实本地质检、构图裁剪、模板筛选预览、双引擎任务交互已实现，数据库六表齐备。测试见 `backend/tests/test_student1.py`，验收说明见 [docs/学生1-完成与验收.md](docs/学生1-完成与验收.md)。
+已集成到新版 Vue 工作台：邮箱/手机号/用户名密码登录、头像与制作偏好、相机实时引导/倒计时/确认重拍、上传校验、478点及闭眼/姿态/明显遮挡初筛、五种规格裁剪、模板分类搜索预览和任务状态/重试。既有数据库按字段增量迁移。遮挡属于启发式初筛，不提供身份认证或官方证件照合规认证。
+
+2026-10-15 验证：后端147通过、4跳过，前端单测19通过，相机模拟浏览器3通过，生产构建通过。入口含 `test_student1.py`、`test_member1_completion.py`、`test_identity_contacts.py`；范围和证据见 [验收说明](docs/学生1-完成与验收.md)及[本轮记录](docs/verification/member1-20261015/README.md)。
 
 ### 成员B（F09–F16、F21、F38）
 本地图像处理（rembg 抠图 / OpenCV 美颜）与本地轻量扩散模型引擎（diffusers + SD-Turbo），进行中。

@@ -11,5 +11,6 @@ pytest>=8.0
 ruff==0.16.9
 # 成员B：本地图像处理（F09 抠图 / F11 美颜 / F13 肤色光照）
 Pillow>=10.4
-opencv-python-headless>=4.10,<5
+opencv-contrib-python>=4.10,<5
+mediapipe==0.10.33
 dashscope>=1.25,<2

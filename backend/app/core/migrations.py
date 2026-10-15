@@ -1,4 +1,4 @@
-"""已有作品表的增量迁移；不删除现有数据库和数据。"""
+"""已有用户及作品表的增量迁移；不删除现有数据库和数据。"""
 
 from sqlalchemy import inspect, text
 
@@ -16,6 +16,15 @@ def migrate_works(engine):
         'source_work_id': 'INTEGER REFERENCES works(id)',
     }
     with engine.begin() as connection:
+        if 'users' in tables:
+            user_columns = {column['name'] for column in inspector.get_columns('users')}
+            for name, declaration in {
+                'phone': "VARCHAR(24) NOT NULL DEFAULT ''",
+                'avatar_path': "VARCHAR(500) NOT NULL DEFAULT ''",
+                'creation_preferences': "JSON NOT NULL DEFAULT '{}'",
+            }.items():
+                if name not in user_columns:
+                    connection.execute(text(f'ALTER TABLE users ADD COLUMN {name} {declaration}'))
         for name, declaration in additions.items():
             if 'works' in tables and name not in columns:
                 connection.execute(text(f'ALTER TABLE works ADD COLUMN {name} {declaration}'))

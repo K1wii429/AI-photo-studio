@@ -1,19 +1,56 @@
 """Pydantic 请求/响应模型（全部 API 的数据契约，第 1 周冻结 v1）。"""
 
+import re
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+EMAIL_PATTERN = r"[^\s@]+@[^\s@]+\.[^\s@]+"
+PHONE_PATTERN = r"\+?[0-9]{6,20}"
+
+
+def normalize_identity(value: str) -> str:
+    """Keep ordinary usernames intact and canonicalize contact identifiers."""
+    value = value.strip()
+    if re.fullmatch(EMAIL_PATTERN, value):
+        return value.lower()
+    if re.fullmatch(r"\+?[0-9][0-9 -]{5,}", value):
+        phone = value.replace(" ", "").replace("-", "")
+        if not re.fullmatch(PHONE_PATTERN, phone):
+            raise ValueError("手机号需包含 6–20 位数字")
+        return phone
+    return value
 
 
 class RegisterIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     username: str = Field(min_length=3, max_length=50)
     password: str = Field(min_length=6, max_length=64)
+
+    @field_validator("username", mode="before")
+    @classmethod
+    def trim_username(cls, value):
+        return normalize_identity(value) if isinstance(value, str) else value
+
+    @field_validator("username")
+    @classmethod
+    def no_username_whitespace(cls, value):
+        if any(character.isspace() for character in value):
+            raise ValueError("用户名不能包含空格")
+        return value
 
 
 class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
+
+
+class CreationPreferences(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    route: Literal["cloud", "local"] = "cloud"
+    category: Literal["general", "idphoto", "professional", "portrait", "avatar", "graduation"] = "general"
+    spec: Literal["one_inch", "two_inch", "small_two_inch", "avatar", "portrait"] = "one_inch"
 
 
 class UserOut(BaseModel):
@@ -24,6 +61,9 @@ class UserOut(BaseModel):
     role: str
     display_name: str = ""
     email: str = ""
+    phone: str = ""
+    avatar_path: str = ""
+    creation_preferences: CreationPreferences = Field(default_factory=CreationPreferences)
 
 
 class PhotoOut(BaseModel):
@@ -49,6 +89,9 @@ class QualityOut(BaseModel):
     metrics: dict[str, float] = Field(default_factory=dict)
     method: str = "opencv"
     mock: bool = False
+    landmarks: list[dict] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list)
+    capabilities: dict[str, bool] = Field(default_factory=dict)
 
 
 class TaskParams(BaseModel):
@@ -200,8 +243,21 @@ class TemplateOut(BaseModel):
 
 
 class ProfileIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     display_name: str = Field(default="", max_length=50)
     email: str = Field(default="", max_length=120, pattern=r"^$|^[^\s@]+@[^\s@]+\.[^\s@]+$")
+    phone: str = Field(default="", max_length=24, pattern=r"^$|^\+?[0-9]{6,20}$")
+    creation_preferences: CreationPreferences = Field(default_factory=CreationPreferences)
+
+    @field_validator("display_name", "email", mode="before")
+    @classmethod
+    def trim_profile(cls, value):
+        return value.strip() if isinstance(value, str) else value
+
+    @field_validator("phone", mode="before")
+    @classmethod
+    def canonical_phone(cls, value):
+        return value.strip().replace(" ", "").replace("-", "") if isinstance(value, str) else value
 
 
 class PhotoCheckIn(BaseModel):

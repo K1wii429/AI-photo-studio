@@ -26,6 +26,9 @@ class User(Base):
     # F02 个人资料（成员A 功能，合并 main 分支时并入）
     display_name: Mapped[str] = mapped_column(String(50), default="")
     email: Mapped[str] = mapped_column(String(120), default="")
+    phone: Mapped[str] = mapped_column(String(24), default="")
+    avatar_path: Mapped[str] = mapped_column(String(500), default="")
+    creation_preferences: Mapped[dict] = mapped_column(JSON, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
     photos: Mapped[list["Photo"]] = relationship(back_populates="user")

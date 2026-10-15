@@ -6,17 +6,28 @@ from sqlalchemy.orm import Session
 from ..core.config import settings
 from ..core.deps import get_current_user, get_db
 from ..models import Photo, User
-from ..schemas import CropIn, PhotoOut
+from ..schemas import CropIn, PhotoOut, QualityOut
 from ..services.photo_tools import (
     MAX_SIZE,
     check_image,
     crop_image,
     decode_image,
+    inspect_image,
     local_photo_path,
     save_image,
 )
 
 router = APIRouter(prefix="/api/photos", tags=["photos"])
+
+
+@router.post("/guidance", response_model=QualityOut)
+async def camera_guidance(file: UploadFile = File(...), user: User = Depends(get_current_user)):
+    """Local, authenticated frame inspection without persisting or sending frames to a provider."""
+    data = await file.read(MAX_SIZE + 1)
+    await file.close()
+    if len(data) > MAX_SIZE:
+        raise HTTPException(413, "图片不能超过 10MB")
+    return inspect_image(decode_image(data))
 
 
 def own_photo(db: Session, user: User, photo_id: int) -> Photo:
@@ -83,19 +94,28 @@ def crop(body: CropIn, user: User = Depends(get_current_user), db: Session = Dep
     quality = inspect_photo(db, photo)
     if not quality["passed"]:
         raise HTTPException(400, "请先重拍或重传合格照片：" + "；".join(quality["issues"]))
-    image, box = crop_image(local_photo_path(photo.path), body.spec, quality["faces"][0])
+    image, _ = crop_image(local_photo_path(photo.path), body.spec, quality["faces"][0])
+    path = save_image(image, "crop")
     result = Photo(
         user_id=user.id,
         filename=f"{body.spec}_{photo.filename}"[:255],
-        path=save_image(image, "crop"),
+        path=path,
         consent=photo.consent,
         width=image.width,
         height=image.height,
         status="cropped",
     )
-    db.add(result)
-    db.commit()
-    db.refresh(result)
-    # 裁剪改变像素分布，再检查后续任务将使用的实际图片。
-    inspect_photo(db, result)
+    try:
+        # Inspect the actual output before recording it; a rejected crop stays visible for recovery.
+        result.quality = check_image(local_photo_path(path))
+        result.status = "cropped" if result.quality["passed"] else "rejected"
+        db.add(result)
+        db.commit()
+        db.refresh(result)
+    except Exception:
+        db.rollback()
+        from pathlib import Path
+
+        (settings.UPLOAD_DIR / Path(path).name).unlink(missing_ok=True)
+        raise
     return result

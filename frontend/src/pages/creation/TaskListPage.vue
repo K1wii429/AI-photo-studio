@@ -1,13 +1,31 @@
 <script setup>
-import { Sparkles } from 'lucide-vue-next';
-import { session, useRemote } from '../../live/api';
-import ErrorNotice from '../../live/ErrorNotice.vue';
-const remote = useRemote(() => session.loggedIn ? '/tasks' : null);
-const labels = { done:'已完成', failed:'失败', pending:'排队中', running:'处理中' };
+import {ref,watch,onBeforeUnmount} from 'vue'
+import {Sparkles} from 'lucide-vue-next'
+import {session,useRemote} from '../../live/api'
+import ErrorNotice from '../../live/ErrorNotice.vue'
+const remote=useRemote(()=>session.loggedIn?'/tasks':null)
+const labels={done:'已完成',failed:'失败',pending:'排队中',running:'处理中'}
+const categories={general:'创作',idphoto:'证件照',professional:'职业形象',portrait:'自然写真',avatar:'头像',graduation:'毕业纪念',background:'背景'}
+const refreshing=ref(false)
+let timer,alive=true
+function schedule(){
+ clearTimeout(timer)
+ if(session.loggedIn&&!remote.error&&(remote.data||[]).some(item=>['pending','running'].includes(item.status))){
+  timer=setTimeout(async()=>{if(!alive)return;refreshing.value=true;await remote.reload();refreshing.value=false;if(alive)schedule()},2000)
+ }
+}
+watch([()=>remote.data,()=>remote.error,()=>session.revision],schedule,{immediate:true})
+onBeforeUnmount(()=>{alive=false;clearTimeout(timer)})
 </script>
 <template>
-  <main class="page"><header class="page-heading"><div><h1>我的创作任务</h1><p class="muted">查看处理状态与生成方案。</p></div><RouterLink class="button primary" to="/studio">新建创作</RouterLink></header><ErrorNotice :error="remote.error" />
-    <RouterLink v-if="!session.loggedIn" to="/login">请先登录</RouterLink>
-    <div v-else class="task-list"><RouterLink v-for="t in remote.data || []" :key="t.id" class="panel task" :to="'/tasks/' + t.id"><Sparkles /><div><h3>创作 #{{ t.id }}</h3><p class="muted">{{ t.params?.category }} · {{ t.mock ? '功能未完成，暂时 Mock' : '真实处理' }}</p></div><span class="badge">{{ labels[t.status] || t.status }} · {{ t.progress }}%</span></RouterLink><div v-if="remote.data?.length === 0" class="empty-state">还没有创作任务。</div><p v-if="remote.loading" class="notice">正在读取任务…</p><button v-if="remote.error" class="button secondary" @click="remote.reload">重新读取任务</button></div>
-  </main>
+ <main class="page"><header class="page-heading"><div><h1>我的创作任务</h1><p class="muted">查看处理状态与生成方案；未完成的任务会自动刷新。</p></div><RouterLink class="button primary" to="/studio">新建创作</RouterLink></header><ErrorNotice :error="remote.error"/>
+  <RouterLink v-if="!session.loggedIn" :to="{path:'/login',query:{next:'/tasks'}}">请先登录</RouterLink>
+  <div v-else class="task-list">
+   <RouterLink v-for="task in remote.data||[]" :key="task.id" class="panel task" :to="'/tasks/'+task.id"><Sparkles/><div><h3>创作 #{{task.id}}</h3><p class="muted">{{categories[task.params?.category]||'创作'}} · {{task.route==='cloud'?'云端':'本地'}} · {{task.mock?'模拟生成':'真实处理'}}</p><p v-if="task.error" class="task-error">{{task.error}}</p></div><span class="badge">{{labels[task.status]||task.status}} · {{task.progress}}%</span></RouterLink>
+   <div v-if="!remote.loading&&remote.data?.length===0" class="empty-state">还没有创作任务。</div>
+   <p v-if="remote.loading&&!refreshing" class="notice" role="status">正在读取任务…</p>
+   <button class="button secondary" :disabled="remote.loading" @click="remote.reload">{{remote.error?'重新读取任务':'刷新任务列表'}}</button>
+  </div>
+ </main>
 </template>
+<style scoped>.task-error{color:#ffd0c5!important;line-height:1.7;max-width:60ch;overflow-wrap:anywhere}.task>div{min-width:0}</style>

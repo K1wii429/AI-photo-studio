@@ -39,6 +39,7 @@ class Settings(BaseSettings):
     # ---- 本地引擎：轻量扩散模型（成员B 实现 F38 时使用）----
     LOCAL_DIFFUSION_MODEL: str = "stabilityai/sd-turbo"
     LOCAL_DIFFUSION_DEVICE: str = "cpu"  # 有独显可改 cuda
+    FACE_QUALITY_MODEL: Path = BASE_DIR / "models" / "face_landmarker.task"
 
     # ---- 合规：原图上云前是否强制用户授权（需求文档隐私要求）----
     REQUIRE_UPLOAD_CONSENT: bool = True

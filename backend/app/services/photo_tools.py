@@ -1,6 +1,7 @@
 """学生1：图片校验、人脸和质量检测、按规格构图。"""
 
 import io
+import math
 import shutil
 import tempfile
 import uuid
@@ -14,6 +15,7 @@ from fastapi import HTTPException
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from ..core.config import settings
+from .face_landmarks import FaceQualityUnavailable, inspect_landmarks
 
 MAX_SIZE = 10 * 1024 * 1024
 MAX_PIXELS = 24_000_000
@@ -57,21 +59,21 @@ _detectors = local()
 _CASCADE_NAME = "haarcascade_frontalface_default.xml"
 
 
-def _load_cascade() -> cv2.CascadeClassifier:
+def _load_cascade(name: str = _CASCADE_NAME) -> cv2.CascadeClassifier:
     """加载正面人脸级联模型。
 
     注意：OpenCV 在 Windows 上打不开路径含中文/非 ASCII 字符的文件
     （项目目录是 D:\\软件工程 时必然踩到），直接加载会得到空分类器。
     因此直接加载失败时，把 XML 复制到 ASCII 临时目录再加载。
     """
-    source = cv2.data.haarcascades + _CASCADE_NAME
+    source = cv2.data.haarcascades + name
     cascade = cv2.CascadeClassifier(source)
     if not cascade.empty():
         return cascade
 
     ascii_dir = Path(tempfile.gettempdir()) / "ai_photo_studio_cascades"
     ascii_dir.mkdir(parents=True, exist_ok=True)
-    ascii_path = ascii_dir / _CASCADE_NAME
+    ascii_path = ascii_dir / name
     if not ascii_path.exists():
         shutil.copy(source, ascii_path)
     cascade = cv2.CascadeClassifier(str(ascii_path))
@@ -87,9 +89,20 @@ def detector():
     return _detectors.cascade
 
 
+def eye_detector():
+    if getattr(_detectors, "eyes", None) is None:
+        _detectors.eyes = _load_cascade("haarcascade_eye_tree_eyeglasses.xml")
+    return _detectors.eyes
+
+
 def check_image(path: str) -> dict:
     with Image.open(path) as image:
-        rgb = np.asarray(ImageOps.exif_transpose(image).convert("RGB"))
+        return inspect_image(image)
+
+
+def inspect_image(image: Image.Image) -> dict:
+    """Inspect a decoded frame in memory; camera guidance never writes source frames."""
+    rgb = np.asarray(ImageOps.exif_transpose(image).convert("RGB"))
     height, width = rgb.shape[:2]
     gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
     scale = min(1.0, 1000 / max(width, height))
@@ -99,7 +112,21 @@ def check_image(path: str) -> dict:
         dict(zip(("x", "y", "width", "height"), [round(int(v) / scale) for v in face], strict=True))
         for face in detected
     ]
-    issues = []
+    issues, warnings, landmarks = [], [], []
+    advanced = None
+    try:
+        advanced = inspect_landmarks(rgb)
+        issues.extend(advanced['issues'])
+        landmarks = advanced['landmarks']
+        # Use the existing wider OpenCV box for framing when both detectors agree.
+        # A second detector's disagreement must never turn a rejected face into a pass.
+        if len(faces) != advanced['face_count']:
+            issues.append('人脸检测结果不一致，请正面拍摄并确保面部清晰无遮挡')
+            if not faces:
+                faces = advanced['faces']
+    except FaceQualityUnavailable as exc:
+        issues.append(str(exc))
+    roll = None
     if not faces:
         issues.append("未检测到正面人脸，请面向镜头、露出完整面部并重新拍摄")
     elif len(faces) > 1:
@@ -109,11 +136,34 @@ def check_image(path: str) -> dict:
     # 测量人脸区域，避免清晰背景掩盖面部模糊或面部曝光不足。
     region = small
     if len(faces) == 1:
-        x, y, w, h = detected[0]
-        region = small[y : y + h, x : x + w]
         f = faces[0]
+        x, y, w, h = [round(f[key] * scale) for key in ('x', 'y', 'width', 'height')]
+        region = small[y : y + h, x : x + w]
         if f["width"] / width < 0.12:
             issues.append("人脸占比过小，请靠近镜头或使用更紧凑的人像照片")
+        if (f['x'] <= width * 0.015 or f['y'] <= height * 0.015
+                or f['x'] + f['width'] >= width * 0.985
+                or f['y'] + f['height'] >= height * 0.985):
+            issues.append("人脸贴近画面边缘，请退后并保留完整面部与头部空间")
+        upper_face = region[: max(1, round(h * 0.65)), :]
+        eyes = eye_detector().detectMultiScale(upper_face, scaleFactor=1.1,
+                                                minNeighbors=5, minSize=(10, 10))
+        centers = [(ex + ew / 2, ey + eh / 2) for ex, ey, ew, eh in eyes]
+        pairs = [(left, right) for left in centers for right in centers
+                 if w * 0.22 <= right[0] - left[0] <= w * 0.8
+                 and abs(right[1] - left[1]) <= h * 0.3]
+        if pairs:
+            left, right = max(pairs, key=lambda pair: pair[1][0] - pair[0][0])
+            roll = math.degrees(math.atan2(right[1] - left[1], right[0] - left[0]))
+            if advanced is None:
+                landmarks = [{'name': name, 'x': round((x + eye[0]) / scale),
+                              'y': round((y + eye[1]) / scale)}
+                             for name, eye in [('left_eye', left), ('right_eye', right)]]
+            if abs(roll) > 12:
+                issues.append("头部倾斜较大，请摆正头部并平视镜头")
+        else:
+            issues.append("无法确认双眼清晰可见，请睁眼、露出双眼并正面拍摄；反光镜片也可能影响检测")
+        warnings.append('遮挡检测为五官可见性与纹理初筛，不能保证识别所有口罩、手部、头发或反光遮挡')
     normalized = cv2.resize(region, (128, 128), interpolation=cv2.INTER_AREA)
     sharpness = float(cv2.Laplacian(normalized, cv2.CV_64F).var())
     brightness = float(region.mean())
@@ -129,12 +179,21 @@ def check_image(path: str) -> dict:
         "faces": faces,
         "issues": issues,
         "mock": False,
-        "method": "opencv",
+        "method": "mediapipe+opencv" if advanced is not None else "opencv+unavailable",
+        "landmarks": landmarks,
+        "warnings": warnings,
+        "capabilities": {'face_box': True, 'eye_centers': True, 'roll': True,
+                         'precise_landmarks': advanced is not None, 'identity': False,
+                         'full_occlusion': False, 'occlusion_screening': True,
+                         'eye_open_state': advanced is not None,
+                         'head_pose': advanced is not None, 'face_completeness': True},
         "metrics": {
             "sharpness": round(sharpness, 2),
             "brightness": round(brightness, 2),
             "width": width,
             "height": height,
+            **({'roll_degrees': round(roll, 2)} if roll is not None else {}),
+            **(advanced['metrics'] if advanced is not None else {}),
         },
     }
 
@@ -169,13 +228,15 @@ def crop_image(path: str, spec: str, face: dict) -> tuple[Image.Image, dict]:
 
 
 def local_photo_path(web_path: str) -> str:
-    prefix = "/files/uploads/"
-    if not web_path.startswith(prefix):
-        raise ValueError("无效的照片路径")
-    name = web_path.removeprefix(prefix)
-    if not name or Path(name).name != name:
-        raise ValueError("无效的照片路径")
-    path = settings.UPLOAD_DIR / name
-    if not path.is_file():
-        raise HTTPException(404, "照片文件不存在，请重新上传")
-    return str(path)
+    for prefix, directory in (("/files/uploads/", settings.UPLOAD_DIR),
+                              ("/files/outputs/", settings.OUTPUT_DIR)):
+        if not web_path.startswith(prefix):
+            continue
+        name = web_path.removeprefix(prefix)
+        if not name or Path(name).name != name or '\\' in name:
+            break
+        path = directory / name
+        if not path.is_file() or path.resolve().parent != directory.resolve():
+            raise HTTPException(404, "照片文件不存在，请重新上传")
+        return str(path)
+    raise HTTPException(404, "照片文件路径无效，请重新上传")

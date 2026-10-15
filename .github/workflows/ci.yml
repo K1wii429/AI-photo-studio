@@ -17,6 +17,8 @@ jobs:
         run: pip install -r requirements.txt
       - name: 代码检查
         run: ruff check app
+      - name: 准备本地人脸质检模型
+        run: python -m scripts.prepare_face_quality
       - name: 测试
         run: pytest -q
 

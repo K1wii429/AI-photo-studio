@@ -26,6 +26,11 @@ backend/outputs/
 *.db
 *.sqlite3
 backend/template_assets/
+!backend/template_assets/
+backend/template_assets/*
+!backend/template_assets/*.png
+!backend/template_assets/*.jpg
+!backend/template_assets/*.webp
 
 # 模型权重；不忽略 backend/app/models 源码包
 backend/models/

@@ -62,7 +62,9 @@ def beautify(body: BeautifyIn, user: User = Depends(get_current_user),
     photo = own_photo(db, user, body.photo_id)
     web_path = imaging.beautify(settings_path(photo.path), smooth=body.smooth,
                                brightness=body.brightness, contrast=body.contrast,
-                               whiten=body.whiten)
+                               whiten=body.whiten, highlights=body.highlights,
+                               shadows=body.shadows, warmth=body.warmth,
+                               saturation=body.saturation, sharpness=body.sharpness)
     derived = register_processed(db, user, photo, web_path, 'beautify')
     return BeautifyOut(image_path=web_path, processed_id=derived.id)
 
@@ -118,13 +120,25 @@ def create_task(
         if template is None or not template.active:
             raise HTTPException(400, "模板不存在或已下架，请重新选择")
     params = body.params.model_dump(exclude_none=True)
-    if not params.get('category') and template:
-        params['category'] = template.category
+    if template:
+        if params.get('category') in ('', 'general'):
+            params['category'] = template.category
+        elif params['category'] != template.category:
+            raise HTTPException(400, '参考素材与任务分类不一致，请重新选择')
+    if params.get('category') == 'children' and not params.get('guardian_consent'):
+        raise HTTPException(403, '儿童照需由监护人或获监护人授权者确认后创作')
     id_photo = params.get('category') == 'idphoto'
-    selected = 'local' if id_photo else (body.route or settings.AI_DEFAULT_ROUTE)
-    provider = get_provider(selected)
+    outfit_change = id_photo and params.get('outfit', 'original') != 'original'
+    if params.get('outfit', 'original') != 'original' and not id_photo:
+        raise HTTPException(400, '证件照服装选项只能用于证件照任务')
+    if outfit_change and template:
+        raise HTTPException(400, '证件照换装请使用专用服装参考，不要叠加其他模板')
+    selected = ('cloud' if outfit_change else 'local') if id_photo else (body.route or settings.AI_DEFAULT_ROUTE)
     if selected == "cloud" and not photo.consent:
         raise HTTPException(403, "原图上云前必须取得授权，请重新上传并勾选授权")
+    provider = get_provider(selected)
+    if outfit_change and provider.mock_mode:
+        raise HTTPException(503, '千问图像编辑服务未配置，暂时无法真实换装')
     quality = inspect_photo(db, photo)
     if not quality["passed"]:
         raise HTTPException(400, "照片未通过质检：" + "；".join(quality["issues"]))

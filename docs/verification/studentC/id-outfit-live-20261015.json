@@ -1,0 +1,27 @@
+{
+  "date": "2026-10-15",
+  "model": "qwen-image-3.0-pro",
+  "source": "cn-idphoto-studio.webp (AI synthetic person)",
+  "outfit": "dark_suit",
+  "garment_reference": "cn-idphoto-white-suit-man.png",
+  "source_photo_id": 20,
+  "task_id": 13,
+  "route": "cloud",
+  "status": "done",
+  "mock": false,
+  "error": null,
+  "results": [
+    "/files/outputs/idphoto_8e7a60ce63ac4d8491a27fe0ac6abb70.jpg"
+  ],
+  "dimensions": [
+    295,
+    413
+  ],
+  "dpi": [
+    300,
+    300
+  ],
+  "output_sha256": "4259baa864dd9486d4c5ef69cd5b54dd85901b729dc3726c263022b624dcd57b",
+  "preview_file": "docs/verification/studentC/id-outfit-dark-suit-20261015.jpg",
+  "visual_check": "深色正装、蓝底及一寸构图已目视核对；不作为普遍身份保持保证"
+}

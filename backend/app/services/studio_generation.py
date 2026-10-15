@@ -14,6 +14,12 @@ SCENARIOS = {
     'portrait': '生成自然写真，柔和光影与自然环境，保留真实皮肤纹理和人物特征',
     'avatar': '生成正面单人头像，简洁背景，脸部清晰，居中构图',
     'graduation': '生成学士服毕业纪念照，校园背景，学士帽与学士服结构准确',
+    'children': '生成自然真实的儿童成长肖像，使用适龄日常服装与温和光线；严格保留原儿童的年龄、五官与儿童体态，不成人化、不添加成人妆容',
+}
+
+ID_OUTFITS = {
+    'white_shirt': ('cn-idphoto-studio.webp', '干净平整的白色衬衫'),
+    'dark_suit': ('cn-idphoto-white-suit-man.png', '深色商务西装与素色衬衫'),
 }
 
 
@@ -24,14 +30,41 @@ def generate(image_path, instruction, params, provider, template=None):
         spec = params.get('spec') or 'one_inch'
         if spec not in ID_SPECS:
             raise ValueError('证件照仅支持一寸、二寸或小二寸')
-        quality = check_image(image_path)
-        if not quality['passed']:
-            raise ValueError('原始照片不适合证件照裁剪')
-        cropped, _ = crop_image(image_path, spec, quality['faces'][0])
-        cropped_path = save_output(cropped, 'id_crop')
+        outfit = params.get('outfit') or 'original'
+        if outfit != 'original' and outfit not in ID_OUTFITS:
+            raise ValueError('不支持的证件照服装')
+        edited_path = None
+        cropped_path = None
         foreground_path = None
         paths = []
         try:
+            if outfit != 'original':
+                if provider.name != 'cloud' or provider.mock_mode or not params.get('consent'):
+                    raise ValueError('真实换装需要已授权的千问云端图像编辑服务')
+                reference_name, garment = ID_OUTFITS[outfit]
+                reference = settings.TEMPLATE_DIR / reference_name
+                if not reference.is_file() or reference.resolve().parent != settings.TEMPLATE_DIR.resolve():
+                    raise ValueError('证件照服装参考素材不可用')
+                edited = provider.edit_image(
+                    image_path,
+                    '图1是唯一人物身份来源；只更换服装为' + garment
+                    + '，不得更换脸、五官、脸型、年龄、肤色、发型和性别；'
+                    '保持正面单人、头肩完整、自然表情、均匀光照，背景简洁；'
+                    '图2只作为服装参考，不复制图2人物身份或面部。',
+                    {'template_image': str(reference), 'consent': True, 'n': 1},
+                )
+                if len(edited) != 1:
+                    raise ValueError('千问未返回一张有效换装照片')
+                candidate = Path(edited[0]).resolve()
+                if candidate.parent != settings.OUTPUT_DIR.resolve() or not candidate.is_file():
+                    raise ValueError('千问返回的换装照片路径无效')
+                edited_path = candidate
+                image_path = str(candidate)
+            quality = check_image(image_path)
+            if not quality['passed']:
+                raise ValueError('换装后照片未通过证件照质量检测' if edited_path else '原始照片不适合证件照裁剪')
+            cropped, _ = crop_image(image_path, spec, quality['faces'][0])
+            cropped_path = save_output(cropped, 'id_crop')
             web_path, mock = imaging.run_matting(cropped_path)
             if mock:
                 raise ValueError('真实抠图服务尚未就绪，无法完成证件照底色合成')
@@ -56,9 +89,12 @@ def generate(image_path, instruction, params, provider, template=None):
                 Path(path).unlink(missing_ok=True)
             raise
         finally:
-            Path(cropped_path).unlink(missing_ok=True)
+            if cropped_path:
+                Path(cropped_path).unlink(missing_ok=True)
             if foreground_path:
                 foreground_path.unlink(missing_ok=True)
+            if edited_path:
+                edited_path.unlink(missing_ok=True)
     if category in SCENARIOS:
         instruction = SCENARIOS[category] + '；保持原人物身份、五官比例和年龄特征不变；' + instruction
     actual_params = dict(params)

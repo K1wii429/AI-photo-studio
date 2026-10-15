@@ -27,6 +27,14 @@ def test_catalog_seed_checks_asset_and_preserves_admin_state(tmp_path):
         db.commit()
         assert seed_catalog(db, tmp_path, [entry]) == 0
         assert db.get(Template, template.id).active is False
+        revised = {**entry, 'category': 'idphoto', 'name': '重新归类的证件照'}
+        assert seed_catalog(db, tmp_path, [revised]) == 0
+        assert db.get(Template, template.id).category == 'idphoto'
+        assert db.get(Template, template.id).active is False
+        template.active = True
+        db.commit()
+        assert seed_catalog(db, tmp_path, [{**revised, 'retired': True}]) == 0
+        assert db.get(Template, template.id).active is False
         with pytest.raises(ValueError, match='校验'):
             seed_catalog(db, tmp_path, [{**entry, 'sha256': '0' * 64}])
         assert db.query(Template).count() == 1

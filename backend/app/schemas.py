@@ -56,8 +56,10 @@ class TaskParams(BaseModel):
     instruction: str = Field(default="", max_length=2000)
     spec: Literal["one_inch", "two_inch", "small_two_inch", "avatar", "portrait"] | None = None
     category: Literal["", "general", "idphoto", "professional", "portrait", "avatar",
-                      "graduation", "background"] = ""
+                      "graduation", "children", "background"] = ""
+    guardian_consent: bool = False
     background: Literal["white", "blue", "red"] = "white"
+    outfit: Literal["original", "white_shirt", "dark_suit"] = "original"
     strength: float | None = Field(default=None, ge=0, le=1)
     n: int = Field(default=1, ge=1, le=4)
 
@@ -99,6 +101,11 @@ class BeautifyIn(BaseModel):
     brightness: int = Field(default=0, ge=-100, le=100)
     contrast: int = Field(default=0, ge=-100, le=100)
     whiten: int = Field(default=0, ge=0, le=10)
+    highlights: int = Field(default=0, ge=-100, le=100)
+    shadows: int = Field(default=0, ge=-100, le=100)
+    warmth: int = Field(default=0, ge=-100, le=100)
+    saturation: int = Field(default=0, ge=-100, le=100)
+    sharpness: int = Field(default=0, ge=0, le=10)
 
 
 class BeautifyOut(BaseModel):
@@ -152,7 +159,7 @@ class WorkUpdateIn(BaseModel):
     model_config = ConfigDict(extra="forbid")
     title: str = Field(min_length=1, max_length=100)
     category: Literal["general", "idphoto", "professional", "portrait", "avatar",
-                      "graduation", "background"] = "general"
+                      "graduation", "children", "background"] = "general"
 
 
 class EditParams(BaseModel):

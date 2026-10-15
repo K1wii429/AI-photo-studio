@@ -17,6 +17,39 @@ def submit(client, category, **params):
     return client.get(f"/api/tasks/{response.json()['id']}", headers=headers).json()
 
 
+def test_children_template_infers_category_and_requires_guardian_confirmation(client):
+    headers = account(client, 'children-consent')
+    photo = upload(client, headers).json()
+    with SessionLocal() as db:
+        template = Template(name='儿童自然肖像', category='children', image_path='')
+        db.add(template)
+        db.commit()
+        template_id = template.id
+    body = {'photo_id': photo['id'], 'template_id': template_id,
+            'params': {'category': 'general'}}
+    denied = client.post('/api/tasks', headers=headers, json=body)
+    assert denied.status_code == 403
+    assert '监护' in denied.json()['detail']
+    body['params']['guardian_consent'] = True
+    accepted = client.post('/api/tasks', headers=headers, json=body)
+    assert accepted.status_code == 200
+    assert accepted.json()['params']['category'] == 'children'
+
+
+def test_template_cannot_be_used_under_an_unrelated_category(client):
+    headers = account(client, 'category-mismatch')
+    photo = upload(client, headers).json()
+    with SessionLocal() as db:
+        template = Template(name='职业参考', category='professional', image_path='')
+        db.add(template)
+        db.commit()
+        template_id = template.id
+    response = client.post('/api/tasks', headers=headers, json={
+        'photo_id': photo['id'], 'template_id': template_id,
+        'params': {'category': 'idphoto'}})
+    assert response.status_code == 400
+
+
 def test_unknown_cloud_result_is_not_presented_as_safe_to_retry(client, monkeypatch):
     from app.providers.cloud_client import CloudClient
     monkeypatch.setattr(settings, 'DASHSCOPE_API_KEY', 'unit-test-key')
@@ -53,6 +86,57 @@ def test_id_photo_exact_spec_and_backgrounds(client, monkeypatch):
         with Image.open(settings.OUTPUT_DIR / path.split('/')[-1]) as result:
             assert result.size == (390, 567)
             assert result.info['dpi'] == (300, 300)
+
+
+def test_id_outfit_uses_real_cloud_edit_then_local_id_pipeline(client, monkeypatch):
+    from app.providers.dashscope import DashScopeProvider
+    from app.services import imaging
+
+    monkeypatch.setattr(settings, 'DASHSCOPE_API_KEY', 'test-cloud-key')
+    calls = []
+
+    def edit(self, path, instruction, params=None):
+        calls.append((instruction, params))
+        output = settings.OUTPUT_DIR / 'edited_outfit_test.png'
+        with Image.open(path) as image:
+            image.save(output)
+        return [str(output)]
+
+    def matting(path):
+        output = settings.OUTPUT_DIR / 'edited_outfit_foreground.png'
+        with Image.open(path) as image:
+            foreground = image.convert('RGBA')
+            foreground.putalpha(128)
+            foreground.putpixel((0, 0), (0, 0, 0, 0))
+            foreground.save(output)
+        return '/files/outputs/' + output.name, False
+
+    monkeypatch.setattr(DashScopeProvider, 'edit_image', edit)
+    monkeypatch.setattr(imaging, 'run_matting', matting)
+    task = submit(client, 'idphoto', outfit='dark_suit', spec='one_inch', background='red')
+    assert task['route'] == 'cloud' and task['status'] == 'done' and task['mock'] is False
+    assert len(calls) == 1
+    assert calls[0][1]['consent'] is True
+    assert calls[0][1]['template_image'].endswith('cn-idphoto-white-suit-man.png')
+    assert '只更换服装' in calls[0][0]
+    with Image.open(settings.OUTPUT_DIR / task['results'][0].split('/')[-1]) as result:
+        assert result.size == (295, 413) and result.info['dpi'] == (300, 300)
+    assert not (settings.OUTPUT_DIR / 'edited_outfit_test.png').exists()
+
+
+def test_id_outfit_requires_cloud_consent_and_live_provider(client, monkeypatch):
+    headers = account(client, 'id-outfit-consent')
+    photo = client.post('/api/photos/upload', headers=headers,
+                        files={'file': ('photo.jpg', __import__('test_student1').FACE.read_bytes(), 'image/jpeg')},
+                        data={'consent': 'true', 'local_only': 'true'}).json()
+    payload = {'photo_id': photo['id'], 'route': 'cloud',
+               'params': {'category': 'idphoto', 'outfit': 'white_shirt'}}
+    assert client.post('/api/tasks', headers=headers, json=payload).status_code == 403
+
+    cloud_photo = upload(client, headers).json()
+    payload['photo_id'] = cloud_photo['id']
+    monkeypatch.setattr(settings, 'DASHSCOPE_API_KEY', '')
+    assert client.post('/api/tasks', headers=headers, json=payload).status_code == 503
 
 
 def test_id_fails_honestly_if_matting_is_mock(client, monkeypatch):

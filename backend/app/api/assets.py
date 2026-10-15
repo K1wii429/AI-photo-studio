@@ -1,5 +1,7 @@
 """图片资源同样鉴权，避免公开静态地址绕过作品权限。"""
 
+from pathlib import Path
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
@@ -10,6 +12,8 @@ from ..models import Photo, Task, Template, User, Work
 from ..services.orchestrator import settings_path
 
 router = APIRouter(prefix='/files', tags=['assets'])
+IMAGE_MEDIA_TYPES = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
+                     '.webp': 'image/webp'}
 
 
 @router.get('/templates/{name}')
@@ -23,7 +27,8 @@ def template_image(name: str, db: Session = Depends(get_db)):
     file = settings.TEMPLATE_DIR / name
     if not listed or not file.is_file() or file.resolve().parent != settings.TEMPLATE_DIR.resolve():
         raise HTTPException(404, '图片不存在')
-    return FileResponse(file, headers={'Cache-Control': 'no-store'})
+    return FileResponse(file, media_type=IMAGE_MEDIA_TYPES.get(Path(file).suffix.lower()),
+                        headers={'Cache-Control': 'no-store'})
 
 
 @router.get('/{kind}/{name}')
@@ -42,4 +47,5 @@ def image(kind: str, name: str, user: User = Depends(get_current_user), db: Sess
         file = settings_path(path)
     except ValueError:
         raise HTTPException(404, '图片不存在') from None
-    return FileResponse(file, headers={'Cache-Control': 'private, no-store'})
+    return FileResponse(file, media_type=IMAGE_MEDIA_TYPES.get(Path(file).suffix.lower()),
+                        headers={'Cache-Control': 'private, no-store'})

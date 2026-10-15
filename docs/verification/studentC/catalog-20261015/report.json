@@ -1,0 +1,24 @@
+{
+  "browser": "Chrome / Playwright",
+  "browserPlugin": "not available",
+  "base": "http://127.0.0.1:5173",
+  "checks": [
+    "30 public references returned, with unique paths and valid image responses",
+    "desktop: homepage loads with all image resources after unused-copy cleanup",
+    "desktop 1440x1000: six filters, five photos each, decoded images, consistent rows, no overflow, ID and children destinations",
+    "tablet: homepage loads with all image resources after unused-copy cleanup",
+    "tablet 943x900: six filters, five photos each, decoded images, consistent rows, no overflow, ID and children destinations",
+    "mobile: homepage loads with all image resources after unused-copy cleanup",
+    "mobile 390x844: six filters, five photos each, decoded images, consistent rows, no overflow, ID and children destinations"
+  ],
+  "errors": [],
+  "counts": {
+    "idphoto": 5,
+    "professional": 5,
+    "portrait": 5,
+    "avatar": 5,
+    "graduation": 5,
+    "children": 5
+  },
+  "passed": true
+}

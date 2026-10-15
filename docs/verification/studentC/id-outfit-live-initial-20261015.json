@@ -1,0 +1,15 @@
+{
+  "date": "2026-10-15",
+  "model": "qwen-image-3.0-pro",
+  "source": "cn-idphoto-studio.webp (AI synthetic person)",
+  "outfit": "dark_suit",
+  "source_photo_id": 19,
+  "task_id": 12,
+  "route": "cloud",
+  "status": "done",
+  "mock": false,
+  "error": null,
+  "results": [
+    "/files/outputs/idphoto_a1ddba7f27f8499bb4a91225bbe3ac96.jpg"
+  ]
+}

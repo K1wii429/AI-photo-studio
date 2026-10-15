@@ -108,6 +108,29 @@ def test_beautify_keeps_image_size(tmp_path):
         assert out.size == (320, 200)
 
 
+def test_beautify_light_zone_and_color_controls(tmp_path):
+    pixels = np.zeros((80, 160, 3), dtype=np.uint8)
+    pixels[:, :80] = (45, 60, 80)
+    pixels[:, 80:] = (195, 175, 150)
+    source = tmp_path / 'zones.png'
+    Image.fromarray(pixels, 'RGB').save(source)
+    original = load_rgb(imaging.beautify(str(source), smooth=0))
+    edited = load_rgb(imaging.beautify(str(source), smooth=0, highlights=-30,
+                                      shadows=30, warmth=20, saturation=12))
+    assert edited[:, :70].mean() > original[:, :70].mean()  # 暗部抬升
+    assert edited[:, 90:].mean() < original[:, 90:].mean()  # 高光收回
+    assert (edited[..., 0] - edited[..., 2]).mean() > (original[..., 0] - original[..., 2]).mean()
+
+
+def test_beautify_sharpness_restores_some_edge_detail(tmp_path):
+    source = write_image(tmp_path / 'detail.png', noise=12)
+    soft_path = imaging.beautify(str(source), smooth=8, sharpness=0)
+    sharp_path = imaging.beautify(str(source), smooth=8, sharpness=5)
+    assert high_freq_energy(settings.OUTPUT_DIR / Path(sharp_path).name) > high_freq_energy(
+        settings.OUTPUT_DIR / Path(soft_path).name
+    )
+
+
 # --------------------------------------------------------------------------- #
 # F10 背景替换（本地合成路线）
 # --------------------------------------------------------------------------- #
@@ -339,3 +362,7 @@ def test_beautify_rejects_invalid_params(client):
         "/api/ai/beautify", headers=headers, json={"photo_id": photo_id, "smooth": 99}
     )
     assert resp.status_code == 422  # 越界参数由 schema 拦下
+    for field, value in [('highlights', -101), ('shadows', 101), ('warmth', 101),
+                         ('saturation', -101), ('sharpness', 11)]:
+        assert client.post('/api/ai/beautify', headers=headers,
+                           json={'photo_id': photo_id, field: value}).status_code == 422

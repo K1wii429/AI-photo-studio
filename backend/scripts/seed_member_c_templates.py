@@ -39,7 +39,16 @@ def seed_catalog(db: Session, root: Path, entries: list[dict]) -> int:
     created = 0
     for entry in verified:
         web_path = '/files/templates/' + entry['file']
-        if db.query(Template).filter_by(image_path=web_path).first():
+        existing = db.query(Template).filter_by(image_path=web_path).first()
+        if existing:
+            existing.name = entry['name']
+            existing.category = entry['category']
+            existing.prompt_hint = entry['prompt_hint']
+            # Only an explicitly retired catalog entry overrides availability.
+            if entry.get('retired'):
+                existing.active = False
+            continue
+        if entry.get('retired'):
             continue
         db.add(Template(name=entry['name'], category=entry['category'],
                         image_path=web_path, prompt_hint=entry['prompt_hint'], active=True))
@@ -57,7 +66,7 @@ def main():
     migrate_works(engine)
     with SessionLocal() as db:
         count = seed_catalog(db, settings.TEMPLATE_DIR, entries)
-    print(f'已导入 {count} 张模板；既有模板状态保持不变。')
+    print(f'已导入 {count} 张模板并同步目录分类；保留后台上下架决定，显式淘汰条目下架。')
 
 
 if __name__ == '__main__':

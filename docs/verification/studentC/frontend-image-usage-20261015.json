@@ -1,0 +1,282 @@
+[
+  {
+    "file": "avatar-reference.webp",
+    "bytes": 126056,
+    "production": [
+      "frontend\\src\\pages\\HomePage.vue",
+      "frontend\\src\\pages\\creation\\StudioPage.vue"
+    ],
+    "prototype": [],
+    "evidence": []
+  },
+  {
+    "file": "closing-reference.png",
+    "bytes": 1832249,
+    "production": [
+      "frontend\\src\\pages\\HomePage.vue"
+    ],
+    "prototype": [
+      "frontend_prototype\\public\\images\\reference-prompts.md",
+      "frontend_prototype\\src-react\\HomePage.jsx",
+      "frontend_vue_preview\\public\\images\\reference-prompts.md",
+      "frontend_vue_preview\\src\\views\\LandingView.vue",
+      "prototypes\\legacy-react\\HomePage.jsx",
+      "prototypes\\react-reference\\src\\HomePage.jsx"
+    ],
+    "evidence": []
+  },
+  {
+    "file": "graduation-landscape-v2.png",
+    "bytes": 1976929,
+    "production": [
+      "frontend\\src\\pages\\HomePage.vue"
+    ],
+    "prototype": [
+      "prototypes\\react-reference\\src\\HomePage.jsx"
+    ],
+    "evidence": [
+      "docs\\design\\home-hero-landscape\\README.md"
+    ]
+  },
+  {
+    "file": "graduation-reference.png",
+    "bytes": 1979792,
+    "production": [
+      "frontend\\src\\pages\\HomePage.vue",
+      "frontend\\src\\pages\\creation\\StudioPage.vue",
+      "frontend\\src\\pages\\management\\MockAdminSection.vue",
+      "frontend\\src\\pages\\management\\TemplateManagement.vue"
+    ],
+    "prototype": [
+      "frontend_prototype\\public\\images\\reference-prompts.md",
+      "frontend_prototype\\src-react\\HomePage.jsx",
+      "frontend_prototype\\src-react\\store.js",
+      "frontend_vue_preview\\public\\images\\reference-prompts.md",
+      "frontend_vue_preview\\src\\views\\LandingView.vue",
+      "prototypes\\legacy-react\\HomePage.jsx",
+      "prototypes\\legacy-react\\LiveCreationPages.jsx",
+      "prototypes\\legacy-react\\LiveManagementPages.jsx",
+      "prototypes\\react-reference\\src\\HomePage.jsx",
+      "prototypes\\react-reference\\src\\LiveCreationPages.jsx",
+      "prototypes\\react-reference\\src\\LiveManagementPages.jsx"
+    ],
+    "evidence": []
+  },
+  {
+    "file": "graduation.png",
+    "bytes": 1017876,
+    "production": [],
+    "prototype": [
+      "frontend_prototype\\src\\pages\\HomePage.vue",
+      "frontend_prototype\\src\\pages\\StudioPage.vue",
+      "frontend_prototype\\src-react\\ManagementPages.jsx"
+    ],
+    "evidence": [
+      "docs\\design\\home-hero-landscape\\README.md"
+    ],
+    "matching_preserved_copies": [
+      "frontend_prototype\\public\\images\\graduation.png",
+      "frontend_vue_preview\\public\\images\\graduation.png"
+    ]
+  },
+  {
+    "file": "hero-motion.mp4",
+    "bytes": 372374,
+    "production": [],
+    "prototype": [
+      "frontend_prototype\\README.md"
+    ],
+    "evidence": [],
+    "matching_preserved_copies": [
+      "frontend_prototype\\public\\images\\hero-motion.mp4",
+      "frontend_vue_preview\\public\\images\\hero-motion.mp4"
+    ]
+  },
+  {
+    "file": "hero-prompt.txt",
+    "bytes": 585,
+    "production": [],
+    "prototype": [
+      "ui_prototypes\\2026-10-11-dark-glass\\README.md"
+    ],
+    "evidence": [],
+    "matching_preserved_copies": [
+      "frontend_prototype\\public\\images\\hero-prompt.txt",
+      "frontend_vue_preview\\public\\images\\hero-prompt.txt"
+    ]
+  },
+  {
+    "file": "hero-reference-motion.mp4",
+    "bytes": 497780,
+    "production": [],
+    "prototype": [
+      "frontend_prototype\\README.md",
+      "frontend_prototype\\public\\images\\reference-prompts.md",
+      "frontend_prototype\\src-react\\HomePage.jsx",
+      "frontend_vue_preview\\public\\images\\reference-prompts.md",
+      "frontend_vue_preview\\src\\views\\LandingView.vue",
+      "prototypes\\legacy-react\\HomePage.jsx"
+    ],
+    "evidence": [],
+    "matching_preserved_copies": [
+      "frontend_prototype\\public\\images\\hero-reference-motion.mp4",
+      "frontend_vue_preview\\public\\images\\hero-reference-motion.mp4"
+    ]
+  },
+  {
+    "file": "hero-reference.png",
+    "bytes": 1812547,
+    "production": [
+      "frontend\\src\\StudioApp.vue",
+      "frontend\\src\\pages\\HomePage.vue",
+      "frontend\\src\\pages\\creation\\StudioPage.vue",
+      "frontend\\src\\pages\\management\\TemplateManagement.vue"
+    ],
+    "prototype": [
+      "frontend_prototype\\public\\images\\reference-prompts.md",
+      "frontend_prototype\\src-react\\App.jsx",
+      "frontend_prototype\\src-react\\HomePage.jsx",
+      "frontend_prototype\\src-react\\store.js",
+      "frontend_vue_preview\\public\\images\\reference-prompts.md",
+      "frontend_vue_preview\\src\\views\\LandingView.vue",
+      "prototypes\\legacy-react\\App.jsx",
+      "prototypes\\legacy-react\\HomePage.jsx",
+      "prototypes\\legacy-react\\LiveCreationPages.jsx",
+      "prototypes\\legacy-react\\LiveManagementPages.jsx",
+      "prototypes\\react-reference\\src\\App.jsx",
+      "prototypes\\react-reference\\src\\HomePage.jsx",
+      "prototypes\\react-reference\\src\\LiveCreationPages.jsx",
+      "prototypes\\react-reference\\src\\LiveManagementPages.jsx"
+    ],
+    "evidence": [
+      "docs\\成员C-图像编辑文档核对.md"
+    ]
+  },
+  {
+    "file": "hero.png",
+    "bytes": 1775315,
+    "production": [],
+    "prototype": [
+      "frontend_prototype\\src\\pages\\HomePage.vue",
+      "frontend_prototype\\src-react\\ManagementPages.jsx"
+    ],
+    "evidence": [],
+    "matching_preserved_copies": [
+      "frontend_prototype\\public\\images\\hero.png",
+      "frontend_vue_preview\\public\\images\\hero.png"
+    ]
+  },
+  {
+    "file": "portrait-landscape-v2.png",
+    "bytes": 2468508,
+    "production": [
+      "frontend\\src\\pages\\HomePage.vue"
+    ],
+    "prototype": [
+      "prototypes\\react-reference\\src\\HomePage.jsx"
+    ],
+    "evidence": [
+      "docs\\design\\home-hero-landscape\\README.md"
+    ]
+  },
+  {
+    "file": "portrait-reference.png",
+    "bytes": 2208078,
+    "production": [
+      "frontend\\src\\pages\\HomePage.vue",
+      "frontend\\src\\pages\\creation\\StudioPage.vue",
+      "frontend\\src\\pages\\management\\managementData.js",
+      "frontend\\src\\pages\\management\\TemplateManagement.vue"
+    ],
+    "prototype": [
+      "frontend_prototype\\public\\images\\reference-prompts.md",
+      "frontend_prototype\\src-react\\HomePage.jsx",
+      "frontend_prototype\\src-react\\store.js",
+      "frontend_vue_preview\\public\\images\\reference-prompts.md",
+      "frontend_vue_preview\\src\\views\\EditorPreview.vue",
+      "frontend_vue_preview\\src\\views\\LandingView.vue",
+      "prototypes\\legacy-react\\HomePage.jsx",
+      "prototypes\\legacy-react\\LiveCreationPages.jsx",
+      "prototypes\\legacy-react\\LiveManagementPages.jsx",
+      "prototypes\\react-reference\\src\\HomePage.jsx",
+      "prototypes\\react-reference\\src\\LiveCreationPages.jsx",
+      "prototypes\\react-reference\\src\\LiveManagementPages.jsx"
+    ],
+    "evidence": []
+  },
+  {
+    "file": "portrait.png",
+    "bytes": 2346446,
+    "production": [
+      "frontend\\src\\pages\\user\\LoginPage.vue"
+    ],
+    "prototype": [
+      "frontend_prototype\\src\\store.js",
+      "frontend_prototype\\src\\pages\\AdminPage.vue",
+      "frontend_prototype\\src\\pages\\HomePage.vue",
+      "frontend_prototype\\src\\pages\\LoginPage.vue",
+      "frontend_prototype\\src\\pages\\StudioPage.vue",
+      "frontend_prototype\\src-react\\ManagementPages.jsx",
+      "frontend_prototype\\src-react\\UserPages.jsx",
+      "frontend_prototype\\tests\\prototype.spec.js",
+      "prototypes\\legacy-react\\LiveUserPages.jsx",
+      "prototypes\\react-reference\\src\\LiveUserPages.jsx"
+    ],
+    "evidence": [
+      "docs\\design\\home-hero-landscape\\README.md"
+    ]
+  },
+  {
+    "file": "professional-reference.png",
+    "bytes": 1971153,
+    "production": [
+      "frontend\\src\\pages\\HomePage.vue",
+      "frontend\\src\\pages\\creation\\StudioPage.vue",
+      "frontend\\src\\pages\\management\\managementData.js",
+      "frontend\\src\\pages\\management\\MockAdminSection.vue",
+      "frontend\\src\\pages\\management\\TemplateManagement.vue"
+    ],
+    "prototype": [
+      "frontend_prototype\\public\\images\\reference-prompts.md",
+      "frontend_prototype\\src-react\\HomePage.jsx",
+      "frontend_prototype\\src-react\\store.js",
+      "frontend_vue_preview\\public\\images\\reference-prompts.md",
+      "frontend_vue_preview\\src\\views\\LandingView.vue",
+      "prototypes\\legacy-react\\HomePage.jsx",
+      "prototypes\\legacy-react\\LiveCreationPages.jsx",
+      "prototypes\\legacy-react\\LiveManagementPages.jsx",
+      "prototypes\\react-reference\\src\\HomePage.jsx",
+      "prototypes\\react-reference\\src\\LiveCreationPages.jsx",
+      "prototypes\\react-reference\\src\\LiveManagementPages.jsx"
+    ],
+    "evidence": []
+  },
+  {
+    "file": "professional.png",
+    "bytes": 2231072,
+    "production": [],
+    "prototype": [
+      "frontend_prototype\\src\\store.js",
+      "frontend_prototype\\src\\pages\\AdminPage.vue",
+      "frontend_prototype\\src-react\\ManagementPages.jsx"
+    ],
+    "evidence": [],
+    "matching_preserved_copies": [
+      "frontend_prototype\\public\\images\\professional.png",
+      "frontend_vue_preview\\public\\images\\professional.png"
+    ]
+  },
+  {
+    "file": "reference-prompts.md",
+    "bytes": 1253,
+    "production": [],
+    "prototype": [
+      "frontend_prototype\\README.md"
+    ],
+    "evidence": [],
+    "matching_preserved_copies": [
+      "frontend_prototype\\public\\images\\reference-prompts.md",
+      "frontend_vue_preview\\public\\images\\reference-prompts.md"
+    ]
+  }
+]

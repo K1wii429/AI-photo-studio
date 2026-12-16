@@ -13,6 +13,7 @@ import httpx
 from ..core.config import settings
 
 MAX_DOWNLOAD = 20 * 1024 * 1024
+TOKENDANCE_BASE_URL = 'https://tokendance.space/gateway/alibaba/api/v1'
 
 
 class ModelUnavailableError(ValueError):
@@ -27,9 +28,15 @@ class CloudTaskPendingError(ValueError):
     """A recorded cloud task can be queried again without submitting generation."""
 
 
+class CloudImageError(ValueError):
+    """Image generation was accepted but no usable local result was saved."""
+
+
 class CloudClient:
-    def __init__(self, api_key):
+    def __init__(self, api_key, *, tokendance=False):
         self.api_key = api_key
+        # 固定词元跳动网关，避免百炼地域配置把另一套凭据发往错误地址。
+        self.base_url = TOKENDANCE_BASE_URL if tokendance else settings.DASHSCOPE_BASE_URL.rstrip('/')
         self.resume_job = None
         self.on_accepted = None
 
@@ -56,7 +63,7 @@ class CloudClient:
         if asynchronous:
             headers['X-DashScope-Async'] = 'enable'
         response = httpx.post(
-            settings.DASHSCOPE_BASE_URL.rstrip('/')
+            self.base_url
             + ('/services/aigc/image-generation/generation' if asynchronous
                else '/services/aigc/multimodal-generation/generation'),
             headers=headers,
@@ -77,7 +84,8 @@ class CloudClient:
     def call(self, model, messages, **parameters):
         if self.resume_job:
             if (self.resume_job.get('model') != model
-                    or self.resume_job.get('base_url') != settings.DASHSCOPE_BASE_URL.rstrip('/')):
+                    or self.resume_job.get('base_url') != self.base_url
+                    or not self.uses_async(model)):
                 raise CloudTaskPendingError('云端任务地域或模型配置已改变，请恢复原配置后重新查询')
             return self._poll(self.resume_job)
         amount = parameters.get('n', 1)
@@ -100,7 +108,7 @@ class CloudClient:
                     if not isinstance(job_id, str) or not re.fullmatch(r'[a-zA-Z0-9-]{1,128}', job_id):
                         raise CloudResultUnknownError('云端未返回有效任务编号，结果未知；请先核查云端记录')
                     job = {'task_id': job_id, 'model': model,
-                           'base_url': settings.DASHSCOPE_BASE_URL.rstrip('/'), 'state': 'PENDING'}
+                           'base_url': self.base_url, 'state': 'PENDING'}
                     self.resume_job = job
                     if self.on_accepted:
                         self.on_accepted(dict(job))
@@ -126,7 +134,7 @@ class CloudClient:
         while time.monotonic() < deadline:
             try:
                 response = httpx.get(
-                    settings.DASHSCOPE_BASE_URL.rstrip('/') + '/tasks/' + job_id,
+                    self.base_url + '/tasks/' + job_id,
                     headers={'Authorization': f'Bearer {self.api_key}'},
                     timeout=min(settings.CLOUD_TIMEOUT, max(1, deadline - time.monotonic())),
                 )
@@ -162,9 +170,13 @@ class CloudClient:
             r'dashscope-(?:[a-z0-9]+|result(?:-[a-z0-9-]+)?)'
             r'\.oss-(?:accelerate|cn-[a-z0-9]+(?:-[a-z0-9]+)*)\.aliyuncs\.com', host,
         )
-        if not (parsed.scheme == 'https' and oss_host
+        gateway_resource = (
+            self.base_url == TOKENDANCE_BASE_URL and host == 'tokendance.space'
+            and re.fullmatch(r'/gateway/resources/[A-Za-z0-9_-][A-Za-z0-9_.-]*', parsed.path)
+        )
+        if not (parsed.scheme == 'https' and (oss_host or gateway_resource)
                 and parsed.port in (None, 443)
-                and not parsed.username and not parsed.password):
+                and parsed.username is None and parsed.password is None):
             raise ValueError('云端返回了不受信任的图片下载地址')
         chunks, total = [], 0
         try:

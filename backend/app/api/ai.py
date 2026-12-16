@@ -94,11 +94,13 @@ def replace_background(body: ReplaceBackgroundIn, user: User = Depends(get_curre
 
 @tasks_router.get("/routes")
 def routes(user: User = Depends(get_current_user)):
+    cloud = get_provider("cloud")
     return {
         "default": settings.AI_DEFAULT_ROUTE,
         "routes": [
-            {"value": route, "mock": bool(get_provider(route).mock_mode)}
-            for route in ("cloud", "local")
+            {"value": "cloud", "mock": bool(cloud.mock_mode),
+             "provider": cloud.provider, "model": cloud.edit_model},
+            {"value": "local", "mock": bool(get_provider("local").mock_mode)},
         ],
     }
 

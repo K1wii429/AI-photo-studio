@@ -6,7 +6,7 @@ from ..core.config import settings
 from ..core.database import SessionLocal
 from ..models import Photo, Task, Template
 from ..providers import get_provider
-from ..providers.cloud_client import CloudResultUnknownError, CloudTaskPendingError
+from ..providers.cloud_client import CloudImageError, CloudResultUnknownError, CloudTaskPendingError
 from .studio_generation import generate
 
 
@@ -75,7 +75,7 @@ def run_task(task_id: int) -> None:
             )
             if isinstance(exc, CloudResultUnknownError):
                 failed.error = '云端连接异常，任务结果未知；请先检查云端记录，确认后再重试'
-            if isinstance(exc, CloudTaskPendingError):
+            if isinstance(exc, (CloudTaskPendingError, CloudImageError)):
                 failed.error = str(exc)
             # 服务器记录详情；避免把带密钥的 SDK 异常返回给客户端。
             import logging

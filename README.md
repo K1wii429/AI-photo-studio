@@ -6,7 +6,7 @@
 - **前端**：Vue 3 + Vue Router + Vite，原生 Vue 玻璃质感组件（用户端 + 后台管理端）；独立 React 参考版见 `prototypes/react-reference/`
 - **后端**：Python FastAPI + SQLAlchemy（SQLite 起步）
 - **AI 双引擎**（`ImageEditProvider` 接口，F39 路由选择）：
-  - `DashScopeProvider`（F37）：阿里云百炼 qwen-image-3.0-pro / qwen-image-2.0 / qwen3-vl-plus
+  - `DashScopeProvider`（F37）支持 TokenDance 的 Qwen Image 2.1 Pro / Turbo，也保留阿里云百炼直连。
   - `LocalDiffusionProvider`（F38）：diffusers + SD-Turbo / SD 1.5（离线免费模式，CPU 可跑）
 - **本地图像处理**：rembg（人像抠图，出透明底）+ OpenCV（美颜/白平衡/裁剪）
 
@@ -15,7 +15,15 @@
 ### 后端（需要 Python 3.11+）
 > 代码使用了 `datetime.UTC`，CI 在 Python 3.11 上验证。
 
-在项目根目录先复制配置：`cp .env.example .env`（Windows 使用 `copy`）。
+首次安装且项目根目录尚无 `.env` 时，运行 `cp .env.example .env`（Windows 使用 `copy`）。已有配置请直接编辑，保留账户签名密钥。
+
+#### 使用 TokenDance 千问
+
+在根目录 `.env` 中将 `AI_DEFAULT_ROUTE` 设为 `cloud`，将 `CLOUD_PROVIDER` 设为 `tokendance`，在 `TOKENDANCE_API_KEY` 填入词元跳动密钥。图像模型 `TOKENDANCE_IMAGE_MODEL` 默认为 `qwen-image-2.1-pro`，也可选 `qwen-image-2.1-turbo`。仅后端读取密钥，修改后重启后端。切回百炼直连时使用 `CLOUD_PROVIDER=dashscope` 和独立的百炼密钥。
+
+登录后在工作台「生成设置」中选择「TokenDance 云端」，核对模型和张数后提交。保存过本地偏好的账户会保留原选择。缺少所选服务的密钥时，工作台显示 Mock。照片质检和证件照仍在本机处理。可打开[千问样片对比](http://127.0.0.1:5173/studio?category=portrait&example=qwen)查看已生成的效果，浏览不调用模型。[接口依据与验证记录](research/tokendance.md)
+
+#### 启动后端
 
 macOS/Linux：
 ```bash

@@ -20,4 +20,12 @@ npm run dev -- --host 127.0.0.1
 
 ## 检查入口
 
-`npm test` 运行单元测试，`npm run build` 生成生产包。相机模拟检查见 [e2e/README.md](e2e/README.md)，不操作真实相机。2026-10-15 本轮19项单测和3项模拟相机检查通过，构建通过；范围见 [成员1验收](../docs/学生1-完成与验收.md)。
+`npm test` 运行单元测试，`npm run build` 生成生产包。相机模拟检查见 [e2e/README.md](e2e/README.md)，不操作真实相机。本次 21 项单测、9 项浏览器测试和生产构建通过，详见[接入验证](../research/tokendance.md)。早期版本见[成员1验收](../docs/学生1-完成与验收.md)。
+
+## 影像与动效改版
+
+[设计规范](../DESIGN.md) · [运行、截图与联调记录](../research/README.md) · [演示录像](../research/studio-demo.mp4)
+
+首页支持缩略图选片、左右方向键和触屏滑动，手动选择后暂停。风格探索页点击样片右上方的对比按钮，可跨分类选择第二张。光影实验室把光线设置写入工作台的可编辑风格描述，不会自动提交任务。当前端内置的文字预设和服务器参考模板同时可用时，最后一次选择生效。
+
+新增浏览器检查见 [studio-design.spec.js](e2e/studio-design.spec.js)。启动开发服务后，使用已安装的 Chromium 或按 [相机测试说明](e2e/README.md) 指定 Chrome 路径，执行 `npx playwright test e2e --workers=2 --output=../output/playwright/design`。

@@ -17,7 +17,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     provider = DashScopeProvider()
     if provider.mock_mode:
-        print('未配置真实百炼密钥，无法完成真实模型验收。请在本地 .env 配置。')
+        print(f'未配置 {provider.provider} 密钥，无法完成真实模型验收。请在本地 .env 配置。')
         return 2
     if args.action != 'text' and (not args.image or not args.consent):
         print('图片编辑/质检必须提供 --image 和 --consent，确认照片上云授权。')

@@ -1,0 +1,82 @@
+{
+  "width": 390,
+  "errors": [],
+  "requests": [
+    "GET /api/templates 200",
+    "GET /api/templates 200",
+    "POST /api/auth/register 200",
+    "POST /api/auth/login 200",
+    "GET /api/users/me 200",
+    "GET /api/templates 200",
+    "GET /api/tasks/routes 200",
+    "POST /api/photos/upload 200",
+    "GET /files/uploads/photo_47bae68667134579be3f76bf5b921277.jpg 200",
+    "POST /api/ai/check 200",
+    "POST /api/photos/crop 200",
+    "GET /files/uploads/crop_c0eda7af26684f4eb58b73712f90ce73.jpg 200",
+    "POST /api/tasks 200",
+    "GET /api/tasks/2 200",
+    "GET /files/outputs/local_mock_1146796ce2b9442ea7db19f483665155.jpg 200",
+    "GET /files/outputs/local_mock_3941bf1e31a64d37b98afb6d1a7b500e.jpg 200",
+    "POST /api/works 200",
+    "GET /api/works 200",
+    "GET /files/outputs/local_mock_1146796ce2b9442ea7db19f483665155.jpg 200",
+    "GET /api/works/3 200",
+    "GET /files/outputs/local_mock_1146796ce2b9442ea7db19f483665155.jpg 200",
+    "POST /api/works/3/preview 200",
+    "POST /api/works/3/preview 200",
+    "POST /api/works/3/preview 200",
+    "POST /api/works/3/preview 200",
+    "POST /api/works/3/edit 200",
+    "GET /api/works/4 200",
+    "GET /files/outputs/edited_551c7b902f4a47e2b3afae7b8077e2c8.jpg 200",
+    "POST /api/works/4/preview 200",
+    "POST /api/works/4/preview 200",
+    "GET /api/works/4/download?variant=hd 200",
+    "GET /api/works 200",
+    "GET /files/outputs/local_mock_1146796ce2b9442ea7db19f483665155.jpg 200",
+    "GET /files/outputs/edited_551c7b902f4a47e2b3afae7b8077e2c8.jpg 200"
+  ],
+  "screens": [
+    "01-compare",
+    "02-quality",
+    "03-crop",
+    "04-mock-results",
+    "05-work",
+    "06-adjust",
+    "07-edited",
+    "08-versions"
+  ],
+  "quality": {
+    "passed": true,
+    "count": 1,
+    "landmarks": 478,
+    "issues": []
+  },
+  "crop": [
+    600,
+    800,
+    true
+  ],
+  "submission": {
+    "photo_id": 4,
+    "route": "local",
+    "template_id": null,
+    "params": {
+      "category": "portrait",
+      "spec": "portrait",
+      "background": "white",
+      "n": 2,
+      "instruction": "蓝调时刻的海岸，风吹起发丝。用夕阳勾勒脸部轮廓，深蓝海面柔和虚化，保留自然肤质和本人五官。保留真实肤色"
+    }
+  },
+  "task": {
+    "status": "done",
+    "mock": true,
+    "route": "local",
+    "count": 2,
+    "instruction": "蓝调时刻的海岸，风吹起发丝。用夕阳勾勒脸部轮廓，深蓝海面柔和虚化，保留自然肤质和本人五官。保留真实肤色"
+  },
+  "download": "AI照相馆-4-hd.jpg",
+  "ok": true
+}

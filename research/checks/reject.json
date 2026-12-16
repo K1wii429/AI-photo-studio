@@ -1,0 +1,35 @@
+{
+  "width": 1440,
+  "errors": [],
+  "requests": [
+    "GET /api/templates 200",
+    "GET /api/templates 200",
+    "POST /api/auth/register 200",
+    "POST /api/auth/login 200",
+    "GET /api/users/me 200",
+    "GET /api/templates 200",
+    "GET /api/tasks/routes 200",
+    "POST /api/photos/upload 200",
+    "GET /files/uploads/photo_c934d153dc9b4940a27cf107abf1b6bc.jpg 200",
+    "POST /api/ai/check 200"
+  ],
+  "screens": [
+    "00-compare",
+    "09-type-error",
+    "10-malformed",
+    "11-small",
+    "12-no-face"
+  ],
+  "quality": {
+    "passed": false,
+    "count": 0,
+    "landmarks": 0,
+    "issues": [
+      "无法识别完整五官，请正面拍摄并移开口罩、手或头发等遮挡",
+      "未检测到正面人脸，请面向镜头、露出完整面部并重新拍摄",
+      "面部或照片较模糊，请保持镜头稳定后重拍"
+    ]
+  },
+  "preventedTask": true,
+  "ok": true
+}

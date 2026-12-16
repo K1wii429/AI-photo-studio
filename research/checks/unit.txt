@@ -1,0 +1,33 @@
+
+> ai-photo-studio-frontend@1.0.0 test
+> node --test src/lib/*.test.js
+
+✔ authenticated uploads retain FormData and token, JSON task requests encode correctly (12.294ms)
+✔ ownership failure remains an error, 401 expires session without fake fallback (0.268125ms)
+✔ stale unauthorized responses cannot expire a later account (0.208666ms)
+✔ failed password login has no existing session to expire (0.132292ms)
+✔ session restoration verifies identity and logout prevents late resurrection (0.139875ms)
+✔ cross-tab account changes discard the previous user's in-flight identity (0.070208ms)
+✔ temporary restoration errors keep credentials for retry without a fake identity (0.079958ms)
+✔ registration signs in only after the new token's identity is verified (0.264917ms)
+✔ unverified login credentials are removed if identity verification fails (0.302ms)
+✔ logout cancels an in-flight login before credentials are persisted (0.107459ms)
+✔ post-login navigation stays within app routes and does not loop to login (0.087875ms)
+✔ private remote data is cleared immediately on account changes and late requests stay discarded (21.215792ms)
+✔ private JPEG download remains a blob, API 409 deletion message is retained (0.504958ms)
+✔ closing during camera permission stops late stream (0.339083ms)
+✔ latest camera open owns stream, previous request cannot replace it (0.072792ms)
+✔ undo redo branch reset and no shared mutable state (0.717041ms)
+✔ 证件照使用本地非模拟处理，其他场景保留用户选择的路线 (0.51325ms)
+✔ automatically cycles, manual selection resets interval, pause and dispose stop future changes (0.580125ms)
+✔ reduced-motion carousel supports manual selection without an automatic timer (0.065792ms)
+✔ every slide and preset opens an editable prompt with a local image and no server template (0.458625ms)
+✔ light controls become directions and bounded intensities, never arbitrary input (0.198583ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.990917

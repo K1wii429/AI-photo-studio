@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 from ..core.config import settings
 from .base import ImageEditProvider
-from .cloud_client import CloudClient, ModelUnavailableError
+from .cloud_client import CloudClient, CloudImageError, CloudTaskPendingError, ModelUnavailableError
 
 
 def _mock_copy(src: str, tag: str = 'mock') -> str:
@@ -54,13 +54,21 @@ class DashScopeProvider(ImageEditProvider):
     name = 'cloud'
 
     def __init__(self):
-        self.api_key = settings.DASHSCOPE_API_KEY
-        self.edit_model = settings.QWEN_IMAGE_EDIT_MODEL
-        self.edit_fallback_model = settings.QWEN_IMAGE_FALLBACK_MODEL
+        self.provider = settings.CLOUD_PROVIDER
+        tokendance = self.provider == 'tokendance'
+        if tokendance:
+            self.api_key = settings.TOKENDANCE_API_KEY.strip()
+            self.edit_model = self.t2i_model = settings.TOKENDANCE_IMAGE_MODEL
+            self.edit_fallback_model = ''
+            self.vl_model = None  # 该网关的 VL 模型不走百炼多模态协议
+        else:
+            self.api_key = settings.DASHSCOPE_API_KEY
+            self.edit_model = settings.QWEN_IMAGE_EDIT_MODEL
+            self.edit_fallback_model = settings.QWEN_IMAGE_FALLBACK_MODEL
+            self.t2i_model = settings.QWEN_TEXT_TO_IMAGE_MODEL
+            self.vl_model = settings.QWEN_VL_CHECK_MODEL
         self.last_edit_model = self.edit_model
-        self.t2i_model = settings.QWEN_TEXT_TO_IMAGE_MODEL
-        self.vl_model = settings.QWEN_VL_CHECK_MODEL
-        self.client = CloudClient(self.api_key)
+        self.client = CloudClient(self.api_key, tokendance=tokendance)
 
     @property
     def mock_mode(self):
@@ -86,12 +94,14 @@ class DashScopeProvider(ImageEditProvider):
         except Exception:
             for path in paths:
                 Path(path).unlink(missing_ok=True)
-            raise ValueError('云端返回图片不完整、无效或下载失败，请重试') from None
+            raise CloudImageError('云端已响应，但图片未能保存。请先核对调用记录，重新生成可能再次计费。') from None
 
     def edit_image(self, image_path, instruction, params=None):
         params = params or {}
         n = count(params)
         if self.mock_mode:
+            if self.client.resume_job:
+                raise CloudTaskPendingError('请恢复原云端配置后重新查询任务')
             results = []
             for _ in range(n):
                 dest = settings.OUTPUT_DIR / f'cloud_mock_{uuid.uuid4().hex}{Path(image_path).suffix}'
@@ -139,6 +149,8 @@ class DashScopeProvider(ImageEditProvider):
             return {'passed': True, 'face_count': 1, 'issues': [], 'mock': True}
         if not consent:
             raise ValueError('云端质检必须取得原图上云授权')
+        if not self.vl_model:
+            raise ValueError('TokenDance 图像接口不支持云端质检，请使用工作台的本地质检')
         messages = [{'role': 'user', 'content': [
             {'image': image_data(image_path)},
             {'text': '检查是否单人正脸、清晰、无遮挡。只返回JSON：'

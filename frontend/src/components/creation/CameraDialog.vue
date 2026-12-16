@@ -99,8 +99,8 @@ onBeforeUnmount(()=>{alive=false;stop();if(capturedUrl.value)URL.revokeObjectURL
   <div class="camera-frame">
    <img v-if="captured" :src="capturedUrl" alt="拍摄照片待确认" />
    <video v-else ref="video" autoplay playsinline muted aria-label="摄像头实时画面" />
-   <div v-if="!captured" class="camera-face-guide" aria-hidden="true" />
-   <strong v-if="countdown" class="camera-countdown" role="status" aria-live="assertive">{{countdown}}</strong>
+   <div v-if="!captured" :class="['camera-face-guide',{aligned:guidance?.passed}]" aria-hidden="true" />
+   <strong v-if="countdown" :key="countdown" class="camera-countdown" role="status" aria-live="assertive">{{countdown}}</strong>
   </div>
   <p v-if="opening && !error" class="notice" role="status">正在打开摄像头，可随时关闭此窗口。</p>
   <p v-if="error" class="creation-error" role="alert">{{error}}</p>
@@ -116,5 +116,11 @@ onBeforeUnmount(()=>{alive=false;stop();if(capturedUrl.value)URL.revokeObjectURL
  </Dialog>
 </template>
 <style scoped>
-.camera-privacy{font-size:13px;line-height:1.8}.camera-frame{position:relative;min-height:180px;background:#101413;border-radius:12px;overflow:hidden}.camera-frame video,.camera-frame img{display:block;width:100%;max-height:55vh;object-fit:contain}.camera-face-guide{position:absolute;left:30%;top:8%;width:40%;height:72%;border:2px dashed #d7f57a99;border-radius:45%;pointer-events:none}.camera-countdown{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:72px;color:white;text-shadow:0 2px 12px #000}.camera-guidance{font-size:13px;line-height:1.8;padding:12px 0}.camera-guidance ul{padding-left:20px}.creation-error{line-height:1.8}
+.camera-privacy{font-size:13px;line-height:1.8}.camera-frame{position:relative;min-height:180px;background:#101413;border-radius:12px;overflow:hidden}.camera-frame video,.camera-frame img{display:block;width:100%;max-height:55vh;object-fit:contain}.camera-face-guide{position:absolute;left:30%;top:8%;width:40%;height:72%;border:2px dashed #ffffffb0;border-radius:46%;pointer-events:none;transition:transform .42s var(--ease),box-shadow .45s}.camera-countdown{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:72px;color:white;text-shadow:0 2px 12px #000}.camera-guidance{font-size:13px;line-height:1.8;padding:12px 0}.camera-guidance ul{padding-left:20px}.creation-error{line-height:1.8}
+
+.camera-face-guide.aligned { border: 2px solid #98ffd4; transform: scale(.985); box-shadow: 0 0 15px #89ffcd38, inset 0 0 14px #89ffcd38 }
+.camera-guidance li:first-child { color: #ffe3b9; font-size: 15px; font-weight: 550 }
+.camera-guidance p { color: #98ffd4; font-weight: 550 }
+.camera-countdown { animation:count-in .48s var(--ease) }
+@keyframes count-in { from { transform: translate(-50%,-50%) scale(1.25); opacity:.35 } }
 </style>

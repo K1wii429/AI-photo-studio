@@ -2,6 +2,7 @@
 import {ref,watch,onBeforeUnmount} from 'vue'
 import {Sparkles} from 'lucide-vue-next'
 import {session,useRemote} from '../../live/api'
+import AuthRequired from '../user/AuthRequired.vue'
 import ErrorNotice from '../../live/ErrorNotice.vue'
 const remote=useRemote(()=>session.loggedIn?'/tasks':null)
 const labels={done:'已完成',failed:'失败',pending:'排队中',running:'处理中'}
@@ -18,9 +19,9 @@ watch([()=>remote.data,()=>remote.error,()=>session.revision],schedule,{immediat
 onBeforeUnmount(()=>{alive=false;clearTimeout(timer)})
 </script>
 <template>
- <main class="page"><header class="page-heading"><div><h1>我的创作任务</h1><p class="muted">查看处理状态与生成方案；未完成的任务会自动刷新。</p></div><RouterLink class="button primary" to="/studio">新建创作</RouterLink></header><ErrorNotice :error="remote.error"/>
-  <RouterLink v-if="!session.loggedIn" :to="{path:'/login',query:{next:'/tasks'}}">请先登录</RouterLink>
-  <div v-else class="task-list">
+ <AuthRequired v-if="!session.loggedIn" :ready="session.ready" />
+ <main v-else class="page"><header class="page-heading"><div><h1>我的创作任务</h1><p class="muted">查看处理状态与生成方案；未完成的任务会自动刷新。</p></div><RouterLink class="button primary" to="/studio">新建创作</RouterLink></header><ErrorNotice :error="remote.error"/>
+  <div class="task-list">
    <RouterLink v-for="task in remote.data||[]" :key="task.id" class="panel task" :to="'/tasks/'+task.id"><Sparkles/><div><h3>创作 #{{task.id}}</h3><p class="muted">{{categories[task.params?.category]||'创作'}} · {{task.route==='cloud'?'云端':'本地'}} · {{task.mock?'模拟生成':'真实处理'}}</p><p v-if="task.error" class="task-error">{{task.error}}</p></div><span class="badge">{{labels[task.status]||task.status}} · {{task.progress}}%</span></RouterLink>
    <div v-if="!remote.loading&&remote.data?.length===0" class="empty-state">还没有创作任务。</div>
    <p v-if="remote.loading&&!refreshing" class="notice" role="status">正在读取任务…</p>

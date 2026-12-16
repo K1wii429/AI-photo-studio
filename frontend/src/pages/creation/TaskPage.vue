@@ -6,7 +6,7 @@ import { request, session, useRemote } from '../../live/api';
 import PrivateImage from '../../live/PrivateImage.vue';
 import ErrorNotice from '../../live/ErrorNotice.vue';
 import MockNotice from '../../live/MockNotice.vue';
-const route = useRoute(), router = useRouter(), remote = useRemote(() => session.loggedIn ? '/tasks/' + route.params.id : null);
+const route = useRoute(), router = useRouter(), remote = useRemote(() => session.loggedIn && route.params.id ? '/tasks/' + route.params.id : null);
 const task = computed(() => remote.data), chosen = ref(0), busy = ref(false), error = ref('');
 const canQueryCloud = computed(() => task.value?.params?._cloud_job && !['FAILED', 'CANCELED'].includes(task.value.params._cloud_job.state));
 let timer, controller = new AbortController(), alive = true, operation = 0;

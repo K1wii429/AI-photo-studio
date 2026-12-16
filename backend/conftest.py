@@ -15,6 +15,9 @@ os.environ["UPLOAD_DIR"] = str(_root / "uploads")
 os.environ["OUTPUT_DIR"] = str(_root / "outputs")
 # 强制 mock 模式：测试不调用真实千问 API、不产生费用
 os.environ["DASHSCOPE_API_KEY"] = ""
+os.environ["TOKENDANCE_API_KEY"] = ""
+os.environ["CLOUD_PROVIDER"] = "dashscope"
+os.environ["CLOUD_QUOTA_DB"] = str(_root / "cloud_usage.db")
 # Unit tests must not load production multi-GB weights from the developer .env.
 os.environ["LOCAL_DIFFUSION_MODEL"] = str(_root / "unconfigured-test-model")
 

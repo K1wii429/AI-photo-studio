@@ -1,0 +1,12 @@
+
+Running 7 tests using 2 workers
+
+  ✓  1 e2e/studio-design.spec.js:17:1 › selecting a slide pauses, keyboard moves focus and the prompt reaches the studio (2.3s)
+  ✓  3 e2e/studio-design.spec.js:39:1 › lighting direction, temperature, strength and comparison work without a model call (1.4s)
+  ✓  2 e2e/camera.spec.js:96:1 › countdown, preview, retake and confirmation adopt only the confirmed file (7.1s)
+  ✓  5 e2e/camera.spec.js:116:1 › closing while permission is pending stops a late stream and does not adopt a file (214ms)
+  ✓  4 e2e/studio-design.spec.js:62:1 › pair across filters, close with Escape, use a real template instead of a preset (3.9s)
+  ✓  7 e2e/studio-design.spec.js:82:1 › narrow and landscape navigation stays reachable with reduced motion (741ms)
+  ✓  6 e2e/camera.spec.js:130:1 › unmount during countdown stops the stream and cancels the pending capture (3.9s)
+
+  7 passed (11.8s)

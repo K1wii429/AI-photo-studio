@@ -1,0 +1,65 @@
+0 {
+  '.mast .wordmark': 16.2,
+  '.top-links a:nth-child(2)': 5.1,
+  '.top-links a:nth-child(3)': 9.2,
+  '.top-links a:nth-child(4)': 9.7,
+  '.top-links a:nth-child(5)': 11.7,
+  '.help-link': 9,
+  '.account-link': 8.2,
+  '.headline .edition': 12.4,
+  '.headline p': 14.5,
+  '.see-looks': 11.5,
+  '.shot-title': 8.1
+}
+1 {
+  '.mast .wordmark': 16.1,
+  '.top-links a:nth-child(2)': 5.5,
+  '.top-links a:nth-child(3)': 9,
+  '.top-links a:nth-child(4)': 7.3,
+  '.top-links a:nth-child(5)': 5.9,
+  '.help-link': 6.2,
+  '.account-link': 9,
+  '.headline .edition': 4.6,
+  '.headline p': 9.9,
+  '.see-looks': 11.4,
+  '.shot-title': 7.1
+}
+2 {
+  '.mast .wordmark': 15.1,
+  '.top-links a:nth-child(2)': 5.7,
+  '.top-links a:nth-child(3)': 12.2,
+  '.top-links a:nth-child(4)': 10.8,
+  '.top-links a:nth-child(5)': 9.1,
+  '.help-link': 4.9,
+  '.account-link': 13.1,
+  '.headline .edition': 14.3,
+  '.headline p': 15.9,
+  '.see-looks': 12.5,
+  '.shot-title': 12.8
+}
+3 {
+  '.mast .wordmark': 16.8,
+  '.top-links a:nth-child(2)': 5.9,
+  '.top-links a:nth-child(3)': 10.2,
+  '.top-links a:nth-child(4)': 8.7,
+  '.top-links a:nth-child(5)': 6.2,
+  '.help-link': 6.7,
+  '.account-link': 7,
+  '.headline .edition': 6.6,
+  '.headline p': 5.2,
+  '.see-looks': 10.6,
+  '.shot-title': 17
+}
+4 {
+  '.mast .wordmark': 18.8,
+  '.top-links a:nth-child(2)': 6,
+  '.top-links a:nth-child(3)': 12.4,
+  '.top-links a:nth-child(4)': 10.8,
+  '.top-links a:nth-child(5)': 8.3,
+  '.help-link': 15.5,
+  '.account-link': 11.5,
+  '.headline .edition': 15.9,
+  '.headline p': 16.7,
+  '.see-looks': 12.7,
+  '.shot-title': 19.6
+}

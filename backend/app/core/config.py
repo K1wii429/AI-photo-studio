@@ -1,6 +1,8 @@
 """核心配置：集中读取项目根目录 .env（见 .env.example）。"""
 from pathlib import Path
+from typing import Literal
 
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # backend/ 目录（config.py 位于 backend/app/core/ 下，向上三级）
@@ -22,8 +24,13 @@ class Settings(BaseSettings):
     # ---- AI 引擎（F39 路由默认值：cloud | local）----
     AI_DEFAULT_ROUTE: str = "cloud"
 
-    # ---- 云端引擎：阿里云百炼（成员C 实现 F37 时使用）----
-    DASHSCOPE_API_KEY: str = ""
+    # 两个服务使用同一图像协议，凭据和模型配置独立。
+    CLOUD_PROVIDER: Literal["dashscope", "tokendance"] = "dashscope"
+    TOKENDANCE_API_KEY: str = Field(default="", repr=False)
+    TOKENDANCE_IMAGE_MODEL: Literal["qwen-image-2.1-pro", "qwen-image-2.1-turbo"] = (
+        "qwen-image-2.1-pro"
+    )
+    DASHSCOPE_API_KEY: str = Field(default="", repr=False)
     QWEN_IMAGE_EDIT_MODEL: str = "qwen-image-3.0-pro"
     QWEN_IMAGE_FALLBACK_MODEL: str = "qwen-image-2.0"
     QWEN_TEXT_TO_IMAGE_MODEL: str = "qwen-image-2.0"

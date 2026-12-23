@@ -118,8 +118,9 @@ class DashScopeProvider(ImageEditProvider):
             if not ref.is_relative_to(settings.TEMPLATE_DIR.resolve()):
                 raise ValueError('参考图必须来自配置的模板目录')
             content.append({'image': image_data(ref)})
-            instruction = ('图1是唯一人物身份来源，保留其五官、年龄、脸型与肤色；'
-                           '图2仅参考服装、环境与光影，不得采用图2人物的身份或面部特征；'
+            instruction = ('图1是唯一人物身份来源，严格保留其五官、年龄、脸型、肤色与原有性别；'
+                           '图2仅参考服装、场景环境、光线氛围与半身构图，不得采用图2人物的身份、面部或性别特征；'
+                           '请彻底替换图1原有的背景和旧服装，将图1人物自然融入图2的场景氛围与穿搭中；'
                            + instruction)
         content.append({'text': instruction})
         messages = [{'role': 'user', 'content': content}]

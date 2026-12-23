@@ -13,10 +13,10 @@ import QwenExample from '../../components/creation/QwenExample.vue'
 
 const query=useRoute(),router=useRouter()
 const templates=useRemote('/templates'),routes=useRemote(()=>session.loggedIn?'/tasks/routes':null)
-const categories=[['general','全部'],['idphoto','证件照'],['professional','职业形象'],['portrait','自然写真'],['avatar','头像'],['graduation','毕业纪念']]
+const categories=[['general','全部'],['idphoto','证件照'],['professional','职业形象'],['portrait','自然写真'],['avatar','头像'],['graduation','毕业纪念'],['children','儿童成长']]
 const specs=[['one_inch','一寸 · 25×35mm / 295×413px'],['two_inch','二寸 · 35×49mm / 413×579px'],['small_two_inch','小二寸 · 33×48mm / 390×567px'],['avatar','头像 · 512×512px'],['portrait','肖像 · 600×800px']]
 const category=ref(query.query.category||'general'),template=ref(Number(query.query.template)||0)
-const engine=ref('cloud'),spec=ref('one_inch'),cropSpec=ref(category.value==='avatar'?'avatar':'portrait'),autoCrop=ref(true),background=ref('white'),count=ref(1),instruction=ref(''),consent=ref(false)
+const engine=ref('cloud'),spec=ref('one_inch'),cropSpec=ref(category.value==='avatar'?'avatar':'portrait'),autoCrop=ref(false),background=ref('white'),count=ref(1),instruction=ref(''),consent=ref(false),guardianConsent=ref(false)
 const entryLook=initialLook(query.query)
 const selectedLook=ref(entryLook)
 const descriptions=ref({})
@@ -169,13 +169,16 @@ async function generate(){
   .map(([key,label])=>label+'：'+styling.value[key])
  const params={
   category:category.value,
+  guardian_consent:category.value==='children'?guardianConsent.value:false,
   spec:category.value==='idphoto'?spec.value:(autoCrop.value?effectiveSpec.value:null),
   background:background.value, n:count.value,
   instruction:[direction.value,instruction.value,...details].filter(Boolean).join('；').replaceAll('。；','。')
  }
  const route=category.value==='idphoto'?'local':engine.value,templateId=template.value||null
  try{
+  if(category.value==='children'&&!guardianConsent.value)throw new Error('儿童成长照需由监护人或获监护人授权者勾选确认后再生成。')
   if(params.instruction.length>2000)throw new Error('创作描述与细节设置合计不能超过 2000 字，请缩短后重试。')
+  // 使用风格模板或云端创作时默认保留完整原图构图，给足背景与肩部空间；仅勾选自动预裁剪时先裁切
   const photo=autoCrop.value?await ensureCrop(context):await ensureQuality(context)
   const task=await request('/tasks',{method:'POST',body:{photo_id:photo.id,route,template_id:templateId,params},signal:context.signal})
   if(current(context))router.push('/tasks/'+task.id)
@@ -215,7 +218,7 @@ onBeforeUnmount(()=>{alive=false;clearSelection()})
     <button class="button secondary quality-check-button" :disabled="locked||!file||!consent" @click="checkPhoto">{{busy==='check'?'正在检测…':'上传并检查照片'}}</button>
     <div v-if="sourceQuality?.passed" class="crop-controls">
      <h4>构图与输出规格</h4><label class="field">输出规格<select v-if="category!=='idphoto'" v-model="cropSpec" :disabled="locked"><option v-for="[value,label] in specs" :key="value" :value="value">{{label}}</option></select><span v-else class="muted">{{specs.find(item=>item[0]===spec)?.[1]}}</span></label>
-     <label class="check-line"><input v-model="autoCrop" type="checkbox" :disabled="locked"/>生成前按所选规格自动构图</label>
+     <label class="check-line"><input v-model="autoCrop" type="checkbox" :disabled="locked"/>生成前按所选规格预裁剪（默认关闭，保留完整头肩与环境空间供换景换装）</label>
      <div class="row-actions"><button class="button secondary" :disabled="locked" @click="cropPhoto">{{busy==='crop'?'正在裁剪…':'预览自动裁剪'}}</button><button class="button secondary" :disabled="locked||!cropped" @click="restoreSource">恢复原图</button></div>
      <p v-if="cropped" class="muted">当前使用裁剪副本：{{cropped.width}} × {{cropped.height}} 像素；原图已保留。</p>
     </div>
@@ -243,6 +246,7 @@ onBeforeUnmount(()=>{alive=false;clearSelection()})
        :model-value="template" @update:modelValue="chooseTemplate" :templates="templates.data||[]" :category="category"
        :loading="templates.loading" :error="templates.error" :disabled="locked" @retry="templates.reload" />
      <div v-if="category==='idphoto'" class="form-grid spec-row"><label class="field">尺寸规格<select v-model="spec" :disabled="locked"><option v-for="[value,label] in specs.filter(item=>['one_inch','two_inch','small_two_inch'].includes(item[0]))" :key="value" :value="value">{{label}}</option></select></label><label class="field">背景颜色<select v-model="background" :disabled="locked"><option value="white">白色</option><option value="blue">蓝色</option><option value="red">红色</option></select></label></div>
+     <label v-if="category==='children'" class="check-line"><input v-model="guardianConsent" type="checkbox" :disabled="locked"/>确认已获儿童监护人授权，仅生成适龄自然成长纪念照。</label>
      <label class="field">{{selectedLook?'补充要求':'创作描述'}}<textarea v-model="instruction" :disabled="locked" maxlength="2000" placeholder="自然的表情、柔和侧光，保留真实五官和年龄特征" /></label>
      <details v-if="category!=='idphoto'"><summary class="advanced-toggle">细节设置 · 五官 / 发型 / 服装 / 姿态 / 表情</summary><div class="form-grid"><label v-for="[key,label,options] in styleControls" :key="key" class="field">{{label}}<select v-model="styling[key]" :disabled="locked"><option value="">保持原样</option><option v-for="value in options" :key="value" :value="value">{{value}}</option></select></label></div></details>
     </div>

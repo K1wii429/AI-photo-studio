@@ -264,3 +264,75 @@ def test_f29_coupon_quote_and_discounted_order(client):
     )
     assert bad_coupon.status_code == 400
     assert FACE.is_file()
+
+
+def test_avatar_and_template_prompts_avoid_idphoto_lockin_and_preserve_gender(client, monkeypatch):
+    from pathlib import Path
+
+    from app.core.database import SessionLocal
+    from app.models import Template
+    from app.providers.dashscope import DashScopeProvider
+    from app.providers.local_diffusion import _to_diffusion_prompt
+
+    # 1. 所有在售创意模板应有独特且具体的场景 prompt_hint，不再共用空泛通配句
+    manifest = json.loads(
+        (Path(__file__).parents[1] / 'template_manifest.json').read_text(encoding='utf-8')
+    )
+    creative_active = [
+        e for e in manifest if not e.get('retired') and e.get('category') != 'idphoto'
+    ]
+    hints = [e['prompt_hint'] for e in creative_active]
+    assert len(hints) == len(set(hints)), '创意模板存在重复空泛的 prompt_hint'
+
+    # 2. 头像 + 咖啡暖光模板不再拼接会锁死白底的“简洁背景”，并明确要求替换原背景/服装且保性别
+    headers = account(client, 'prompt-audit-user')
+    photo = upload(client, headers).json()
+    with SessionLocal() as db:
+        tpl = Template(
+            name='日常头像 · 咖啡暖光',
+            category='avatar',
+            image_path='/files/templates/cn-avatar-cafe-man.png',
+            prompt_hint='温暖木质咖啡馆内生活感半身社交头像，彻底替换原纯色背景与旧服装，换穿橄榄绿色亚麻休闲衬衫',
+            active=True,
+        )
+        db.add(tpl)
+        db.commit()
+        tpl_id = tpl.id
+
+    captured = []
+
+    def fake_edit(self, path, instruction, params=None):
+        captured.append((instruction, params))
+        out = settings.OUTPUT_DIR / 'prompt_audit_avatar.png'
+        # 模拟竖构图半身图，验证偏上裁切不会把顶部裁丢
+        img = Image.new('RGB', (600, 900), (30, 40, 50))
+        for y in range(250):
+            for x in range(600):
+                img.putpixel((x, y), (240, 200, 120))
+        img.save(out)
+        return [str(out)]
+
+    monkeypatch.setattr(DashScopeProvider, 'edit_image', fake_edit)
+    res = client.post(
+        '/api/tasks',
+        headers=headers,
+        json={'photo_id': photo['id'], 'route': 'cloud', 'template_id': tpl_id, 'params': {'category': 'avatar'}},
+    )
+    assert res.status_code == 200, res.text
+    task = client.get(f"/api/tasks/{res.json()['id']}", headers=headers).json()
+    assert task['status'] == 'done'
+    sent_instruction = captured[0][0]
+    assert '简洁背景' not in sent_instruction
+    assert '替换原图纯色背景' in sent_instruction
+    assert '原有性别' in sent_instruction
+    assert '咖啡馆' in sent_instruction
+    # 验证头像偏上 25% 裁剪保留顶部暖色头顶区域而非正中心裁剪
+    out_file = settings.OUTPUT_DIR / task['results'][0].split('/')[-1]
+    with Image.open(out_file) as avatar_im:
+        assert avatar_im.size == (512, 512)
+        assert avatar_im.getpixel((256, 10))[0] > 180
+
+    # 3. 本地 SD-Turbo 中文指令自动映射为英文摄影提示词
+    en_prompt = _to_diffusion_prompt('温暖木质咖啡馆内，橄榄绿休闲衬衫，咖啡暖光头像', {'category': 'avatar'})
+    assert 'cafe' in en_prompt.lower() and 'warm' in en_prompt.lower()
+

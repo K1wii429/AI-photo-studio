@@ -10,11 +10,20 @@ from .photo_tools import check_image, crop_image
 from .studio_images import BACKGROUNDS, ID_SPECS, adjust_image, compose_id, save_output
 
 SCENARIOS = {
-    'professional': '生成自然真实的职业形象照，正式商务服装，简洁摄影棚背景，自然正面光照',
-    'portrait': '生成自然写真，柔和光影与自然环境，保留真实皮肤纹理和人物特征',
-    'avatar': '生成正面单人头像，简洁背景，脸部清晰，居中构图',
-    'graduation': '生成学士服毕业纪念照，校园背景，学士帽与学士服结构准确',
-    'children': '生成自然真实的儿童成长肖像，使用适龄日常服装与温和光线；严格保留原儿童的年龄、五官与儿童体态，不成人化、不添加成人妆容',
+    'professional': '生成自然真实的职业形象照，彻底替换原图背景与旧服装，穿剪裁得体的正式商务服装，现代办公或摄影棚高级背景，自然立体光照',
+    'portrait': '生成自然真实的人像写真，彻底替换原图背景与旧服装，柔和自然光影与富有层次的环境氛围，保留真实皮肤纹理',
+    'avatar': '生成富有生活感与氛围感的单人社交头像，避免纯白底证件照观感，彻底替换原图背景与旧服装，构图自然舒展',
+    'graduation': '生成学士服毕业纪念照，彻底替换原图背景与旧服装，校园自然风景背景，学士帽与学士服结构准确',
+    'children': '生成自然真实的儿童成长肖像，彻底替换原图背景与旧服装，使用适龄日常服装与温和光线；严格保留原儿童的年龄、五官、性别与儿童体态，不成人化、不添加成人妆容',
+}
+
+# 当用户已选择具体模板或填写了明确风格描述时，避免用僵硬的“简洁背景/正面光”覆盖模板和用户意图
+SCENARIO_DIRECTED = {
+    'professional': '生成自然真实的职业形象照，彻底替换原图纯色背景与旧服装',
+    'portrait': '生成自然真实的人像写真，彻底替换原图背景与旧服装',
+    'avatar': '生成富有生活感的单人社交头像，彻底替换原图纯色背景与旧服装，避免证件照观感',
+    'graduation': '生成学士服毕业纪念照，学士帽与学士服结构准确，彻底替换原图背景与旧服装',
+    'children': '生成自然真实的儿童成长肖像，彻底替换原图背景与旧服装；严格保留原儿童的年龄、五官、性别与儿童体态，不成人化、不添加成人妆容',
 }
 
 ID_OUTFITS = {
@@ -96,7 +105,16 @@ def generate(image_path, instruction, params, provider, template=None):
             if edited_path:
                 edited_path.unlink(missing_ok=True)
     if category in SCENARIOS:
-        instruction = SCENARIOS[category] + '；保持原人物身份、五官比例和年龄特征不变；' + instruction
+        has_direction = bool(
+            (template and template.prompt_hint) or (params.get('instruction') or '').strip()
+        )
+        prefix = SCENARIO_DIRECTED[category] if has_direction else SCENARIOS[category]
+        instruction = prefix + '；严格保持原人物身份、五官比例、年龄与原有性别不变；' + instruction
+    elif (params.get('instruction') or '').strip():
+        instruction = (
+            '彻底按描述重绘场景、服装与光影，严格保持原人物身份、五官比例、年龄与原有性别不变；'
+            + instruction
+        )
     actual_params = dict(params)
     if template and template.image_path.startswith('/files/templates/'):
         name = template.image_path.removeprefix('/files/templates/')
@@ -117,8 +135,11 @@ def generate(image_path, instruction, params, provider, template=None):
         try:
             for path in paths:
                 with Image.open(path) as image:
-                    converted.append(save_output(ImageOps.fit(image, (512, 512),
-                                                               Image.Resampling.LANCZOS), 'avatar'))
+                    # 偏上 25% 构图裁为 1:1 头像，避免云端竖构图半身照被居中裁切头顶
+                    converted.append(save_output(
+                        ImageOps.fit(image, (512, 512), Image.Resampling.LANCZOS, centering=(0.5, 0.25)),
+                        'avatar',
+                    ))
             return converted, bool(provider.mock_mode)
         except Exception:
             for path in converted:

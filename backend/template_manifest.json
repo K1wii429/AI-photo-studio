@@ -49,7 +49,7 @@
     "sha256": "d73dee87d354b3827e024c8f39c63340edef05d83fe92f389d60ac7340a107eb",
     "name": "红领学士服 · 校园长廊",
     "category": "graduation",
-    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征",
+    "prompt_hint": "中国大学校园长廊毕业照，替换原背景与旧服装，穿黑色红领学士服、戴标准学士帽，自然校园光线与纵深走廊虚化；仅迁移服装与场景，严格保持原人物身份、五官、年龄与原有性别",
     "subject_gender": "male"
   },
   {
@@ -66,7 +66,7 @@
     "sha256": "cce68b6eaf79daec28271b64cda4e7a061f06f7e3b6e12d8555b99bc671e4a1f",
     "name": "红领学士服 · 走廊微笑",
     "category": "graduation",
-    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征",
+    "prompt_hint": "中国大学教学楼走廊毕业照，替换原背景与旧服装，穿黑色红领学士服与学士帽，自然微笑与柔和走廊散景；仅迁移服装与场景，严格保持原人物身份、五官、年龄与原有性别",
     "subject_gender": "male"
   },
   {
@@ -92,7 +92,7 @@
     "sha256": "cbeb9d15a93a64a437dd27c4437fb0ca4e3bfcb6148cdee9deab51a760e86390",
     "name": "蓝领学士服 · 教学楼前",
     "category": "graduation",
-    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征",
+    "prompt_hint": "中国大学教学楼前广场毕业照，替换原背景与旧服装，穿黑色蓝领学士服与学士帽，明亮自然日光与校园绿树建筑背景；仅迁移服装与场景，严格保持原人物身份、五官、年龄与原有性别",
     "subject_gender": "female"
   },
   {
@@ -213,7 +213,7 @@
     "sha256": "45b9dcd2149f8723d3fa8a9df33ed0d51857e85469d0b3e4a79a119fabb0089d",
     "name": "北京职场 · 灰色商务西装",
     "category": "professional",
-    "prompt_hint": "参考中国职场中的服装、自然光线与商务环境；只迁移服装与场景，保留用户身份、五官与年龄",
+    "prompt_hint": "北京现代办公室内半身商务肖像，替换原背景与旧服装，穿剪裁利落的炭灰色商务西装与白衬衫，现代职场玻璃幕墙虚化背景与柔和自然光；仅迁移服装与场景，严格保持原人物身份、五官、年龄与原有性别",
     "subject_gender": "male",
     "age_group": "adult",
     "source": "imagegen / 2026-10-15 / fictional Chinese person"
@@ -223,7 +223,7 @@
     "sha256": "bf028d86c556a7f7fcbcd50d75a718c3562696532391db9e1b1035aea7b222af",
     "name": "上海职场 · 藏蓝正装",
     "category": "professional",
-    "prompt_hint": "参考中国职场中的服装、自然光线与商务环境；只迁移服装与场景，保留用户身份、五官与年龄",
+    "prompt_hint": "上海现代办公楼大堂半身商务肖像，替换原背景与旧服装，穿剪裁得体的藏蓝色商务正装与浅色内搭，明亮通透大堂虚化背景与柔和自然光；仅迁移服装与场景，严格保持原人物身份、五官、年龄与原有性别",
     "subject_gender": "female",
     "age_group": "adult",
     "source": "imagegen / 2026-10-15 / fictional Chinese person"
@@ -233,7 +233,7 @@
     "sha256": "0ce803f1e9e90905b937760e919cbbf97f6a0c74a873d7b2c43ea44fcd28f39f",
     "name": "创意职场 · 休闲商务",
     "category": "professional",
-    "prompt_hint": "参考中国职场中的服装、自然光线与商务环境；只迁移服装与场景，保留用户身份、五官与年龄",
+    "prompt_hint": "现代共享创意工作室半身职业肖像，替换原背景与旧服装，穿质感灰色休闲商务夹克与简洁内搭，开放式木质绿植办公空间虚化背景与自然日光；仅迁移服装与场景，严格保持原人物身份、五官、年龄与原有性别",
     "subject_gender": "male",
     "age_group": "adult",
     "source": "imagegen / 2026-10-15 / fictional Chinese person"
@@ -243,7 +243,7 @@
     "sha256": "d5489385ca19f8ec75e5d2aa5339ee84941d069357882eadc77dbea8f7ba1380",
     "name": "新中式 · 园林墨蓝",
     "category": "portrait",
-    "prompt_hint": "参考中国园林、街道与生活场景中的自然光影和服装；保留用户身份、五官与年龄",
+    "prompt_hint": "苏州古典园林长廊半身新中式肖像，替换原背景与旧服装，穿素雅墨蓝色立领盘扣新中式上衣，粉墙黛瓦与翠竹廊道虚化背景、克制柔和自然光；仅迁移服装与场景，严格保持原人物身份、五官、年龄与原有性别",
     "subject_gender": "male",
     "age_group": "adult",
     "source": "imagegen / 2026-10-15 / fictional Chinese person"
@@ -253,7 +253,7 @@
     "sha256": "24784923b23c0a16267a492deb00f181b3365643ae727d68972aacca00624d6e",
     "name": "日常头像 · 窗边丹宁",
     "category": "avatar",
-    "prompt_hint": "参考适合社交头像的自然表情、休闲服装与柔和背景；保留用户身份、五官与年龄，不制作证件照",
+    "prompt_hint": "暖色窗边生活感社交头像，彻底替换原白底与旧服装，穿休闲丹宁牛仔夹克，温暖自然窗光洒在脸侧，室内柔和虚化背景，轻松微侧肩与自然神态，非证件照；严格保持原人物身份、五官、年龄与原有性别",
     "subject_gender": "female",
     "age_group": "adult",
     "source": "imagegen / 2026-10-15 / fictional Chinese person"
@@ -263,7 +263,7 @@
     "sha256": "ec39fc4a5b723f1b60eb6b105dd4d3b93894e3972e24e5774e1d05221ccb50b0",
     "name": "日常头像 · 咖啡暖光",
     "category": "avatar",
-    "prompt_hint": "参考适合社交头像的自然表情、休闲服装与柔和背景；保留用户身份、五官与年龄，不制作证件照",
+    "prompt_hint": "温暖木质咖啡馆内生活感半身社交头像，彻底替换原纯色背景与旧服装，换穿橄榄绿色亚麻休闲衬衫，背景为柔焦咖啡馆暖色吊灯光斑与绿植，温暖环境光照亮面部，自然放松神态，非证件照；严格保持原人物身份、五官、年龄与原有性别",
     "subject_gender": "male",
     "age_group": "adult",
     "source": "imagegen / 2026-10-15 / fictional Chinese person"
@@ -273,7 +273,7 @@
     "sha256": "5ebfc841fbf56c11de5559692a158b5b0754be0adbecb22a5ee2da681b13abeb",
     "name": "日常头像 · 公园晚晴",
     "category": "avatar",
-    "prompt_hint": "参考适合社交头像的自然表情、休闲服装与柔和背景；保留用户身份、五官与年龄，不制作证件照",
+    "prompt_hint": "城市公园金色傍晚生活感社交头像，彻底替换原纯色背景与旧服装，换穿柔和奶油色针织开衫，暖金逆光与树影草坪散景背景，放松侧肩与自然微笑，非证件照；严格保持原人物身份、五官、年龄与原有性别",
     "subject_gender": "female",
     "age_group": "adult",
     "source": "imagegen / 2026-10-15 / fictional Chinese person"
@@ -283,7 +283,7 @@
     "sha256": "92c5d4eade874f870e6ac36e68a15098affde98fd8a1314cbc8bde4d7975365a",
     "name": "日常头像 · 城市暮色",
     "category": "avatar",
-    "prompt_hint": "参考适合社交头像的自然表情、休闲服装与柔和背景；保留用户身份、五官与年龄，不制作证件照",
+    "prompt_hint": "中国城市傍晚暮色街头生活感社交头像，彻底替换原纯色背景与旧服装，换穿简洁黑色休闲夹克与白色内搭 T 恤，冷暖交织的城市暮色灯光虚化背景，立体氛围侧光，非证件照；严格保持原人物身份、五官、年龄与原有性别",
     "subject_gender": "male",
     "age_group": "adult",
     "source": "imagegen / 2026-10-15 / fictional Chinese person"
@@ -323,7 +323,7 @@
     "sha256": "70fad1d95be33d830e3de7df81b54cc3ccf1ef552cc3839355da12f26de24e9a",
     "name": "童年纪念 · 柔光针织",
     "category": "children",
-    "prompt_hint": "仅参考适龄日常服装、温和光线和成长场景；严格保留原儿童年龄、五官与儿童体态，不成人化、不添加成人妆容",
+    "prompt_hint": "明亮温馨家庭摄影棚儿童肖像，替换原背景与旧服装，穿适龄浅粉色柔软针织衫，柔光窗影与浅暖背景、自然纯真微笑；严格保留原儿童年龄、五官、性别与儿童体态，不成人化、不添加成人妆容",
     "subject_gender": "female",
     "age_group": "child",
     "source": "imagegen / 2026-10-15 / fictional Chinese person"
@@ -333,7 +333,7 @@
     "sha256": "9b9788e7d5c2e2b4f289a60c403fca5893bc7719e6cc3b236384b21db50d8f0e",
     "name": "童年纪念 · 公园日光",
     "category": "children",
-    "prompt_hint": "仅参考适龄日常服装、温和光线和成长场景；严格保留原儿童年龄、五官与儿童体态，不成人化、不添加成人妆容",
+    "prompt_hint": "中国城市公园柔和绿荫儿童成长肖像，替换原背景与旧服装，穿适龄浅蓝色针织开衫，晴朗自然日光与草木散景、天真自然笑容；严格保留原儿童年龄、五官、性别与儿童体态，不成人化、不添加成人妆容",
     "subject_gender": "male",
     "age_group": "child",
     "source": "imagegen / 2026-10-15 / fictional Chinese person"
@@ -343,7 +343,7 @@
     "sha256": "7d73898ff8f46db71f2051844c4605baee0f72b78a4c3e8f4ca2164e3ecfbc6b",
     "name": "成长纪念 · 校园清风",
     "category": "children",
-    "prompt_hint": "仅参考适龄日常服装、温和光线和成长场景；严格保留原儿童年龄、五官与儿童体态，不成人化、不添加成人妆容",
+    "prompt_hint": "中国校园花园清风儿童成长肖像，替换原背景与旧服装，穿适龄浅蓝色校园休闲衬衫，绿树亭台虚化背景与柔和自然日光；严格保留原儿童年龄、五官、性别与儿童体态，不成人化、不添加成人妆容",
     "subject_gender": "female",
     "age_group": "child",
     "source": "imagegen / 2026-10-15 / fictional Chinese person"
@@ -353,7 +353,7 @@
     "sha256": "4cca0381dca4c00361e9697ad5cfe67d7d0656453071290147fd018eb7ed51fd",
     "name": "童年纪念 · 奶油影棚",
     "category": "children",
-    "prompt_hint": "仅参考适龄日常服装、温和光线和成长场景；严格保留原儿童年龄、五官与儿童体态，不成人化、不添加成人妆容",
+    "prompt_hint": "明亮奶油色调家庭影棚儿童成长肖像，替换原背景与旧服装，穿适龄奶油色编织毛衣，柔和窗光与温馨浅米色背景、纯真微笑；严格保留原儿童年龄、五官、性别与儿童体态，不成人化、不添加成人妆容",
     "subject_gender": "male",
     "age_group": "child",
     "source": "imagegen / 2026-10-15 / fictional Chinese person"
@@ -363,7 +363,7 @@
     "sha256": "863631397af351313351af675fcfdaf7bdbb0154ff3bd2d681760cc0cb01300b",
     "name": "成长纪念 · 河畔晴天",
     "category": "children",
-    "prompt_hint": "仅参考适龄日常服装、温和光线和成长场景；严格保留原儿童年龄、五官与儿童体态，不成人化、不添加成人妆容",
+    "prompt_hint": "中国晴天河畔公园儿童成长肖像，替换原背景与旧服装，穿适龄藏蓝色休闲拉链夹克，河岸垂柳绿景与明媚自然光；严格保留原儿童年龄、五官、性别与儿童体态，不成人化、不添加成人妆容",
     "subject_gender": "male",
     "age_group": "child",
     "source": "imagegen / 2026-10-15 / fictional Chinese person"
@@ -373,7 +373,7 @@
     "sha256": "a07dbd0447e2a5e46130516bd73a419353d3aac98f2de35107883058cb6fff03",
     "name": "海边日记 · 厦门晨风",
     "category": "portrait",
-    "prompt_hint": "参考中国海边的清淡蓝调、自然风光与亚麻服装；只迁移服装与场景，保留用户身份、五官和年龄",
+    "prompt_hint": "厦门清晨阴天海边半身写真，彻底替换原背景与旧服装，换穿清淡蓝色亚麻休闲衬衫，背景为微风海面与远方城市天际线，清透低饱和淡海蓝自然光影；仅迁移服装与场景，严格保持原人物身份、五官、年龄与原有性别",
     "subject_gender": "female",
     "age_group": "adult",
     "source": "imagegen / 2026-10-15 / fictional Chinese person"

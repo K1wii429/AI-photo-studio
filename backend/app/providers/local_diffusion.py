@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import threading
 import uuid
 from pathlib import Path
@@ -30,6 +31,69 @@ _LOCK = threading.Lock()
 _INFERENCE_LOCK = threading.Lock()
 
 
+# SD-Turbo 使用英文 CLIP 编码器；将常见中文摄影/场景/服装词映射为清晰英文提示，避免中文被丢弃
+_ZH_EN_HINTS: tuple[tuple[str, str], ...] = (
+    ('咖啡', 'cozy warm cafe interior background, warm tungsten bokeh lights'),
+    ('暖光', 'warm golden ambient lighting'),
+    ('海边', 'coastal seaside blue hour twilight ocean background'),
+    ('蓝调', 'cinematic blue hour twilight lighting'),
+    ('日落', 'warm sunset golden hour light'),
+    ('公园', 'sunlit green park trees natural bokeh background'),
+    ('园林', 'traditional Suzhou Chinese garden white wall bamboo courtyard'),
+    ('新中式', 'modern Chinese collar embroidered jacket outfit'),
+    ('梧桐', 'plane tree city street candid photography'),
+    ('胶片', '35mm analog film grain soft warm color grading'),
+    ('窗边', 'soft window side light indoor portrait'),
+    ('城市暮色', 'urban evening dusk city lights bokeh background'),
+    ('暮色', 'dusk twilight ambient city lights'),
+    ('商务', 'tailored business suit and crisp shirt, modern office background'),
+    ('西装', 'tailored dark business suit'),
+    ('藏蓝', 'navy blue formal blazer outfit'),
+    ('白衬衫', 'clean crisp white collared shirt'),
+    ('休闲', 'relaxed casual knitwear or linen shirt'),
+    ('丹宁', 'casual denim jacket'),
+    ('学士服', 'black graduation gown and mortarboard cap, university campus background'),
+    ('银杏', 'golden autumn ginkgo trees campus sunlight'),
+    ('校园', 'university campus walkway natural daylight'),
+    ('影棚', 'clean studio portrait softbox lighting'),
+    ('暗色', 'moody dark studio backdrop rim lighting'),
+    ('黑白', 'high contrast monochrome black and white studio portrait'),
+    ('侧光', 'dramatic rim side lighting'),
+    ('奶油', 'soft creamy warm studio backdrop'),
+    ('河畔', 'sunny riverside outdoor natural daylight'),
+    ('儿童', 'natural candid child portrait, age-appropriate casual clothes'),
+    ('职业', 'professional corporate headshot portrait'),
+    ('头像', 'natural lifestyle social profile portrait, environmental background'),
+    ('写真', 'editorial lifestyle portrait photography, shallow depth of field'),
+    ('微笑', 'gentle natural smile'),
+)
+
+
+def _to_diffusion_prompt(instruction: str, params: dict | None = None) -> str:
+    """将中文创作指令转换为 SD-Turbo 英文 CLIP 可理解的摄影提示词，同时保留原有英文词。"""
+    text = (instruction or '').strip()
+    tags: list[str] = []
+    for zh, en in _ZH_EN_HINTS:
+        if zh in text and en not in tags:
+            tags.append(en)
+    category = (params or {}).get('category') or ''
+    if not tags:
+        cat_defaults = {
+            'professional': 'professional business portrait, tailored suit, modern office studio lighting',
+            'portrait': 'editorial natural lifestyle portrait, soft bokeh lighting, realistic skin texture',
+            'avatar': 'natural lifestyle portrait avatar, warm environmental background, shallow depth of field',
+            'graduation': 'graduation portrait wearing black academic gown and cap, sunny campus background',
+            'children': 'natural candid child portrait, gentle daylight, age-appropriate casual outfit',
+        }
+        if category in cat_defaults:
+            tags.append(cat_defaults[category])
+    # 保留用户手写的英文片段
+    ascii_words = ' '.join(re.findall(r'[A-Za-z][A-Za-z0-9,.\- ]{2,}', text)).strip()
+    if ascii_words:
+        tags.append(ascii_words)
+    if not tags:
+        return 'high quality photorealistic portrait photography, natural lighting, preserve facial identity'
+    return ', '.join(tags) + ', photorealistic portrait, preserve original facial identity, sharp focus'
 def diffusion_available() -> bool:
     """torch + diffusers 是否可用（只探测库，不触发权重下载）。"""
     try:
@@ -126,7 +190,7 @@ class LocalDiffusionProvider(ImageEditProvider):
         params = params or {}
         with Image.open(image_path) as image:
             init = image.convert("RGB")
-        strength = float(params['strength']) if params.get('strength') is not None else 0.55
+        strength = float(params['strength']) if params.get('strength') is not None else 0.62
         count = max(1, min(4, int(params.get('n') or 1)))
         if strength == 0:
             return [self._save(init) for _ in range(count)]
@@ -141,11 +205,12 @@ class LocalDiffusionProvider(ImageEditProvider):
         steps = max(math.ceil(1 / strength), max(1, min(8, int(params.get('steps') or 2))))
         pipe = self._pipeline("img2img")
 
+        prompt = _to_diffusion_prompt(instruction, params)
         # Scheduler/timesteps are mutable and shared by from_pipe; serialize
         # calls so concurrent tasks cannot corrupt each other's inference.
         with _INFERENCE_LOCK:
             result = pipe(
-                prompt=instruction or "high quality portrait photo",
+                prompt=prompt,
                 image=init,
                 strength=strength,
                 num_inference_steps=steps,
@@ -161,6 +226,7 @@ class LocalDiffusionProvider(ImageEditProvider):
 
         params = params or {}
         size = int(params.get("size") or 512)
+        prompt = _to_diffusion_prompt(prompt, params)
         pipe = self._pipeline("txt2img")
         with _INFERENCE_LOCK:
             result = pipe(

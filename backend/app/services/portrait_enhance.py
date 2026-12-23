@@ -55,31 +55,31 @@ OUTFIT_PRESETS: dict[str, dict[str, str]] = {
         "name": "深色商务西装",
         "category": "professional",
         "template_file": "cn-career-office.webp",
-        "instruction": "仅将人物服装替换为剪裁利落的深色商务西装与白衬衫，严格保留原人物五官、年龄、发型与神态",
+        "instruction": "彻底替换原有服装为剪裁利落的深色商务西装与白衬衫，领口肩线自然衔接，严格保留原人物的真实五官、性别、年龄、发型与神态",
     },
     "white_shirt": {
         "name": "简洁白衬衫",
         "category": "professional",
         "template_file": "cn-idphoto-studio.webp",
-        "instruction": "仅将人物服装替换为干净平整的纯白色翻领衬衫，严格保留原人物五官、年龄、发型与神态",
+        "instruction": "彻底替换原有服装为干净平整的纯白色翻领衬衫，领口肩线自然衔接，严格保留原人物的真实五官、性别、年龄、发型与神态",
     },
     "academic_gown": {
         "name": "黑色学士服",
         "category": "graduation",
         "template_file": "cn-graduation-ginkgo.webp",
-        "instruction": "仅将人物服装替换为标准黑色学士服与垂布，结构规整，严格保留原人物五官、年龄、发型与神态",
+        "instruction": "彻底替换原有服装为标准黑色学士服与垂布，结构规整，严格保留原人物的真实五官、性别、年龄、发型与神态",
     },
     "new_chinese": {
         "name": "现代新中式立领",
         "category": "portrait",
         "template_file": "cn-newchinese.png",
-        "instruction": "仅将人物服装替换为素雅现代新中式立领盘扣服装，严格保留原人物五官、年龄、发型与神态",
+        "instruction": "彻底替换原有服装为素雅现代新中式立领盘扣服装，严格保留原人物的真实五官、性别、年龄、发型与神态",
     },
     "casual_knit": {
         "name": "质感针织休闲装",
         "category": "portrait",
         "template_file": "cn-portrait-garden-man.png",
-        "instruction": "仅将人物服装替换为简洁柔软的纯色针织休闲上衣，严格保留原人物五官、年龄、发型与神态",
+        "instruction": "彻底替换原有服装为简洁柔软的纯色针织休闲上衣，严格保留原人物的真实五官、性别、年龄、发型与神态",
     },
 }
 

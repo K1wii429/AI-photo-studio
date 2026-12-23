@@ -157,9 +157,9 @@ def validate_photo_for_purpose(image_path: str, purpose: str) -> dict:
         "message": "通过" if quality["passed"] else "请根据提示重拍或更换清晰正面照",
     })
 
-    # 2. 分辨率检查（满足目标规格或更高便于裁剪）
+    # 2. 分辨率检查（允许常见社交平台导出产生的 2 像素内压缩取整误差）
     tw, th = rule["target_size"]
-    res_ok = w >= tw and h >= th
+    res_ok = w >= tw - 2 and h >= th - 2
     checks.append({
         "item": "分辨率与像素尺寸",
         "passed": res_ok,

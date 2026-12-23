@@ -138,7 +138,7 @@ def create_order(
     if work is None or work.user_id != user.id:
         raise HTTPException(status_code=404, detail="作品不存在")
     category = body.spec.category or work.category or "general"
-    # 前端历史上会传 amount=0（编辑器直接下单）；此时按价格表与优惠活动计算
+    # 统一由服务端规则计价，防止前端篡改金额或跳过多份 9 折优惠
     quoted = quote_order_amount(
         category,
         body.spec.spec,
@@ -147,16 +147,10 @@ def create_order(
         coupon_code=body.coupon_code,
     )
     unit_price = quoted["unit_price"]
-    if body.amount is not None and body.amount > 0 and not body.coupon_code.strip():
-        original_amount = round(body.amount, 2)
-        discount_amount = 0.0
-        amount = original_amount
-        coupon_code = ""
-    else:
-        original_amount = quoted["original_amount"]
-        discount_amount = quoted["discount_amount"]
-        amount = quoted["final_amount"]
-        coupon_code = quoted["coupon_code"]
+    original_amount = quoted["original_amount"]
+    discount_amount = quoted["discount_amount"]
+    amount = quoted["final_amount"]
+    coupon_code = quoted["coupon_code"]
 
     # 关联作品、生成路线与关键参数（跨成员约定：D 负责把订单与作品/参数绑定）
     task = db.get(Task, work.task_id) if work.task_id else None

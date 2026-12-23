@@ -183,6 +183,7 @@ BASE_PRICE = {
     "portrait": 49.9,
     "avatar": 29.9,
     "graduation": 59.9,
+    "children": 39.9,
     "background": 9.9,
     "general": 29.9,
 }
@@ -255,12 +256,16 @@ def quote_order_amount(
     coupon_code: str = "",
 ) -> dict:
     """F29 实时金额与优惠活动计算（含多份 9 折与优惠码核验）。"""
+    if int(quantity) < 1:
+        raise HTTPException(status_code=400, detail="购买份数须至少为 1 份")
+    if unit_price_override is not None and unit_price_override < 0:
+        raise HTTPException(status_code=400, detail="商品单价不能为负数")
     unit_price = (
         round(float(unit_price_override), 2)
         if unit_price_override is not None and unit_price_override > 0
         else quote_unit_price(category, spec)
     )
-    qty = max(1, int(quantity))
+    qty = int(quantity)
     original = round(unit_price * qty, 2)
     discount = 0.0
     details: list[str] = []

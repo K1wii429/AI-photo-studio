@@ -307,8 +307,10 @@ def _cached_preview_cutout(
     source: str, mtime_ns: int, file_size: int, max_side: int
 ) -> tuple[bytes, bool]:
     """按源文件版本缓存预览尺寸透明前景，避免调节背景参数时反复运行 U2-Net。"""
+    from PIL import ImageOps
+
     with Image.open(source) as raw:
-        img = raw.convert("RGB")
+        img = ImageOps.exif_transpose(raw).convert("RGB")
         if max(img.size) > max_side:
             img.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
     if not rembg_available():
@@ -368,7 +370,8 @@ def preview_matting_or_background(
     """实时预览专用：复用缓存前景快速渲染抠图或背景替换结果。"""
     src = Path(image_path)
     st = src.stat()
-    png_bytes, is_mock = _cached_preview_cutout(str(src.resolve()), st.st_mtime_ns, st.st_size, max_side)
+    matting_side = min(max_side, 720)
+    png_bytes, is_mock = _cached_preview_cutout(str(src.resolve()), st.st_mtime_ns, st.st_size, matting_side)
     with Image.open(io.BytesIO(png_bytes)) as fg_raw:
         fg = fg_raw.convert("RGBA")
     if mode == "matting":

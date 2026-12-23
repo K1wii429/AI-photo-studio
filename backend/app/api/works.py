@@ -126,8 +126,12 @@ def download(work_id: int, variant: Literal['hd', 'share', 'sheet'] = 'hd',
         return FileResponse(path, filename=f'AI-photo-{work.id}-HD' + __import__('pathlib').Path(path).suffix,
                             headers={'Cache-Control': 'private, no-store'})
     with Image.open(path) as image:
-        if variant == 'sheet' and (work.category != 'idphoto' or image.size not in
-                                   ((295, 413), (413, 579), (390, 567))):
+        std_sizes = ((295, 413), (413, 579), (390, 567))
+        size_ok = any(
+            abs(image.width - sw) <= 2 and abs(image.height - sh) <= 2
+            for sw, sh in std_sizes
+        )
+        if variant == 'sheet' and (work.category != 'idphoto' or not size_ok):
             raise HTTPException(400, '打印排版仅支持标准证件照作品')
         rendered = share_image(image) if variant == 'share' else print_sheet(image)
         stream = io.BytesIO()

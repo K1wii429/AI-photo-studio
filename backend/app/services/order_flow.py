@@ -199,15 +199,106 @@ DEFAULT_ITEM_NAME = {
     "portrait": "个人写真",
     "avatar": "头像定制",
     "graduation": "毕业纪念照",
+    "children": "儿童成长照",
     "background": "背景替换",
     "general": "AI 照相馆成片",
 }
+
+# F29 优惠活动规则：满减 / 折扣码，前后端统一由服务端试算与核验
+COUPONS: dict[str, dict] = {
+    "WELCOME10": {
+        "code": "WELCOME10",
+        "name": "新人满 15 减 5",
+        "type": "minus",
+        "min_amount": 15.0,
+        "value": 5.0,
+        "max_discount": 5.0,
+        "description": "订单原价满 15 元立减 5 元",
+    },
+    "STUDIO85": {
+        "code": "STUDIO85",
+        "name": "全场 85 折优惠",
+        "type": "percent",
+        "min_amount": 20.0,
+        "value": 0.85,
+        "max_discount": 20.0,
+        "description": "订单原价满 20 元享 85 折，最高减 20 元",
+    },
+    "GRAD2026": {
+        "code": "GRAD2026",
+        "name": "毕业季满 40 减 10",
+        "type": "minus",
+        "min_amount": 40.0,
+        "value": 10.0,
+        "max_discount": 10.0,
+        "description": "订单原价满 40 元立减 10 元",
+    },
+}
+
+
+def list_coupons() -> list[dict]:
+    return list(COUPONS.values())
 
 
 def quote_unit_price(category: str, spec: str | None) -> float:
     """F28 首期定价：类别基础价 + 规格加价。"""
     base = BASE_PRICE.get(category, BASE_PRICE["general"])
     return round(base + SPEC_SURCHARGE.get(spec or "", 0.0), 2)
+
+
+def quote_order_amount(
+    category: str,
+    spec: str | None,
+    quantity: int = 1,
+    *,
+    unit_price_override: float | None = None,
+    coupon_code: str = "",
+) -> dict:
+    """F29 实时金额与优惠活动计算（含多份 9 折与优惠码核验）。"""
+    unit_price = (
+        round(float(unit_price_override), 2)
+        if unit_price_override is not None and unit_price_override > 0
+        else quote_unit_price(category, spec)
+    )
+    qty = max(1, int(quantity))
+    original = round(unit_price * qty, 2)
+    discount = 0.0
+    details: list[str] = []
+
+    # 3 份及以上享多份套装 9 折
+    if qty >= 3:
+        bulk_discount = round(original * 0.1, 2)
+        discount = round(discount + bulk_discount, 2)
+        details.append(f"满 {qty} 份套装 9 折省 ¥{bulk_discount:.2f}")
+
+    code = (coupon_code or "").strip().upper()
+    if code:
+        rule = COUPONS.get(code)
+        if rule is None:
+            raise HTTPException(status_code=400, detail=f"优惠码「{code}」无效或已过期")
+        if original < rule["min_amount"]:
+            raise HTTPException(
+                status_code=400,
+                detail=f"优惠码「{code}」需订单满 ¥{rule['min_amount']:.2f} 方可使用",
+            )
+        if rule["type"] == "minus":
+            coupon_discount = float(rule["value"])
+        else:
+            coupon_discount = round(original * (1.0 - float(rule["value"])), 2)
+        coupon_discount = round(min(coupon_discount, float(rule["max_discount"])), 2)
+        discount = round(min(original, discount + coupon_discount), 2)
+        details.append(f"{rule['name']}省 ¥{coupon_discount:.2f}")
+
+    final_amount = round(max(0.0, original - discount), 2)
+    return {
+        "unit_price": unit_price,
+        "quantity": qty,
+        "original_amount": original,
+        "discount_amount": discount,
+        "final_amount": final_amount,
+        "coupon_code": code,
+        "discount_detail": "；".join(details),
+    }
 
 
 def default_item_name(category: str) -> str:

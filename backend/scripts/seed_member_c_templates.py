@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import BASE_DIR, settings
 from app.core.database import Base, SessionLocal, engine
-from app.core.migrations import migrate_works
+from app.core.migrations import migrate_schema
 from app.models import Template
 
 
@@ -63,7 +63,7 @@ def main():
     args = parser.parse_args()
     entries = json.loads(args.manifest.read_text(encoding='utf-8'))
     Base.metadata.create_all(engine)
-    migrate_works(engine)
+    migrate_schema(engine)
     with SessionLocal() as db:
         count = seed_catalog(db, settings.TEMPLATE_DIR, entries)
     print(f'已导入 {count} 张模板并同步目录分类；保留后台上下架决定，显式淘汰条目下架。')

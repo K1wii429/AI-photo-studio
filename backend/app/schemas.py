@@ -129,8 +129,14 @@ class TaskOut(BaseModel):
     params: dict = Field(default_factory=dict)
 
 
+class MattingIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    photo_id: int = Field(gt=0)
+    hair_refine: bool = False
+
+
 class MattingOut(BaseModel):
-    """F09 抠图结果：透明底 PNG 的 Web 路径。"""
+    """F09/F14 抠图结果：透明底 PNG 的 Web 路径。"""
 
     image_path: str
     mock: bool = False
@@ -164,10 +170,133 @@ class ReplaceBackgroundIn(BaseModel):
     template_id: int | None = Field(default=None, gt=0)
     tone_match: float = Field(default=0.7, ge=0, le=1, allow_inf_nan=False)
     shadow: bool = True
+    hair_refine: bool = False
 
 
 class ReplaceBackgroundOut(BeautifyOut):
     pass
+
+
+class RetouchFeaturesIn(BaseModel):
+    """F12 五官精修参数（各项 0–100）。"""
+
+    model_config = ConfigDict(extra="forbid")
+    photo_id: int = Field(gt=0)
+    eye_enlarge: int = Field(default=0, ge=0, le=100)
+    face_slim: int = Field(default=0, ge=0, le=100)
+    eye_brighten: int = Field(default=0, ge=0, le=100)
+    lip_enhance: int = Field(default=0, ge=0, le=100)
+    nose_refine: int = Field(default=0, ge=0, le=100)
+
+
+class RetouchFeaturesOut(BeautifyOut):
+    applied: dict[str, int] = Field(default_factory=dict)
+
+
+class PoseOptimizeIn(BaseModel):
+    """F16 姿态智能优化参数。"""
+
+    model_config = ConfigDict(extra="forbid")
+    photo_id: int = Field(gt=0)
+    auto_level: bool = True
+    center_face: bool = True
+    angle_override: float | None = Field(default=None, ge=-15, le=15, allow_inf_nan=False)
+
+
+class PoseOptimizeOut(BeautifyOut):
+    roll_before: float = 0.0
+    applied_angle: float = 0.0
+
+
+class StyleTransferIn(BaseModel):
+    """F21 本地艺术风格迁移参数。"""
+
+    model_config = ConfigDict(extra="forbid")
+    photo_id: int = Field(gt=0)
+    style: Literal[
+        "film_warm", "studio_bw", "oil_paint", "watercolor", "new_chinese", "cyber_neon"
+    ] = "film_warm"
+    intensity: float = Field(default=0.75, ge=0, le=1, allow_inf_nan=False)
+
+
+class StyleTransferOut(BeautifyOut):
+    style: str = "film_warm"
+    intensity: float = 0.75
+
+
+class OutfitReplaceIn(BaseModel):
+    """F15 AI 服装替换独立任务入参。"""
+
+    model_config = ConfigDict(extra="forbid")
+    photo_id: int = Field(gt=0)
+    outfit_preset: Literal[
+        "business_suit", "white_shirt", "academic_gown", "new_chinese", "casual_knit"
+    ] = "business_suit"
+    route: Literal["cloud", "local"] | None = None
+    custom_note: str = Field(default="", max_length=500)
+    n: int = Field(default=1, ge=1, le=4)
+
+
+class BlemishSpot(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    x: float = Field(ge=0, le=1, allow_inf_nan=False)
+    y: float = Field(ge=0, le=1, allow_inf_nan=False)
+    radius: float = Field(default=0.02, ge=0.004, le=0.08, allow_inf_nan=False)
+
+
+class BlemishHealIn(BaseModel):
+    """F44 局部修瑕入参。"""
+
+    model_config = ConfigDict(extra="forbid")
+    photo_id: int = Field(gt=0)
+    spots: list[BlemishSpot] = Field(min_length=1, max_length=30)
+
+
+class BlemishHealOut(BeautifyOut):
+    spot_count: int = 0
+
+
+class PurposeValidateIn(BaseModel):
+    """F43 用途规则校验入参。"""
+
+    model_config = ConfigDict(extra="forbid")
+    photo_id: int = Field(gt=0)
+    purpose: Literal[
+        "general_one_inch", "cet_exam", "civil_service", "passport_visa", "social_avatar"
+    ] = "general_one_inch"
+
+
+class PurposeCheckItem(BaseModel):
+    item: str
+    passed: bool
+    expected: str
+    actual: str
+    message: str
+
+
+class PurposeValidateOut(BaseModel):
+    passed: bool
+    purpose: str
+    rule: dict
+    checks: list[PurposeCheckItem] = Field(default_factory=list)
+    disclaimer: str
+
+
+class BatchExportIn(BaseModel):
+    """F45 批量排版与多规格导出入参。"""
+
+    model_config = ConfigDict(extra="forbid")
+    photo_id: int = Field(gt=0)
+    specs: list[Literal["one_inch", "two_inch", "small_two_inch"]] = Field(
+        default_factory=lambda: ["one_inch", "two_inch"], min_length=1, max_length=3
+    )
+    backgrounds: list[Literal["white", "blue", "red"]] = Field(
+        default_factory=lambda: ["white", "blue"], min_length=1, max_length=3
+    )
+    sheets: list[Literal["five_inch", "six_inch", "a4"]] = Field(
+        default_factory=lambda: ["six_inch"], max_length=3
+    )
+    hair_refine: bool = True
 
 
 class LocalWorkCreateIn(BaseModel):
@@ -245,8 +374,30 @@ class OrderCreateIn(BaseModel):
     unit_price: float | None = Field(default=None, ge=0, le=100000, allow_inf_nan=False)
     amount: float | None = Field(default=None, ge=0, le=100000, allow_inf_nan=False)
     spec: OrderSpecIn = Field(default_factory=OrderSpecIn)
+    coupon_code: str = Field(default="", max_length=40)
     contact: str = Field(default="", max_length=120)
     remark: str = Field(default="", max_length=500)
+
+
+class OrderQuoteIn(BaseModel):
+    """F29 订单价格与优惠活动试算入参。"""
+
+    model_config = ConfigDict(extra="forbid")
+    work_id: int = Field(gt=0)
+    quantity: int = Field(default=1, ge=1, le=99)
+    spec: OrderSpecIn = Field(default_factory=OrderSpecIn)
+    coupon_code: str = Field(default="", max_length=40)
+
+
+class OrderQuoteOut(BaseModel):
+    unit_price: float
+    quantity: int
+    original_amount: float
+    discount_amount: float
+    final_amount: float
+    coupon_code: str = ""
+    discount_detail: str = ""
+    available_coupons: list[dict] = Field(default_factory=list)
 
 
 class OrderOut(BaseModel):
@@ -259,6 +410,9 @@ class OrderOut(BaseModel):
     item_name: str
     quantity: int
     unit_price: float
+    original_amount: float = 0.0
+    discount_amount: float = 0.0
+    coupon_code: str = ""
     amount: float
     status: str
     status_label: str = ""
@@ -278,7 +432,7 @@ class OrderOut(BaseModel):
     can_download: bool = False
     can_after_sale: bool = False
 
-    @field_validator("order_no", "item_name", "contact", "remark", mode="before")
+    @field_validator("order_no", "item_name", "contact", "remark", "coupon_code", mode="before")
     @classmethod
     def _blank_to_empty(cls, value: object) -> str:
         """历史库迁移出的列可能是 NULL，统一折叠成空串而不是 500。"""

@@ -1,8 +1,9 @@
 """学生1质检和任务入口；保留学生2的抠图接口。"""
 
+import tempfile
 from pathlib import Path
 
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
 from sqlalchemy.orm import Session
 
 from ..core.config import settings
@@ -12,16 +13,27 @@ from ..providers import get_provider
 from ..schemas import (
     BeautifyIn,
     BeautifyOut,
+    BlemishHealIn,
+    BlemishHealOut,
+    MattingIn,
     MattingOut,
+    OutfitReplaceIn,
     PhotoCheckIn,
+    PoseOptimizeIn,
+    PoseOptimizeOut,
     QualityOut,
     ReplaceBackgroundIn,
     ReplaceBackgroundOut,
+    RetouchFeaturesIn,
+    RetouchFeaturesOut,
+    StyleTransferIn,
+    StyleTransferOut,
     TaskCreateIn,
     TaskOut,
 )
-from ..services import imaging
+from ..services import imaging, portrait_enhance
 from ..services.orchestrator import run_task, settings_path
+from ..services.photo_tools import MAX_SIZE, decode_image
 from .photos import inspect_photo, own_photo
 
 router = APIRouter(prefix="/api/ai", tags=["ai"])
@@ -37,10 +49,13 @@ def check_quality(
 
 @router.post("/matting", response_model=MattingOut)
 def matting(
-    body: PhotoCheckIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+    body: MattingIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
 ):
     photo = own_photo(db, user, body.photo_id)
-    web_path, is_mock = imaging.run_matting(settings_path(photo.path))
+    if body.hair_refine:
+        web_path, is_mock = imaging.run_matting(settings_path(photo.path), hair_refine=True)
+    else:
+        web_path, is_mock = imaging.run_matting(settings_path(photo.path))
     derived = register_processed(db, user, photo, web_path, 'matting', is_mock)
     return MattingOut(image_path=web_path, mock=is_mock, processed_id=derived.id)
 
@@ -76,7 +91,9 @@ def replace_background(body: ReplaceBackgroundIn, user: User = Depends(get_curre
     background_image = None
     if body.template_id:
         template = db.get(Template, body.template_id)
-        if not template or not template.active or template.category != 'background':
+        if not template or not template.active or (
+            template.category != 'background' and not getattr(template, 'is_background', False)
+        ):
             raise HTTPException(400, '请选择已上架的背景模板')
         prefix = '/files/templates/'
         name = (template.image_path or '').removeprefix(prefix)
@@ -86,12 +103,189 @@ def replace_background(body: ReplaceBackgroundIn, user: User = Depends(get_curre
                 or path.resolve().parent != settings.TEMPLATE_DIR.resolve() or not path.is_file()):
             raise HTTPException(400, '背景素材不存在或路径无效')
         background_image = str(path)
-    web_path, is_mock = imaging.replace_background(
-        settings_path(photo.path), color=body.color, background_image=background_image,
-        tone_match=body.tone_match, shadow=body.shadow,
-    )
+    bg_kwargs = {
+        'color': body.color,
+        'background_image': background_image,
+        'tone_match': body.tone_match,
+        'shadow': body.shadow,
+    }
+    if body.hair_refine:
+        bg_kwargs['hair_refine'] = True
+    web_path, is_mock = imaging.replace_background(settings_path(photo.path), **bg_kwargs)
     derived = register_processed(db, user, photo, web_path, 'background', is_mock)
     return ReplaceBackgroundOut(image_path=web_path, mock=is_mock, processed_id=derived.id)
+
+
+@router.post('/replace-background-custom', response_model=ReplaceBackgroundOut)
+async def replace_background_custom(
+    photo_id: int = Form(..., gt=0),
+    background_file: UploadFile = File(...),
+    tone_match: float = Form(0.7),
+    shadow: bool = Form(True),
+    hair_refine: bool = Form(True),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """F10 自定义背景上传替换：校验用户背景图并与抠图前景合成。"""
+    photo = own_photo(db, user, photo_id)
+    if not 0.0 <= tone_match <= 1.0:
+        raise HTTPException(400, '色调协调强度须在 0 到 1 之间')
+    data = await background_file.read(MAX_SIZE + 1)
+    await background_file.close()
+    if len(data) > MAX_SIZE:
+        raise HTTPException(413, '背景图片不能超过 10MB')
+    bg_img = decode_image(data)
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(suffix='.jpg', delete=False) as tmp:
+            tmp_path = Path(tmp.name)
+        bg_img.save(tmp_path, format='JPEG', quality=95)
+        web_path, is_mock = imaging.replace_background(
+            settings_path(photo.path),
+            background_image=str(tmp_path),
+            tone_match=tone_match,
+            shadow=shadow,
+            hair_refine=hair_refine,
+        )
+    finally:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
+    derived = register_processed(db, user, photo, web_path, 'background', is_mock)
+    return ReplaceBackgroundOut(image_path=web_path, mock=is_mock, processed_id=derived.id)
+
+
+@router.post('/retouch-features', response_model=RetouchFeaturesOut)
+def retouch_features(
+    body: RetouchFeaturesIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    """F12 五官精修：基于 MediaPipe 478 点的大眼/瘦脸/鼻翼/亮眼/唇色局部微调。"""
+    photo = own_photo(db, user, body.photo_id)
+    try:
+        web_path, applied = portrait_enhance.retouch_features(
+            settings_path(photo.path),
+            eye_enlarge=body.eye_enlarge,
+            face_slim=body.face_slim,
+            eye_brighten=body.eye_brighten,
+            lip_enhance=body.lip_enhance,
+            nose_refine=body.nose_refine,
+        )
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from None
+    derived = register_processed(db, user, photo, web_path, 'retouch')
+    return RetouchFeaturesOut(image_path=web_path, processed_id=derived.id, applied=applied)
+
+
+@router.post('/pose-optimize', response_model=PoseOptimizeOut)
+def pose_optimize(
+    body: PoseOptimizeIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    """F16 姿态智能优化：自动测量头部倾角并水平扶正、居中对齐构图。"""
+    photo = own_photo(db, user, body.photo_id)
+    try:
+        web_path, roll_before, applied_angle = portrait_enhance.optimize_pose(
+            settings_path(photo.path),
+            auto_level=body.auto_level,
+            center_face=body.center_face,
+            angle_override=body.angle_override,
+        )
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from None
+    derived = register_processed(db, user, photo, web_path, 'pose')
+    return PoseOptimizeOut(
+        image_path=web_path,
+        processed_id=derived.id,
+        roll_before=roll_before,
+        applied_angle=applied_angle,
+    )
+
+
+@router.get('/styles')
+def list_style_presets():
+    """F21 返回全部本地保身份艺术风格预设。"""
+    return [{'key': k, **v} for k, v in portrait_enhance.STYLE_PRESETS.items()]
+
+
+@router.post('/style-transfer', response_model=StyleTransferOut)
+def style_transfer(
+    body: StyleTransferIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    """F21 本地即时风格迁移：保持人物五官特征，转换指定视觉风格。"""
+    photo = own_photo(db, user, body.photo_id)
+    try:
+        web_path = portrait_enhance.apply_style_transfer(
+            settings_path(photo.path), style=body.style, intensity=body.intensity
+        )
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from None
+    derived = register_processed(db, user, photo, web_path, 'style')
+    return StyleTransferOut(
+        image_path=web_path, processed_id=derived.id, style=body.style, intensity=body.intensity
+    )
+
+
+@router.get('/outfits')
+def list_outfit_presets():
+    """F15 返回全部 AI 服装替换预设清单。"""
+    return [
+        {'key': k, 'name': v['name'], 'category': v['category']}
+        for k, v in portrait_enhance.OUTFIT_PRESETS.items()
+    ]
+
+
+@router.post('/outfit-replace', response_model=TaskOut)
+def outfit_replace(
+    body: OutfitReplaceIn,
+    background: BackgroundTasks,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """F15 AI 服装替换专用入口：自动匹配预设指令与模板并提交异步任务。"""
+    preset = portrait_enhance.OUTFIT_PRESETS[body.outfit_preset]
+    instruction = preset['instruction']
+    if body.custom_note.strip():
+        instruction = instruction + '；' + body.custom_note.strip()
+    template = (
+        db.query(Template)
+        .filter(
+            Template.active.is_(True),
+            Template.image_path == f"/files/templates/{preset['template_file']}",
+        )
+        .first()
+    )
+    return create_task(
+        TaskCreateIn(
+            photo_id=body.photo_id,
+            route=body.route,
+            template_id=template.id if template else None,
+            params={
+                'category': preset['category'],
+                'instruction': instruction,
+                'n': body.n,
+            },
+        ),
+        background,
+        user,
+        db,
+    )
+
+
+@router.post('/blemish-heal', response_model=BlemishHealOut)
+def blemish_heal(
+    body: BlemishHealIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    """F44 局部修瑕：基于点选坐标与半径精准修复小范围瑕疵，不改变人物五官身份。"""
+    photo = own_photo(db, user, body.photo_id)
+    try:
+        web_path = portrait_enhance.blemish_heal(
+            settings_path(photo.path),
+            [spot.model_dump() for spot in body.spots],
+        )
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from None
+    derived = register_processed(db, user, photo, web_path, 'heal')
+    return BlemishHealOut(
+        image_path=web_path, processed_id=derived.id, spot_count=len(body.spots)
+    )
 
 
 @tasks_router.get("/routes")

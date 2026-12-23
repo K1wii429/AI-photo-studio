@@ -130,6 +130,9 @@ class Order(Base):
     spec: Mapped[dict] = mapped_column(JSON, default=dict)
     quantity: Mapped[int] = mapped_column(Integer, default=1)
     unit_price: Mapped[float] = mapped_column(Float, default=0.0)
+    original_amount: Mapped[float] = mapped_column(Float, default=0.0)
+    discount_amount: Mapped[float] = mapped_column(Float, default=0.0)
+    coupon_code: Mapped[str] = mapped_column(String(40), default="")
     contact: Mapped[str] = mapped_column(String(120), default="")
     remark: Mapped[str] = mapped_column(Text, default="")
     # ---- F30 交付信息 ----

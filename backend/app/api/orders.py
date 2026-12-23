@@ -23,6 +23,8 @@ from ..schemas import (
     OrderCreateIn,
     OrderDetailOut,
     OrderOut,
+    OrderQuoteIn,
+    OrderQuoteOut,
     PayIn,
     PaymentOut,
 )
@@ -44,11 +46,12 @@ from ..services.order_flow import (
     after_sale_out,
     apply_transition,
     default_item_name,
+    list_coupons,
     now,
     order_out,
     order_status_label,
     payment_out,
-    quote_unit_price,
+    quote_order_amount,
 )
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
@@ -100,6 +103,29 @@ def _delivery_payload(order: Order, work: Work | None) -> DeliveryOut:
 # ------------------------------------------------------------------------ F28
 
 
+@router.get("/coupons")
+def available_coupons():
+    """F29 返回当前可用优惠活动规则。"""
+    return list_coupons()
+
+
+@router.post("/quote", response_model=OrderQuoteOut)
+def quote_order(
+    body: OrderQuoteIn,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """F29 实时试算订单金额与优惠活动。"""
+    work = db.get(Work, body.work_id)
+    if work is None or work.user_id != user.id:
+        raise HTTPException(status_code=404, detail="作品不存在")
+    category = body.spec.category or work.category or "general"
+    quoted = quote_order_amount(
+        category, body.spec.spec, body.quantity, coupon_code=body.coupon_code
+    )
+    return OrderQuoteOut(**quoted, available_coupons=list_coupons())
+
+
 @router.post("", response_model=OrderOut)
 def create_order(
     body: OrderCreateIn,
@@ -107,26 +133,36 @@ def create_order(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """F28 创建订单：记录商品、规格、金额，状态初始为待支付。"""
+    """F28/F29 创建订单：记录商品、规格、原价、优惠与实付金额，状态初始为待支付。"""
     work = db.get(Work, body.work_id)
     if work is None or work.user_id != user.id:
         raise HTTPException(status_code=404, detail="作品不存在")
     category = body.spec.category or work.category or "general"
-    # 前端历史上会传 amount=0（编辑器直接下单）；此时按价格表计算，避免产生无法支付的零元订单
-    unit_price = (
-        body.unit_price
-        if body.unit_price is not None and body.unit_price > 0
-        else quote_unit_price(category, body.spec.spec)
+    # 前端历史上会传 amount=0（编辑器直接下单）；此时按价格表与优惠活动计算
+    quoted = quote_order_amount(
+        category,
+        body.spec.spec,
+        body.quantity,
+        unit_price_override=body.unit_price,
+        coupon_code=body.coupon_code,
     )
-    amount = (
-        body.amount
-        if body.amount is not None and body.amount > 0
-        else round(unit_price * body.quantity, 2)
-    )
+    unit_price = quoted["unit_price"]
+    if body.amount is not None and body.amount > 0 and not body.coupon_code.strip():
+        original_amount = round(body.amount, 2)
+        discount_amount = 0.0
+        amount = original_amount
+        coupon_code = ""
+    else:
+        original_amount = quoted["original_amount"]
+        discount_amount = quoted["discount_amount"]
+        amount = quoted["final_amount"]
+        coupon_code = quoted["coupon_code"]
 
     # 关联作品、生成路线与关键参数（跨成员约定：D 负责把订单与作品/参数绑定）
     task = db.get(Task, work.task_id) if work.task_id else None
     spec = {**body.spec.model_dump(), "category": category}
+    if quoted["discount_detail"] and discount_amount > 0:
+        spec["discount_detail"] = quoted["discount_detail"]
     if task is not None:
         spec.setdefault("route", task.route)
         spec["task_id"] = task.id
@@ -137,6 +173,9 @@ def create_order(
         work_id=work.id,
         amount=amount,
         unit_price=unit_price,
+        original_amount=original_amount,
+        discount_amount=discount_amount,
+        coupon_code=coupon_code,
         quantity=body.quantity,
         item_name=body.item_name.strip() or default_item_name(category),
         spec=spec,

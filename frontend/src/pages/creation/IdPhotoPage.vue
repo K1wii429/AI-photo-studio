@@ -31,8 +31,14 @@ const selectedOutfit = ref('original');
 const requiresCloud = computed(() => selectedOutfit.value !== 'original');
 const cloudRoutes = useRemote(() => session.loggedIn ? '/tasks/routes' : null);
 const cloudUnavailable = computed(() => cloudRoutes.data?.routes?.find(route => route.value === 'cloud')?.mock);
-const input = ref(null), file = ref(null), preview = ref(''), consent = ref(false);
+const input = ref(null), file = ref(null), preview = ref(''), consent = ref(false), uploadedPhotoId = ref(null);
 const task = ref(null), work = ref(null), stage = ref(''), error = ref(''), busy = ref(false);
+// F43 用途规则校验与 F45 批量导出
+const purposeRules = useRemote('/photos/purpose-rules');
+const selectedPurpose = ref('general_one_inch'), purposeReport = ref(null), purposeBusy = ref(false);
+const batchSpecs = ref(['one_inch', 'two_inch']), batchColors = ref(['white', 'blue']), batchSheets = ref(['six_inch']);
+const batchBusy = ref(false), batchMessage = ref('');
+const paperOptions = [['five_inch', '5 寸相纸'], ['six_inch', '6 寸相纸'], ['a4', 'A4 排版']];
 const resultPath = computed(() => task.value?.status === 'done' ? task.value.results?.[0] : '');
 let activeController, pollTimer, generation = 0, alive = true;
 
@@ -64,8 +70,50 @@ function selectFile(value) {
     error.value = '请选择 10MB 以内的 JPG、PNG 或 WebP 照片。'; return;
   }
   if (preview.value) URL.revokeObjectURL(preview.value);
-  file.value = value; preview.value = URL.createObjectURL(value); resetResult();
+  file.value = value; preview.value = URL.createObjectURL(value); uploadedPhotoId.value = null; purposeReport.value = null; batchMessage.value = ''; resetResult();
   if (input.value) input.value.value = '';
+}
+async function ensureUploadedLocal() {
+  if (uploadedPhotoId.value) return uploadedPhotoId.value;
+  if (!file.value) throw new Error('请先上传一张正面单人照片。');
+  if (!consent.value) throw new Error('请先勾选同意在本站本地处理本人照片。');
+  const data = new FormData(); data.append('file', file.value); data.append('consent', 'true'); data.append('local_only', 'true');
+  const photo = await request('/photos/upload', { method:'POST', body:data });
+  uploadedPhotoId.value = photo.id;
+  return photo.id;
+}
+async function runPurposeCheck() {
+  if (purposeBusy.value || busy.value) return;
+  if (!session.loggedIn) return router.push('/login');
+  purposeBusy.value = true; error.value = ''; purposeReport.value = null;
+  try {
+    const photoId = await ensureUploadedLocal();
+    purposeReport.value = await request('/photos/validate-purpose', { method:'POST', body:{ photo_id:photoId, purpose:selectedPurpose.value } });
+  } catch (e) { error.value = e.message; }
+  finally { purposeBusy.value = false; }
+}
+function toggleMulti(listRef, key) {
+  const cur = listRef.value;
+  listRef.value = cur.includes(key) ? cur.filter(item => item !== key) : [...cur, key];
+}
+async function runBatchExport() {
+  if (batchBusy.value || busy.value) return;
+  if (!session.loggedIn) return router.push('/login');
+  if (!batchSpecs.value.length || !batchColors.value.length) { error.value = '请至少勾选一个规格和一种底色。'; return; }
+  batchBusy.value = true; error.value = ''; batchMessage.value = '';
+  try {
+    const photoId = await ensureUploadedLocal();
+    const blob = await request('/photos/batch-export', {
+      method:'POST',
+      body:{ photo_id:photoId, specs:batchSpecs.value, backgrounds:batchColors.value, sheets:batchSheets.value, hair_refine:true },
+      blob:true,
+    });
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = `AI照相馆-多规格批量导出-${photoId}.zip`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    batchMessage.value = '多规格证件照与排版 ZIP 包已开始下载。';
+  } catch (e) { error.value = e.message; }
+  finally { batchBusy.value = false; }
 }
 async function poll(taskId, version) {
   try {
@@ -152,6 +200,51 @@ onBeforeUnmount(() => { window.removeEventListener('paste', pasteImage); alive =
       </section>
       <section class="panel id-result"><div class="id-heading"><span>05 / 成品交付</span><strong>{{ resultPath ? '选择满意的成品' : '处理结果将在这里出现' }}</strong></div><div class="id-result-image" :class="{empty:!resultPath}"><PrivateImage v-if="resultPath" :src="resultPath" alt="生成的标准证件照" /><div v-else><ImageIcon :size="38" /><p>{{ busy ? '正在制作证件照…' : '上传照片并选择服装、规格与底色' }}</p><span v-if="task">任务状态：{{ task.status }} · {{ task.progress }}%</span></div></div><template v-if="resultPath"><p class="id-hint">已生成 {{ outfits.find(item=>item.key===selectedOutfit).name }} · {{ specs.find(item=>item.key===selectedSpec).name }} · {{ colors.find(item=>item.key===selectedColor).name }}底。保存后可下载电子照与六寸排版。</p><button v-if="!work" class="button primary id-result-action" :disabled="busy || task?.mock" @click="save">保存到我的作品<ArrowRight :size="16" /></button><template v-else><div class="id-downloads"><button class="button secondary" :disabled="busy" @click="download('hd')"><Download :size="15" />电子照</button><button class="button secondary" :disabled="busy" @click="download('sheet')"><Download :size="15" />六寸排版</button></div><RouterLink class="button primary id-result-action" :to="'/editor/'+work.id">继续编辑<ArrowRight :size="16" /></RouterLink></template></template><RouterLink v-if="task?.id" class="id-task-link" :to="'/tasks/'+task.id">查看任务详情 →</RouterLink></section>
     </div>
+    <section v-if="session.loggedIn" class="id-extra-grid">
+      <div class="panel">
+        <div class="id-heading"><span>F43 / 用途规则合规校验</span><strong>按考试、公考、签证等用途逐项核查照片</strong></div>
+        <div class="row-actions">
+          <select v-model="selectedPurpose" aria-label="选择校验用途" :disabled="purposeBusy">
+            <option v-for="rule in purposeRules.data || []" :key="rule.code" :value="rule.code">{{ rule.name }}</option>
+          </select>
+          <button class="button secondary" :disabled="purposeBusy || !file || !consent" @click="runPurposeCheck">{{ purposeBusy ? '正在校验…' : '执行用途校验' }}</button>
+        </div>
+        <div v-if="purposeReport" class="purpose-report">
+          <p class="purpose-summary" :class="{ ok: purposeReport.passed }">{{ purposeReport.passed ? '全部参考项目通过' : '发现待调整项，请查看明细' }} · 来源：{{ purposeReport.rule.source }}</p>
+          <ul class="purpose-list">
+            <li v-for="item in purposeReport.checks" :key="item.item" :class="{ ok: item.passed }">
+              <strong>{{ item.passed ? '通过' : '待改进' }} · {{ item.item }}</strong>
+              <span>要求：{{ item.expected }} ｜ 实测：{{ item.actual }}</span>
+              <small>{{ item.message }}</small>
+            </li>
+          </ul>
+          <p class="id-hint">{{ purposeReport.disclaimer }}</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="id-heading"><span>F45 / 批量排版与多规格一键导出</span><strong>单张原图一次抠图，打包多规格电子照与相纸排版 ZIP</strong></div>
+        <div class="batch-group">
+          <small>导出规格（多选）</small>
+          <div class="row-actions">
+            <button v-for="item in specs" :key="item.key" class="button secondary" :class="{ 'batch-active': batchSpecs.includes(item.key) }" @click="toggleMulti(batchSpecs, item.key)">{{ item.name }}</button>
+          </div>
+        </div>
+        <div class="batch-group">
+          <small>导出底色（多选）</small>
+          <div class="row-actions">
+            <button v-for="item in colors" :key="item.key" class="button secondary" :class="{ 'batch-active': batchColors.includes(item.key) }" @click="toggleMulti(batchColors, item.key)">{{ item.name }}</button>
+          </div>
+        </div>
+        <div class="batch-group">
+          <small>相纸排版（多选）</small>
+          <div class="row-actions">
+            <button v-for="[code, label] in paperOptions" :key="code" class="button secondary" :class="{ 'batch-active': batchSheets.includes(code) }" @click="toggleMulti(batchSheets, code)">{{ label }}</button>
+          </div>
+        </div>
+        <button class="button primary id-result-action" :disabled="batchBusy || !file || !consent" @click="runBatchExport"><Download :size="16" />{{ batchBusy ? '正在批量抠图与打包 ZIP…' : '一键打包下载多规格 ZIP' }}</button>
+        <p v-if="batchMessage" class="id-hint" style="color:#d7f57a">{{ batchMessage }}</p>
+      </div>
+    </section>
   </main>
 </template>
 
@@ -184,4 +277,14 @@ onBeforeUnmount(() => { window.removeEventListener('paste', pasteImage); alive =
 @media(max-width:760px){.id-outfit-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.id-outfit-visual{height:135px}.id-outfit-copy{min-height:116px;padding:12px 8px}.id-outfit-copy strong{font-size:12px}.id-outfit-copy small{font-size:10px}.id-outfit-copy svg{right:8px;top:12px;width:13px}.id-cloud-badge{left:5px;bottom:6px;padding:4px 5px;font-size:8px}}
 @media(max-width:410px){.id-outfit-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.id-outfit-grid .id-outfit-card:first-child{grid-column:1/-1}.id-outfit-grid .id-outfit-card:first-child .id-outfit-visual{height:110px}}
 @media(prefers-reduced-motion:reduce){.id-outfit-card{transition:none}}
+.id-extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
+.purpose-report{margin-top:16px;padding-top:14px;border-top:1px solid #ffffff22}
+.purpose-summary{font-size:13px;color:#ffd09b;margin:0 0 12px}.purpose-summary.ok{color:#d7f57a}
+.purpose-list{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.purpose-list li{padding:10px 12px;border-radius:10px;border:1px solid #ffb8aa44;background:#ffb8aa0a;display:grid;gap:4px;font-size:12px}
+.purpose-list li.ok{border-color:#d7f57a44;background:#d7f57a0a}
+.purpose-list small{color:#bec9bc;font-size:11px}
+.batch-group{margin-bottom:14px}.batch-group small{display:block;color:#bec9bc;font-size:11px;margin-bottom:8px}
+.batch-active{border-color:#d7f57a!important;color:#d7f57a!important;background:#d7f57a16!important}
+@media(max-width:960px){.id-extra-grid{grid-template-columns:1fr}}
 </style>

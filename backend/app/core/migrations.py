@@ -21,6 +21,9 @@ _COLUMN_ADDITIONS = {
         'spec': "JSON NOT NULL DEFAULT '{}'",
         'quantity': 'INTEGER NOT NULL DEFAULT 1',
         'unit_price': 'FLOAT NOT NULL DEFAULT 0',
+        'original_amount': 'FLOAT NOT NULL DEFAULT 0',
+        'discount_amount': 'FLOAT NOT NULL DEFAULT 0',
+        'coupon_code': "VARCHAR(40) NOT NULL DEFAULT ''",
         'contact': "VARCHAR(120) NOT NULL DEFAULT ''",
         'remark': "TEXT NOT NULL DEFAULT ''",
         # F30 交付信息
@@ -53,6 +56,9 @@ _BACKFILL = (
                "OR item_name = ''"),
     ('orders', 'UPDATE orders SET quantity = 1 WHERE quantity IS NULL OR quantity < 1'),
     ('orders', 'UPDATE orders SET unit_price = amount WHERE unit_price IS NULL OR unit_price <= 0'),
+    ('orders', 'UPDATE orders SET original_amount = amount WHERE original_amount IS NULL OR original_amount <= 0'),
+    ('orders', 'UPDATE orders SET discount_amount = 0 WHERE discount_amount IS NULL'),
+    ('orders', "UPDATE orders SET coupon_code = '' WHERE coupon_code IS NULL"),
     ('orders', "UPDATE orders SET status = 'pending' WHERE status IS NULL OR status = ''"),
     ('users', 'UPDATE users SET active = 1 WHERE active IS NULL'),
     ('works', "UPDATE works SET review_status = 'none' WHERE review_status IS NULL "

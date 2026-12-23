@@ -33,7 +33,7 @@ def create_local_work(body: LocalWorkCreateIn, user: User = Depends(get_current_
         raise HTTPException(404, '处理结果不存在')
     if photo.status.endswith('_mock'):
         raise HTTPException(400, '模拟结果仅供预览，真实处理完成后才能保存作品')
-    if photo.status not in ('matting', 'beautify', 'background'):
+    if photo.status not in ('matting', 'beautify', 'background', 'retouch', 'pose', 'style', 'heal'):
         raise HTTPException(400, '请先处理照片再保存作品')
     settings_path(photo.path)
     work = Work(user_id=user.id, title=body.title.strip() or '未命名作品',

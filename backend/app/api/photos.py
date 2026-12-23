@@ -1,12 +1,25 @@
 """学生1：拍摄上传、真实图片校验、质检和规格裁剪。"""
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from ..core.config import settings
 from ..core.deps import get_current_user, get_db
 from ..models import Photo, User
-from ..schemas import CropIn, PhotoOut, QualityOut
+from ..schemas import (
+    BatchExportIn,
+    CropIn,
+    PhotoOut,
+    PurposeValidateIn,
+    PurposeValidateOut,
+    QualityOut,
+)
+from ..services.id_purpose import (
+    batch_export_idphotos,
+    list_purpose_rules,
+    validate_photo_for_purpose,
+)
 from ..services.photo_tools import (
     MAX_SIZE,
     check_image,
@@ -119,3 +132,52 @@ def crop(body: CropIn, user: User = Depends(get_current_user), db: Session = Dep
         (settings.UPLOAD_DIR / Path(path).name).unlink(missing_ok=True)
         raise
     return result
+
+
+@router.get("/purpose-rules")
+def purpose_rules():
+    """F43 返回全部证件/头像用途规则及来源说明。"""
+    return list_purpose_rules()
+
+
+@router.post("/validate-purpose", response_model=PurposeValidateOut)
+def validate_purpose(
+    body: PurposeValidateIn,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """F43 根据指定用途规则逐项校验照片（尺寸、人脸占比、底色、清晰度与文件体积）。"""
+    photo = own_photo(db, user, body.photo_id)
+    try:
+        return validate_photo_for_purpose(local_photo_path(photo.path), body.purpose)
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from None
+
+
+@router.post("/batch-export")
+def batch_export(
+    body: BatchExportIn,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """F45 单张原图多规格与多纸张排版批量导出 ZIP。"""
+    photo = own_photo(db, user, body.photo_id)
+    try:
+        zip_bytes, manifest = batch_export_idphotos(
+            local_photo_path(photo.path),
+            specs=body.specs,
+            backgrounds=body.backgrounds,
+            sheets=body.sheets,
+            hair_refine=body.hair_refine,
+        )
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from None
+    return Response(
+        zip_bytes,
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="AI-photo-batch-{photo.id}.zip"',
+            "X-Export-Count": str(manifest["count"]),
+            "Cache-Control": "private, no-store",
+        },
+    )

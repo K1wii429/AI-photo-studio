@@ -86,11 +86,52 @@ def _rembg_session():
     return new_session("u2net")
 
 
-def run_matting(image_path: str, *, refine_edges: bool = True) -> tuple[str, bool]:
+def refine_hair_edges(foreground: Image.Image) -> Image.Image:
+    """F14 发型与发丝边缘去溢色精修：消除发丝半透明边缘的原背景残色并平滑过渡。"""
+    import cv2
+
+    rgba = np.asarray(foreground.convert("RGBA")).astype(np.float32)
+    rgb = rgba[..., :3]
+    alpha = rgba[..., 3] / 255.0
+
+    # 提取确信主体区域（alpha >= 0.85），通过模糊扩散估计发丝真实前景颜色
+    solid = (alpha >= 0.85).astype(np.float32)
+    if float(solid.sum()) < 64:
+        return foreground.convert("RGBA")
+
+    weighted = rgb * solid[..., None]
+    blurred_rgb = cv2.GaussianBlur(weighted, (0, 0), 5.0)
+    blurred_w = cv2.GaussianBlur(solid, (0, 0), 5.0)
+    valid = blurred_w > 1e-3
+    estimated = rgb.copy()
+    estimated[valid] = blurred_rgb[valid] / blurred_w[valid, None]
+
+    # 仅在发丝半透明过渡带（0.02 < alpha < 0.96）执行去溢色替换
+    edge_mask = ((alpha > 0.02) & (alpha < 0.96)).astype(np.float32)
+    blend = (edge_mask * (1.0 - alpha) * 0.85)[..., None]
+    decontaminated = rgb * (1.0 - blend) + estimated * blend
+
+    # 对边缘 alpha 做轻微保边羽化，减少锯齿飞发断层
+    smooth_alpha = cv2.GaussianBlur(alpha, (0, 0), 0.75)
+    refined_alpha = np.where(edge_mask > 0.5, alpha * 0.65 + smooth_alpha * 0.35, alpha)
+    out = np.concatenate(
+        [np.clip(decontaminated, 0, 255), np.clip(refined_alpha * 255.0, 0, 255)[..., None]],
+        axis=2,
+    )
+    return Image.fromarray(out.astype(np.uint8), "RGBA")
+
+
+def run_matting(
+    image_path: str,
+    *,
+    refine_edges: bool = True,
+    hair_refine: bool = False,
+) -> tuple[str, bool]:
     """F09 人像抠图 → 透明底 PNG。返回 (Web 路径, 是否 mock)。
 
     验收标准：输入人像照片，输出人物与背景分离的透明底 PNG。
     refine_edges：开启边缘后处理，发丝边缘更干净（略慢）。
+    hair_refine：F14 开启发丝边缘颜色去溢色与平滑过渡精修。
     """
     if not rembg_available():
         # 降级：原图转 PNG，前端仍能跑通流程，响应里 mock=True 会明确标注
@@ -106,7 +147,10 @@ def run_matting(image_path: str, *, refine_edges: bool = True) -> tuple[str, boo
 
     if not isinstance(cutout, Image.Image):  # 兼容返回 bytes 的旧版本 rembg
         cutout = Image.open(io.BytesIO(cutout))
-    return _save(cutout.convert("RGBA"), "matting"), False
+    rgba = cutout.convert("RGBA")
+    if hair_refine:
+        rgba = refine_hair_edges(rgba)
+    return _save(rgba, "matting"), False
 
 
 # --------------------------------------------------------------------------- #
@@ -250,6 +294,7 @@ def replace_background(
     foreground_path: str | None = None,
     tone_match: float = 0.7,
     shadow: bool = True,
+    hair_refine: bool = False,
 ) -> tuple[str, bool]:
     """F10 背景替换。返回 (Web 路径, 是否 mock)。
 
@@ -259,6 +304,7 @@ def replace_background(
         foreground_path  已抠好的透明底 PNG（F09 产物）；为空则现场抠图
         tone_match       前景与背景的色调协调强度 0-1（Reinhard 颜色迁移），消除贴图感
         shadow           是否添加落地投影（提升真实感）
+        hair_refine      F14 是否对发丝半透明边缘执行去溢色精修
 
     返回 mock=True 表示原图未能分离人物（通常是未安装 rembg），结果等同原图。
     """
@@ -278,6 +324,9 @@ def replace_background(
         foreground = (
             cutout if isinstance(cutout, Image.Image) else Image.open(io.BytesIO(cutout))
         ).convert("RGBA")
+
+    if hair_refine:
+        foreground = refine_hair_edges(foreground)
 
     canvas = _make_background(foreground.size, color, background_image)
     canvas_arr = np.asarray(canvas).astype(np.float32)

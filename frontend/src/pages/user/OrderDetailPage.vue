@@ -76,6 +76,7 @@ function open(value) { error.value = ''; dialog.value = value; }
           <h2>{{ title }}</h2>
           <p class="muted">{{ order.item_name }} · {{ specText }} · {{ order.quantity }} 份</p>
           <p class="user-amount">¥{{ money(order.amount) }}</p>
+          <p v-if="order.discount_amount > 0" class="muted">原价 ¥{{ money(order.original_amount) }} · 已优惠 ¥{{ money(order.discount_amount) }}{{ order.coupon_code ? '（优惠码 ' + order.coupon_code + '）' : '' }}{{ order.spec?.discount_detail ? ' · ' + order.spec.discount_detail : '' }}</p>
           <p class="muted">高清数字文件 · 在线交付 · 已下载 {{ order.download_count }} 次{{ order.delivered_at ? ' · 交付于 ' + clock(order.delivered_at) : '' }}</p>
         </div>
       </section>

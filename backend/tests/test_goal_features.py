@@ -417,3 +417,52 @@ def test_realtime_local_preview_and_zero_color_shift_retouch(client, monkeypatch
     assert decoded.mode == 'RGB' and decoded.size == (200, 200)
 
 
+def test_mediapipe_primary_and_creative_vs_strict_quality_modes(client, monkeypatch):
+    from app.services import photo_tools
+
+    # 1. MediaPipe 为主检测器：即使旧版 OpenCV Haar 在复杂背景误检出第二个“幽灵人脸”，也不误杀正常单人照
+    class _FakeNoisyCascade:
+        def detectMultiScale(self, *args, **kwargs):
+            return [[10, 10, 80, 80], [200, 200, 90, 90]]
+
+    monkeypatch.setattr(photo_tools, 'detector', lambda: _FakeNoisyCascade())
+    with Image.open(FACE) as face_img:
+        strict_res = photo_tools.inspect_image(face_img, mode='strict')
+        assert strict_res['passed'] is True
+        assert strict_res['face_count'] == 1
+        assert not any('不一致' in issue for issue in strict_res['issues'])
+
+        # 2. 轻微歪头（18°）：证件照 strict 模式拒绝，创意工作台 creative 模式通过并给非阻断提示
+        tilted = face_img.rotate(18, Image.Resampling.BICUBIC)
+        assert photo_tools.inspect_image(tilted, mode='strict')['passed'] is False
+        creative_tilted = photo_tools.inspect_image(tilted, mode='creative')
+        assert creative_tilted['passed'] is True
+        assert any('角度' in w or '侧头' in w for w in creative_tilted['warnings'])
+
+        # 3. 创意模式接口与任务入口协同校验
+        headers = account(client, 'creative-quality-user')
+        buf = io.BytesIO()
+        tilted.convert('RGB').save(buf, 'JPEG', quality=92)
+        up = client.post(
+            '/api/photos/upload',
+            headers=headers,
+            data={'consent': 'true'},
+            files={'file': ('tilted.jpg', buf.getvalue(), 'image/jpeg')},
+        ).json()
+        assert client.post('/api/ai/check', headers=headers, json={'photo_id': up['id'], 'mode': 'strict'}).json()['passed'] is False
+        assert client.post('/api/ai/check', headers=headers, json={'photo_id': up['id'], 'mode': 'creative'}).json()['passed'] is True
+        # 证件照任务保持严格拦截，普通人像任务按宽松模式放行
+        assert client.post(
+            '/api/tasks',
+            headers=headers,
+            json={'photo_id': up['id'], 'route': 'local', 'params': {'category': 'idphoto'}},
+        ).status_code == 400
+        monkeypatch.setattr('app.api.ai.run_task', lambda task_id: None)
+        assert client.post(
+            '/api/tasks',
+            headers=headers,
+            json={'photo_id': up['id'], 'route': 'local', 'params': {'category': 'portrait'}},
+        ).status_code == 200
+
+
+

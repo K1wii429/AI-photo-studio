@@ -50,8 +50,9 @@ def own_photo(db: Session, user: User, photo_id: int) -> Photo:
     return photo
 
 
-def inspect_photo(db: Session, photo: Photo) -> dict:
-    quality = check_image(local_photo_path(photo.path))
+def inspect_photo(db: Session, photo: Photo, *, mode: str = "strict") -> dict:
+    path = local_photo_path(photo.path)
+    quality = check_image(path) if mode == "strict" else check_image(path, mode=mode)
     photo.quality = quality
     photo.status = "checked" if quality["passed"] else "rejected"
     db.commit()
@@ -104,7 +105,8 @@ def my_photos(user: User = Depends(get_current_user), db: Session = Depends(get_
 @router.post("/crop", response_model=PhotoOut)
 def crop(body: CropIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     photo = own_photo(db, user, body.photo_id)
-    quality = inspect_photo(db, photo)
+    crop_mode = "strict" if body.spec in {"one_inch", "two_inch", "small_two_inch"} else body.mode
+    quality = inspect_photo(db, photo, mode=crop_mode)
     if not quality["passed"]:
         raise HTTPException(400, "请先重拍或重传合格照片：" + "；".join(quality["issues"]))
     image, _ = crop_image(local_photo_path(photo.path), body.spec, quality["faces"][0])
@@ -120,7 +122,10 @@ def crop(body: CropIn, user: User = Depends(get_current_user), db: Session = Dep
     )
     try:
         # Inspect the actual output before recording it; a rejected crop stays visible for recovery.
-        result.quality = check_image(local_photo_path(path))
+        cropped_path = local_photo_path(path)
+        result.quality = (
+            check_image(cropped_path) if crop_mode == "strict" else check_image(cropped_path, mode=crop_mode)
+        )
         result.status = "cropped" if result.quality["passed"] else "rejected"
         db.add(result)
         db.commit()

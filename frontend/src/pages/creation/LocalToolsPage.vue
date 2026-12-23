@@ -365,7 +365,7 @@ async function ensureUploadedAndChecked() {
     editHistoryCount.value = 0;
     await loadBaseImageBlob(photo.path);
     if (active.signal.aborted || !alive || ver !== photoVersion) return false;
-    const checked = await request('/ai/check', { method: 'POST', body: { photo_id: photo.id }, signal: active.signal });
+    const checked = await request('/ai/check', { method: 'POST', body: { photo_id: photo.id, mode: 'creative' }, signal: active.signal });
     if (active.signal.aborted || !alive || ver !== photoVersion) return false;
     quality.value = checked;
     return true;

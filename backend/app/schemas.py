@@ -610,6 +610,7 @@ class ProfileIn(BaseModel):
 
 class PhotoCheckIn(BaseModel):
     photo_id: int = Field(gt=0)
+    mode: Literal["strict", "creative"] = "strict"
 
 
 class CropIn(PhotoCheckIn):

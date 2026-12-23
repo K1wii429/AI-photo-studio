@@ -47,7 +47,7 @@ tasks_router = APIRouter(prefix="/api/tasks", tags=["tasks"])
 def check_quality(
     body: PhotoCheckIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
 ):
-    return inspect_photo(db, own_photo(db, user, body.photo_id))
+    return inspect_photo(db, own_photo(db, user, body.photo_id), mode=body.mode)
 
 
 @router.post("/matting", response_model=MattingOut)
@@ -433,7 +433,7 @@ def create_task(
         raise HTTPException(403, "原图上云前必须取得授权，请重新上传并勾选授权")
     if outfit_change and provider.mock_mode:
         raise HTTPException(503, '千问图像编辑服务未配置，暂时无法真实换装')
-    quality = inspect_photo(db, photo)
+    quality = inspect_photo(db, photo, mode="strict" if id_photo else "creative")
     if not quality["passed"]:
         raise HTTPException(400, "照片未通过质检：" + "；".join(quality["issues"]))
     task = Task(

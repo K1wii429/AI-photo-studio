@@ -55,6 +55,7 @@ const locked=computed(()=>!!busy.value||checkingFile.value)
 const activePhoto=computed(()=>cropped.value||source.value)
 const previewSrc=computed(()=>activePhoto.value?.path||localUrl.value)
 const effectiveSpec=computed(()=>category.value==='idphoto'?spec.value:cropSpec.value)
+const checkMode=computed(()=>category.value==='idphoto'?'strict':'creative')
 const selectedEngine=computed(()=>category.value==='idphoto'?null:routes.data?.routes?.find(item=>item.value===engine.value))
 const awaitingCloud=computed(()=>session.loggedIn&&category.value!=='idphoto'&&engine.value==='cloud'&&!selectedEngine.value)
 function isTokenDance(item){return item?.value==='cloud'&&item.provider==='tokendance'&&item.mock===false}
@@ -86,7 +87,7 @@ watch(()=>templates.data,data=>{
  const requested=data?.find(item=>item.id===template.value)
  if(requested) chooseTemplate(requested.id)
 })
-watch(category,value=>{selectedLook.value=null;if(!restoring)template.value=0;cropped.value=null;quality.value=sourceQuality.value;if(value==='avatar')cropSpec.value='avatar';else if(value!=='idphoto')cropSpec.value='portrait'},{flush:'sync'})
+watch(category,value=>{selectedLook.value=null;if(!restoring)template.value=0;cropped.value=null;sourceQuality.value=null;quality.value=null;if(value==='avatar')cropSpec.value='avatar';else if(value!=='idphoto')cropSpec.value='portrait'},{flush:'sync'})
 watch(effectiveSpec,()=>{const hadCrop=!!cropped.value;cropped.value=null;quality.value=sourceQuality.value;if(hadCrop)message.value='输出规格已更新，请重新预览裁剪。'})
 watch(autoCrop,value=>{if(!value)restoreSource()})
 async function selectFile(value){
@@ -134,7 +135,7 @@ async function ensureQuality(context){
  if(!file.value)throw new Error('请先上传或拍摄照片。')
  if(!consent.value)throw new Error('请先确认照片授权和处理方式。')
  if(!source.value){const form=new FormData();form.append('file',file.value);form.append('consent','true');const uploaded=await request('/photos/upload',{method:'POST',body:form,signal:context.signal});if(!current(context))throw new DOMException('会话已变化','AbortError');source.value=uploaded}
- if(!sourceQuality.value){const result=await request('/ai/check',{method:'POST',body:{photo_id:source.value.id},signal:context.signal});if(!current(context))throw new DOMException('会话已变化','AbortError');sourceQuality.value=result;quality.value=result}
+ if(!sourceQuality.value){const result=await request('/ai/check',{method:'POST',body:{photo_id:source.value.id,mode:checkMode.value},signal:context.signal});if(!current(context))throw new DOMException('会话已变化','AbortError');sourceQuality.value=result;quality.value=result}
  if(!sourceQuality.value.passed)throw new Error('照片未通过质检，请根据提示重新拍摄或上传。')
  return source.value
 }
@@ -147,7 +148,7 @@ async function checkPhoto(){
 async function ensureCrop(context){
  await ensureQuality(context)
  if(cropped.value){if(!cropped.value.quality?.passed)throw new Error('当前裁剪未通过质检，请恢复原图或调整规格。');return cropped.value}
- const result=await request('/photos/crop',{method:'POST',body:{photo_id:source.value.id,spec:effectiveSpec.value},signal:context.signal})
+ const result=await request('/photos/crop',{method:'POST',body:{photo_id:source.value.id,spec:effectiveSpec.value,mode:checkMode.value},signal:context.signal})
  if(!current(context))throw new DOMException('会话已变化','AbortError')
  cropped.value=result;quality.value=result.quality
  if(!result.quality?.passed)throw new Error('裁剪后的照片未通过质检，请恢复原图或调整规格。')

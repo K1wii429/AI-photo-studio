@@ -5,7 +5,15 @@ import pytest
 from PIL import Image
 
 from app.core.config import settings
-from app.providers.dashscope import DashScopeProvider
+from app.providers.dashscope import DashScopeProvider, image_data
+
+
+def test_webp_reference_uses_explicit_mime_on_windows(tmp_path, monkeypatch):
+    import mimetypes
+    source = tmp_path / 'outfit.webp'
+    Image.new('RGB', (512, 512), 'white').save(source, 'WEBP')
+    monkeypatch.setattr(mimetypes, 'guess_type', lambda name: ('', None))
+    assert image_data(source).startswith('data:image/webp;base64,')
 
 
 def test_mock_generates_requested_count(tmp_path):

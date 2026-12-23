@@ -5,10 +5,11 @@ import { ArrowUpRight, CircleHelp, Menu, UserRound, X } from 'lucide-vue-next'
 import { session, refreshSession } from './live/api'
 
 const route = useRoute()
-const nav = [['/', '首页'], ['/styles', '风格探索'], ['/studio', '创作工作台'], ['/works', '我的作品']]
+const nav = [['/', '首页'], ['/styles', '风格探索'], ['/id-photo', '证件照'], ['/studio', '创作工作台'], ['/tools', '人像精修'], ['/works', '我的作品']]
 const more = [['/tasks', '创作任务'], ['/orders', '我的订单'], ['/profile', '个人中心'], ['/help', '帮助与隐私']]
 const active = computed(() => nav.findIndex(([path]) => path === route.path ||
-  (path === '/studio' && /^\/(tasks|tools|photo-tools|editor)(\/|$)/.test(route.path)) ||
+  (path === '/tools' && route.path === '/photo-tools') ||
+  (path === '/studio' && /^\/(tasks|editor)(\/|$)/.test(route.path)) ||
   (path === '/works' && route.path.startsWith('/works/'))))
 const page = ref()
 const accountLink = computed(() => {

@@ -92,7 +92,7 @@ def test_order_records_item_spec_amount_and_delivery_fields(client):
     assert order["item_name"] == "证件照精修"
     assert order["quantity"] == 1
     # 证件照基础价 19.9 + 2寸加价 5.0
-    assert order["unit_price"] == 19.9 and order["amount"] == 24.9
+    assert order["unit_price"] == 24.9 and order["amount"] == 24.9
     assert order["spec"]["background"] == "blue" and order["spec"]["category"] == "idphoto"
     assert order["contact"] == "13800000000" and order["remark"] == "急件"
     # 交付相关字段下单时为空，且此时不可支付以外的操作

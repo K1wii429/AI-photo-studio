@@ -4,105 +4,132 @@
     "sha256": "1c97776f2937fcf8b0455ce8de040d1715ea02d1aaa788bf2f3ce1ea9e2ae6ac",
     "name": "校园学士服参考一",
     "category": "graduation",
-    "prompt_hint": "参考学士服、学士帽和校园背景风格，保持用户原有身份和五官特征"
+    "prompt_hint": "参考学士服、学士帽和校园背景风格，保持用户原有身份和五官特征",
+    "retired": true,
+    "retirement_reason": "过多相近构图或不符合中国校园主视觉；保留文件用于历史验收追溯，公开图库下架"
   },
   {
     "file": "graduation-ai-01-1.png",
     "sha256": "c70d20d0913c71698c50a0071f68735c1746fdc6444cbc3e665025d63cde711b",
     "name": "AI 学士服参考 01-1",
     "category": "graduation",
-    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征",
+    "retired": true,
+    "retirement_reason": "过多相近构图或不符合中国校园主视觉；保留文件用于历史验收追溯，公开图库下架"
   },
   {
     "file": "graduation-ai-01-2.png",
     "sha256": "56779b37faf94c85d1f1a5597512b2046816c63a4f70b3d6e37f50906b3d30ef",
     "name": "AI 学士服参考 01-2",
     "category": "graduation",
-    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征",
+    "retired": true,
+    "retirement_reason": "过多相近构图或不符合中国校园主视觉；保留文件用于历史验收追溯，公开图库下架"
   },
   {
     "file": "graduation-ai-01-3.png",
     "sha256": "4a9aa0b34d7c0fd9154487d9e65b295610007b65e96456cc63dfc22aead9f07f",
     "name": "AI 学士服参考 01-3",
     "category": "graduation",
-    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征",
+    "retired": true,
+    "retirement_reason": "过多相近构图或不符合中国校园主视觉；保留文件用于历史验收追溯，公开图库下架"
   },
   {
     "file": "graduation-ai-01-4.png",
     "sha256": "7128e65372c39e99acee9a9547b3e825e52982c93f8caefb329336514641c470",
     "name": "AI 学士服参考 01-4",
     "category": "graduation",
-    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征",
+    "retired": true,
+    "retirement_reason": "过多相近构图或不符合中国校园主视觉；保留文件用于历史验收追溯，公开图库下架"
   },
   {
     "file": "graduation-ai-02-1.png",
     "sha256": "d73dee87d354b3827e024c8f39c63340edef05d83fe92f389d60ac7340a107eb",
-    "name": "AI 学士服参考 02-1",
+    "name": "红领学士服 · 校园长廊",
     "category": "graduation",
-    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征",
+    "subject_gender": "male"
   },
   {
     "file": "graduation-ai-02-2.png",
     "sha256": "59aeed8022aed0d1089625a7ccfb42a6a7c1f5147bfd54dc0af8975bff2e79f5",
     "name": "AI 学士服参考 02-2",
     "category": "graduation",
-    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征",
+    "retired": true,
+    "retirement_reason": "过多相近构图或不符合中国校园主视觉；保留文件用于历史验收追溯，公开图库下架"
   },
   {
     "file": "graduation-ai-02-3.png",
     "sha256": "cce68b6eaf79daec28271b64cda4e7a061f06f7e3b6e12d8555b99bc671e4a1f",
-    "name": "AI 学士服参考 02-3",
+    "name": "红领学士服 · 走廊微笑",
     "category": "graduation",
-    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征",
+    "subject_gender": "male"
   },
   {
     "file": "graduation-ai-02-4.png",
     "sha256": "60e673cdbc9a54dc30d43de4448429a3848fe761b191417f6cfb3ccb539641b1",
     "name": "AI 学士服参考 02-4",
     "category": "graduation",
-    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征",
+    "retired": true,
+    "retirement_reason": "过多相近构图或不符合中国校园主视觉；保留文件用于历史验收追溯，公开图库下架"
   },
   {
     "file": "graduation-ai-04-1.png",
     "sha256": "9afbf6501db58069bb189886118813a19b4c31bd07ea37b9579a80f09959c46a",
     "name": "AI 学士服参考 04-1",
     "category": "graduation",
-    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征",
+    "retired": true,
+    "retirement_reason": "过多相近构图或不符合中国校园主视觉；保留文件用于历史验收追溯，公开图库下架"
   },
   {
     "file": "graduation-ai-04-2.png",
     "sha256": "cbeb9d15a93a64a437dd27c4437fb0ca4e3bfcb6148cdee9deab51a760e86390",
-    "name": "AI 学士服参考 04-2",
+    "name": "蓝领学士服 · 教学楼前",
     "category": "graduation",
-    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征",
+    "subject_gender": "female"
   },
   {
     "file": "graduation-ai-04-3.png",
     "sha256": "732523cfd5b93dcc82262c90d75e01b4abecc406ca277c2a09998c6c0c8dbff1",
     "name": "AI 学士服参考 04-3",
     "category": "graduation",
-    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征",
+    "retired": true,
+    "retirement_reason": "过多相近构图或不符合中国校园主视觉；保留文件用于历史验收追溯，公开图库下架"
   },
   {
     "file": "graduation-ai-04-4.png",
     "sha256": "eb5ad69fd9edbf2acb5e5628b04128499f527872190fe4be56f6a51906bd46cc",
     "name": "AI 学士服参考 04-4",
     "category": "graduation",
-    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征"
+    "prompt_hint": "参考学士服、学士帽与校园背景风格；只迁移服装和场景，保持用户原有人物身份、年龄和五官特征",
+    "retired": true,
+    "retirement_reason": "过多相近构图或不符合中国校园主视觉；保留文件用于历史验收追溯，公开图库下架"
   },
   {
     "file": "professional-ai-01.png",
     "sha256": "e58ff8375773b2cd167bc6c1c898133e013277bc756beaae156983fd903c1f61",
     "name": "职业照摄影棚参考",
     "category": "professional",
-    "prompt_hint": "参考深色商务西装、灰色摄影棚背景与柔和正面光；保持用户原有身份、年龄和五官"
+    "prompt_hint": "参考深色商务西装、灰色摄影棚背景与柔和正面光；保持用户原有身份、年龄和五官",
+    "retired": true,
+    "retirement_reason": "旧版海外风格，与当前中国生活场景方向不一致；保留用于既有验收脚本与身份保持对照"
   },
   {
     "file": "portrait-ai-01.png",
     "sha256": "56da36e6362e9dce76724f04c0171d1d24a8d30f2c79b6a4e69c928b973462f1",
     "name": "自然写真花园参考",
     "category": "portrait",
-    "prompt_hint": "参考花园虚化背景与暖色自然光；保持用户原有身份、年龄和五官"
+    "prompt_hint": "参考花园虚化背景与暖色自然光；保持用户原有身份、年龄和五官",
+    "retired": true,
+    "retirement_reason": "旧版海外风格，与当前中国生活场景方向不一致；保留用于既有验收脚本与身份保持对照"
   },
   {
     "file": "cn-career.png",
@@ -116,14 +143,16 @@
     "sha256": "d142de514d405b6691589f6e5dad2f223971c354ea41cb9db8be7e0f6f3948a9",
     "name": "银杏校园 · 毕业纪念",
     "category": "graduation",
-    "prompt_hint": "中国大学校园毕业照，黑色学士服与完整学士帽，银杏树和现代图书馆，自然日光；只参考服装、环境与光线，不使用参考人物面部；保持原人物身份、五官、年龄及性别，不因参考图改变人物族裔特征"
+    "prompt_hint": "中国大学校园毕业照，黑色学士服与完整学士帽，银杏树和现代图书馆，自然日光；只参考服装、环境与光线，不使用参考人物面部；保持原人物身份、五官、年龄及性别，不因参考图改变人物族裔特征",
+    "subject_gender": "male"
   },
   {
     "file": "cn-newchinese.png",
     "sha256": "f4c0fedec41c74277e3d91cede1d7fdbcb4672b15bc41b28653904f9cae441e5",
     "name": "新中式 · 园林清风",
     "category": "portrait",
-    "prompt_hint": "新中式肖像，简洁立领服装与克制刺绣，苏州园林白墙黛瓦、竹影，柔和光线；只参考服装、环境与光线，不使用参考人物面部；保持原人物身份、五官、年龄及性别，不因参考图改变人物族裔特征"
+    "prompt_hint": "新中式肖像，简洁立领服装与克制刺绣，苏州园林白墙黛瓦、竹影，柔和光线；只参考服装、环境与光线，不使用参考人物面部；保持原人物身份、五官、年龄及性别，不因参考图改变人物族裔特征",
+    "subject_gender": "female"
   },
   {
     "file": "cn-city.png",
@@ -137,13 +166,216 @@
     "sha256": "7ae7b0180cb358fba21ca2e9dc0e9359a7da162e4de12d5a9fcb6eddab1ab765",
     "name": "胶片日记 · 窗边暖光",
     "category": "portrait",
-    "prompt_hint": "中国木质咖啡馆窗边，白衬衫，细腻胶片颗粒与温暖自然光；只参考服装、环境与光线，不使用参考人物面部；保持原人物身份、五官、年龄及性别，不因参考图改变人物族裔特征"
+    "prompt_hint": "中国木质咖啡馆窗边，白衬衫，细腻胶片颗粒与温暖自然光；只参考服装、环境与光线，不使用参考人物面部；保持原人物身份、五官、年龄及性别，不因参考图改变人物族裔特征",
+    "subject_gender": "female"
   },
   {
     "file": "cn-avatar.png",
     "sha256": "c63ee4d5a64f83eb6347b79bdd5abdaad0b4aa412a434cb91ddb1f5d52103c8e",
-    "name": "简洁头像 · 清透蓝底",
+    "name": "蓝底白衬衫 · 女士证件照",
+    "category": "idphoto",
+    "prompt_hint": "仅参考正面构图、白衬衫与蓝色底色；使用用户原始身份与五官",
+    "subject_gender": "female"
+  },
+  {
+    "file": "cn-idphoto-studio.webp",
+    "sha256": "cd8e8bb4a3caae5569e03a2932676e95ddb1b9b95e6408c182b30a01d0178046",
+    "name": "清透蓝底 · 标准证件照",
+    "category": "idphoto",
+    "prompt_hint": "正面清晰头像，白衬衫，均匀柔光与清透蓝色摄影棚底色；仅参考背景、服装与光线，保持原人物身份、五官、年龄及肤色。",
+    "subject_gender": "female"
+  },
+  {
+    "file": "cn-career-office.webp",
+    "sha256": "2271e31888bfb94898643a23755b9e6618a0a3e8a02fb17216615d7d1e9054f7",
+    "name": "都市职场 · 窗边商务肖像",
+    "category": "professional",
+    "prompt_hint": "现代城市办公室窗边，深灰商务西装与柔和自然侧光；仅参考服装、环境与光线，保持原人物身份、五官、年龄及肤色。"
+  },
+  {
+    "file": "cn-avatar-natural.webp",
+    "sha256": "dfa01f8b259a064f33295feeb2b3c87646dc0609d0c75ee821df2d916832e630",
+    "name": "自然头像 · 柔光浅色背景",
     "category": "avatar",
-    "prompt_hint": "正面清晰头像，白衬衫，均匀光照与清透蓝色摄影棚底色；只参考服装、环境与光线，不使用参考人物面部；保持原人物身份、五官、年龄及性别，不因参考图改变人物族裔特征"
+    "prompt_hint": "浅色柔和背景，简洁针织上衣与自然发型，干净亲和的头像光线；仅参考服装、环境与光线，保持原人物身份、五官、年龄及肤色。",
+    "subject_gender": "female"
+  },
+  {
+    "file": "cn-graduation-ginkgo.webp",
+    "sha256": "150b29d543c4d4cc99ef72ac7f4bd45e9f1ae62b16aa223493cbc1cff961a8c4",
+    "name": "银杏校园 · 日光毕业纪念",
+    "category": "graduation",
+    "prompt_hint": "中国大学银杏校园，完整黑色学士服和学士帽，暖色日光；仅参考服装、环境与光线，保持原人物身份、五官、年龄及肤色。",
+    "subject_gender": "female"
+  },
+  {
+    "file": "cn-career-beijing-man.png",
+    "sha256": "45b9dcd2149f8723d3fa8a9df33ed0d51857e85469d0b3e4a79a119fabb0089d",
+    "name": "北京职场 · 灰色商务西装",
+    "category": "professional",
+    "prompt_hint": "参考中国职场中的服装、自然光线与商务环境；只迁移服装与场景，保留用户身份、五官与年龄",
+    "subject_gender": "male",
+    "age_group": "adult",
+    "source": "imagegen / 2026-10-15 / fictional Chinese person"
+  },
+  {
+    "file": "cn-career-shanghai-woman.png",
+    "sha256": "bf028d86c556a7f7fcbcd50d75a718c3562696532391db9e1b1035aea7b222af",
+    "name": "上海职场 · 藏蓝正装",
+    "category": "professional",
+    "prompt_hint": "参考中国职场中的服装、自然光线与商务环境；只迁移服装与场景，保留用户身份、五官与年龄",
+    "subject_gender": "female",
+    "age_group": "adult",
+    "source": "imagegen / 2026-10-15 / fictional Chinese person"
+  },
+  {
+    "file": "cn-career-creative-man.png",
+    "sha256": "0ce803f1e9e90905b937760e919cbbf97f6a0c74a873d7b2c43ea44fcd28f39f",
+    "name": "创意职场 · 休闲商务",
+    "category": "professional",
+    "prompt_hint": "参考中国职场中的服装、自然光线与商务环境；只迁移服装与场景，保留用户身份、五官与年龄",
+    "subject_gender": "male",
+    "age_group": "adult",
+    "source": "imagegen / 2026-10-15 / fictional Chinese person"
+  },
+  {
+    "file": "cn-portrait-garden-man.png",
+    "sha256": "d5489385ca19f8ec75e5d2aa5339ee84941d069357882eadc77dbea8f7ba1380",
+    "name": "新中式 · 园林墨蓝",
+    "category": "portrait",
+    "prompt_hint": "参考中国园林、街道与生活场景中的自然光影和服装；保留用户身份、五官与年龄",
+    "subject_gender": "male",
+    "age_group": "adult",
+    "source": "imagegen / 2026-10-15 / fictional Chinese person"
+  },
+  {
+    "file": "cn-avatar-window-woman.png",
+    "sha256": "24784923b23c0a16267a492deb00f181b3365643ae727d68972aacca00624d6e",
+    "name": "日常头像 · 窗边丹宁",
+    "category": "avatar",
+    "prompt_hint": "参考适合社交头像的自然表情、休闲服装与柔和背景；保留用户身份、五官与年龄，不制作证件照",
+    "subject_gender": "female",
+    "age_group": "adult",
+    "source": "imagegen / 2026-10-15 / fictional Chinese person"
+  },
+  {
+    "file": "cn-avatar-cafe-man.png",
+    "sha256": "ec39fc4a5b723f1b60eb6b105dd4d3b93894e3972e24e5774e1d05221ccb50b0",
+    "name": "日常头像 · 咖啡暖光",
+    "category": "avatar",
+    "prompt_hint": "参考适合社交头像的自然表情、休闲服装与柔和背景；保留用户身份、五官与年龄，不制作证件照",
+    "subject_gender": "male",
+    "age_group": "adult",
+    "source": "imagegen / 2026-10-15 / fictional Chinese person"
+  },
+  {
+    "file": "cn-avatar-park-woman.png",
+    "sha256": "5ebfc841fbf56c11de5559692a158b5b0754be0adbecb22a5ee2da681b13abeb",
+    "name": "日常头像 · 公园晚晴",
+    "category": "avatar",
+    "prompt_hint": "参考适合社交头像的自然表情、休闲服装与柔和背景；保留用户身份、五官与年龄，不制作证件照",
+    "subject_gender": "female",
+    "age_group": "adult",
+    "source": "imagegen / 2026-10-15 / fictional Chinese person"
+  },
+  {
+    "file": "cn-avatar-city-man.png",
+    "sha256": "92c5d4eade874f870e6ac36e68a15098affde98fd8a1314cbc8bde4d7975365a",
+    "name": "日常头像 · 城市暮色",
+    "category": "avatar",
+    "prompt_hint": "参考适合社交头像的自然表情、休闲服装与柔和背景；保留用户身份、五官与年龄，不制作证件照",
+    "subject_gender": "male",
+    "age_group": "adult",
+    "source": "imagegen / 2026-10-15 / fictional Chinese person"
+  },
+  {
+    "file": "cn-idphoto-blue-man.png",
+    "sha256": "d3aee0883572947bb01f13bb9fd7891287c56ffd0b122531aa2ae10b0b6b80f2",
+    "name": "蓝底白衬衫 · 男士证件照",
+    "category": "idphoto",
+    "prompt_hint": "仅参考正面构图、服装与底色；使用用户原始身份与五官，由独立证件照流程制作",
+    "subject_gender": "male",
+    "age_group": "adult",
+    "source": "imagegen / 2026-10-15 / fictional Chinese person"
+  },
+  {
+    "file": "cn-idphoto-white-suit-man.png",
+    "sha256": "de56c920c159e20658cf780c61b13d6e9257e6362885d58ce6e0f4d5805222fc",
+    "name": "白底深色正装 · 男士证件照",
+    "category": "idphoto",
+    "prompt_hint": "仅参考正面构图、服装与底色；使用用户原始身份与五官，由独立证件照流程制作",
+    "subject_gender": "male",
+    "age_group": "adult",
+    "source": "imagegen / 2026-10-15 / fictional Chinese person"
+  },
+  {
+    "file": "cn-idphoto-blue-suit-woman.png",
+    "sha256": "f947e4e1cd4653a2a2e9ca396e927067d1c01fde484b1654470ab25fd80b0675",
+    "name": "蓝底深色正装 · 女士证件照",
+    "category": "idphoto",
+    "prompt_hint": "仅参考正面构图、服装与底色；使用用户原始身份与五官，由独立证件照流程制作",
+    "subject_gender": "female",
+    "age_group": "adult",
+    "source": "imagegen / 2026-10-15 / fictional Chinese person"
+  },
+  {
+    "file": "cn-child-studio-girl.png",
+    "sha256": "70fad1d95be33d830e3de7df81b54cc3ccf1ef552cc3839355da12f26de24e9a",
+    "name": "童年纪念 · 柔光针织",
+    "category": "children",
+    "prompt_hint": "仅参考适龄日常服装、温和光线和成长场景；严格保留原儿童年龄、五官与儿童体态，不成人化、不添加成人妆容",
+    "subject_gender": "female",
+    "age_group": "child",
+    "source": "imagegen / 2026-10-15 / fictional Chinese person"
+  },
+  {
+    "file": "cn-child-park-boy.png",
+    "sha256": "9b9788e7d5c2e2b4f289a60c403fca5893bc7719e6cc3b236384b21db50d8f0e",
+    "name": "童年纪念 · 公园日光",
+    "category": "children",
+    "prompt_hint": "仅参考适龄日常服装、温和光线和成长场景；严格保留原儿童年龄、五官与儿童体态，不成人化、不添加成人妆容",
+    "subject_gender": "male",
+    "age_group": "child",
+    "source": "imagegen / 2026-10-15 / fictional Chinese person"
+  },
+  {
+    "file": "cn-child-campus-girl.png",
+    "sha256": "7d73898ff8f46db71f2051844c4605baee0f72b78a4c3e8f4ca2164e3ecfbc6b",
+    "name": "成长纪念 · 校园清风",
+    "category": "children",
+    "prompt_hint": "仅参考适龄日常服装、温和光线和成长场景；严格保留原儿童年龄、五官与儿童体态，不成人化、不添加成人妆容",
+    "subject_gender": "female",
+    "age_group": "child",
+    "source": "imagegen / 2026-10-15 / fictional Chinese person"
+  },
+  {
+    "file": "cn-child-studio-boy.png",
+    "sha256": "4cca0381dca4c00361e9697ad5cfe67d7d0656453071290147fd018eb7ed51fd",
+    "name": "童年纪念 · 奶油影棚",
+    "category": "children",
+    "prompt_hint": "仅参考适龄日常服装、温和光线和成长场景；严格保留原儿童年龄、五官与儿童体态，不成人化、不添加成人妆容",
+    "subject_gender": "male",
+    "age_group": "child",
+    "source": "imagegen / 2026-10-15 / fictional Chinese person"
+  },
+  {
+    "file": "cn-child-riverside-boy.png",
+    "sha256": "863631397af351313351af675fcfdaf7bdbb0154ff3bd2d681760cc0cb01300b",
+    "name": "成长纪念 · 河畔晴天",
+    "category": "children",
+    "prompt_hint": "仅参考适龄日常服装、温和光线和成长场景；严格保留原儿童年龄、五官与儿童体态，不成人化、不添加成人妆容",
+    "subject_gender": "male",
+    "age_group": "child",
+    "source": "imagegen / 2026-10-15 / fictional Chinese person"
+  },
+  {
+    "file": "cn-portrait-seaside-woman.png",
+    "sha256": "a07dbd0447e2a5e46130516bd73a419353d3aac98f2de35107883058cb6fff03",
+    "name": "海边日记 · 厦门晨风",
+    "category": "portrait",
+    "prompt_hint": "参考中国海边的清淡蓝调、自然风光与亚麻服装；只迁移服装与场景，保留用户身份、五官和年龄",
+    "subject_gender": "female",
+    "age_group": "adult",
+    "source": "imagegen / 2026-10-15 / fictional Chinese person"
   }
 ]

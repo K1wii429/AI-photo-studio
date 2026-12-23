@@ -27,6 +27,7 @@ from ..schemas import (
     PaymentOut,
 )
 from ..services import audit
+from ..services.orchestrator import settings_path
 from ..services.order_flow import (
     AFTER_SALE_OPEN_STATUSES,
     AFTER_SALE_STATUSES,
@@ -49,7 +50,6 @@ from ..services.order_flow import (
     payment_out,
     quote_unit_price,
 )
-from ..services.orchestrator import settings_path
 
 router = APIRouter(prefix="/api/orders", tags=["orders"])
 payments_router = APIRouter(prefix="/api/payments", tags=["payments"])
@@ -438,11 +438,6 @@ def create_after_sale(
 ):
     """F33 提交售后：退款 / 重做 / 投诉，订单进入售后中。"""
     order = _load_own_order(db, order_id, user)
-    if order.status not in AFTER_SALE_STATUSES:
-        raise HTTPException(
-            status_code=400,
-            detail=f"当前状态「{order_status_label(order.status)}」不能发起售后",
-        )
     existing = (
         db.query(AfterSale)
         .filter(AfterSale.order_id == order.id, AfterSale.status.in_(AFTER_SALE_OPEN_STATUSES))
@@ -450,6 +445,11 @@ def create_after_sale(
     )
     if existing is not None:
         raise HTTPException(status_code=409, detail="该订单已有未完成的售后工单，请等待处理")
+    if order.status not in AFTER_SALE_STATUSES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"当前状态「{order_status_label(order.status)}」不能发起售后",
+        )
 
     ticket = AfterSale(
         order_id=order.id,

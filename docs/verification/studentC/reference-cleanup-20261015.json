@@ -1,0 +1,99 @@
+{
+  "package": {
+    "file": "memberC-reference-images-v3.zip",
+    "bytes": 67202903,
+    "sha256": "d52253f73e359a57d4840b80ea91e3f9d2235899f40ac9ed6493096605ef7b72",
+    "images": 42
+  },
+  "candidates": [
+    {
+      "file": "graduation-ai-03-1.png",
+      "bytes": 1134088,
+      "sha256": "6502b0974e84e9756717e48f4a3dcf16cfca71e55bd18141a239875991f5ed79",
+      "reason": "未导入数据库的历史多人/拼图失败批次；无代码引用，无模板与任务引用"
+    },
+    {
+      "file": "graduation-ai-03-2.png",
+      "bytes": 1090341,
+      "sha256": "8b92efb9c31db5ba2d40af9ecfa12d42cf6005ceb10194c1f92f1185f709a0a3",
+      "reason": "未导入数据库的历史多人/拼图失败批次；无代码引用，无模板与任务引用"
+    },
+    {
+      "file": "graduation-ai-03-3.png",
+      "bytes": 1103110,
+      "sha256": "cc67ccf795a6b39190660d1bc4640c066cdff02319693e09fbaf660dbcceceb6",
+      "reason": "未导入数据库的历史多人/拼图失败批次；无代码引用，无模板与任务引用"
+    },
+    {
+      "file": "graduation-ai-03-4.png",
+      "bytes": 1150095,
+      "sha256": "4a84d170603f71b3f1a1c4fe5e4ee1e85c9d7bd4ba0519b5aaa8886bbf31c95b",
+      "reason": "未导入数据库的历史多人/拼图失败批次；无代码引用，无模板与任务引用"
+    },
+    {
+      "file": "memberC-reference-images.zip",
+      "bytes": 18460443,
+      "sha256": "367c1a7cc1dfab0276e494ac17ef9ab7b8cdb3e485a0c5eb9df2fbd304ba52b4",
+      "reason": "内容已逐张哈希核验并完整包含于 v3 交接包，重复旧包"
+    },
+    {
+      "file": "memberC-reference-images-v2.zip",
+      "bytes": 30959962,
+      "sha256": "49449908ec4d476c93ad4c458f9e033134d35fca298ff94f08c664abfc213c40",
+      "reason": "内容已逐张哈希核验并完整包含于 v3 交接包，重复旧包"
+    }
+  ],
+  "total_deleted_bytes": 59794294,
+  "status": "deleted_after_verified_replacement",
+  "frontend_candidates": [
+    {
+      "bytes": 1017876,
+      "sha256": "c70d20d0913c71698c50a0071f68735c1746fdc6444cbc3e665025d63cde711b",
+      "reason": "生产源码无引用，历史原型中保留同哈希副本",
+      "file": "graduation.png",
+      "preserved_copy": "frontend_prototype\\public\\images\\graduation.png"
+    },
+    {
+      "bytes": 372374,
+      "sha256": "9096be9c331fd01dcfeb0eaa458d19b0402276c161e04bf1775fbc48038a9ad3",
+      "reason": "生产源码无引用，历史原型中保留同哈希副本",
+      "file": "hero-motion.mp4",
+      "preserved_copy": "frontend_prototype\\public\\images\\hero-motion.mp4"
+    },
+    {
+      "bytes": 585,
+      "sha256": "3e0b698b66bdc73605e466a1770ccc469232cb03dc40a1e1ae851f76b5ae61c2",
+      "reason": "生产源码无引用，历史原型中保留同哈希副本",
+      "file": "hero-prompt.txt",
+      "preserved_copy": "frontend_prototype\\public\\images\\hero-prompt.txt"
+    },
+    {
+      "bytes": 497780,
+      "sha256": "734ab3ab9d228a82fcfd380a07ac295522e8f654af0f7123c9fa7b894f0ff9b1",
+      "reason": "生产源码无引用，历史原型中保留同哈希副本",
+      "file": "hero-reference-motion.mp4",
+      "preserved_copy": "frontend_prototype\\public\\images\\hero-reference-motion.mp4"
+    },
+    {
+      "bytes": 1775315,
+      "sha256": "91fe03524701a9e0a97a168f3445fbe95613507144b2569d2f54d173e5772260",
+      "reason": "生产源码无引用，历史原型中保留同哈希副本",
+      "file": "hero.png",
+      "preserved_copy": "frontend_prototype\\public\\images\\hero.png"
+    },
+    {
+      "bytes": 2231072,
+      "sha256": "e58ff8375773b2cd167bc6c1c898133e013277bc756beaae156983fd903c1f61",
+      "reason": "生产源码无引用，历史原型中保留同哈希副本",
+      "file": "professional.png",
+      "preserved_copy": "frontend_prototype\\public\\images\\professional.png"
+    },
+    {
+      "bytes": 1253,
+      "sha256": "ffd667fe72d0d162f1f0dcc5a4d846e5942877c6d2a592c0483ed37022fa7469",
+      "reason": "生产源码无引用，历史原型中保留同哈希副本",
+      "file": "reference-prompts.md",
+      "preserved_copy": "frontend_prototype\\public\\images\\reference-prompts.md"
+    }
+  ]
+}

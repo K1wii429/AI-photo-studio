@@ -3,7 +3,6 @@
 import base64
 import io
 import json
-import mimetypes
 import shutil
 import uuid
 from pathlib import Path
@@ -33,7 +32,10 @@ def image_data(path):
     file = Path(path)
     if not file.is_file() or file.stat().st_size > 10 * 1024 * 1024:
         raise ValueError('云端输入图片不存在或超过 10MB')
-    mime = mimetypes.guess_type(file.name)[0]
+    # Windows may not register WebP in its MIME database. Use the verified
+    # extension so a valid reference does not fail before reaching the model.
+    mime = {'.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
+            '.webp': 'image/webp'}.get(file.suffix.lower())
     if mime not in ('image/png', 'image/jpeg', 'image/webp'):
         raise ValueError('云端输入图片格式不受支持')
     with Image.open(file) as image:

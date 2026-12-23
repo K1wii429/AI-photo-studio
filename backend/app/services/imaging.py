@@ -119,6 +119,11 @@ def beautify(
     brightness: int = 0,
     contrast: int = 0,
     whiten: int = 0,
+    highlights: int = 0,
+    shadows: int = 0,
+    warmth: int = 0,
+    saturation: int = 0,
+    sharpness: int = 0,
 ) -> str:
     """F11 智能美颜 + F13 肤色光照。参数与前端滑杆一一对应（F23 直接透传）。
 
@@ -126,11 +131,19 @@ def beautify(
     brightness -100~100 亮度
     contrast   -100~100 对比度
     whiten     0-10   肤色提亮（F13）
+    highlights/shadows -100~100 分别调整亮部与暗部
+    warmth/saturation -100~100 调整色温和饱和度
+    sharpness 0-10 适度锐化，放在磨皮后执行
     """
     smooth = int(np.clip(smooth, 0, 10))
     brightness = int(np.clip(brightness, -100, 100))
     contrast = int(np.clip(contrast, -100, 100))
     whiten = int(np.clip(whiten, 0, 10))
+    highlights = int(np.clip(highlights, -100, 100))
+    shadows = int(np.clip(shadows, -100, 100))
+    warmth = int(np.clip(warmth, -100, 100))
+    saturation = int(np.clip(saturation, -100, 100))
+    sharpness = int(np.clip(sharpness, 0, 10))
 
     suffix = Path(image_path).suffix.lower()
     with Image.open(image_path) as image:
@@ -147,6 +160,25 @@ def beautify(
     if brightness or contrast:
         factor = 1.0 + contrast / 100.0
         out = (out - 128.0) * factor + 128.0 + brightness * 2.55
+
+    if highlights or shadows:
+        luminance = (out[..., 0] * .2126 + out[..., 1] * .7152 + out[..., 2] * .0722) / 255.0
+        light_weight = np.clip((luminance - .35) / .65, 0, 1) ** 1.5
+        dark_weight = np.clip((.65 - luminance) / .65, 0, 1) ** 1.5
+        adjustment = (highlights * 1.28 * light_weight + shadows * 1.28 * dark_weight)[..., None]
+        out = out + adjustment
+    if warmth:
+        out = out + np.array([.38, .08, -.38], dtype=np.float32) * warmth
+    if saturation:
+        import cv2
+        hsv = cv2.cvtColor(np.clip(out, 0, 255).astype(np.uint8), cv2.COLOR_RGB2HSV).astype(np.float32)
+        hsv[..., 1] = np.clip(hsv[..., 1] * (1 + saturation / 100.0), 0, 255)
+        out = cv2.cvtColor(hsv.astype(np.uint8), cv2.COLOR_HSV2RGB).astype(np.float32)
+    if sharpness:
+        import cv2
+        clipped = np.clip(out, 0, 255).astype(np.float32)
+        blurred = cv2.GaussianBlur(clipped, (0, 0), 1.1)
+        out = clipped + (clipped - blurred) * (sharpness / 10.0 * .75)
 
     result = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB")
     return _save(result, "beauty", suffix)

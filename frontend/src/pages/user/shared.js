@@ -1,5 +1,5 @@
 export const MOCK = '功能未完成，暂时 Mock';
-export const categoryNames = { general: '其他', idphoto: '证件照', professional: '职业照', portrait: '艺术写真', avatar: '头像', graduation: '毕业照', background: '背景素材' };
+export const categoryNames = { general: '其他', idphoto: '证件照', professional: '职业照', portrait: '艺术写真', avatar: '头像', graduation: '毕业照', children: '儿童照', background: '背景素材' };
 // F28 订单状态文案与后端 services/order_flow.py 的 ORDER_STATUS_LABELS 保持一致
 export const statusNames = { pending: '待支付', paid: '已支付', producing: '制作中', delivered: '已交付', after_sale: '售后中', refunded: '已退款', cancelled: '已取消' };
 export const orderFlow = [['pending', '待支付'], ['paid', '已支付'], ['producing', '制作中'], ['delivered', '已交付']];

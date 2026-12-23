@@ -62,7 +62,9 @@ def beautify(body: BeautifyIn, user: User = Depends(get_current_user),
     photo = own_photo(db, user, body.photo_id)
     web_path = imaging.beautify(settings_path(photo.path), smooth=body.smooth,
                                brightness=body.brightness, contrast=body.contrast,
-                               whiten=body.whiten)
+                               whiten=body.whiten, highlights=body.highlights,
+                               shadows=body.shadows, warmth=body.warmth,
+                               saturation=body.saturation, sharpness=body.sharpness)
     derived = register_processed(db, user, photo, web_path, 'beautify')
     return BeautifyOut(image_path=web_path, processed_id=derived.id)
 
@@ -126,13 +128,22 @@ def create_task(
         raise HTTPException(400, "模板类型与照片类型不一致，请重新选择模板")
     if not params.get('category') and template:
         params['category'] = template.category
+    if params.get('category') == 'children' and not params.get('guardian_consent'):
+        raise HTTPException(403, '儿童照需由监护人或获监护人授权者确认后创作')
     id_photo = params.get('category') == 'idphoto'
     if id_photo and params.get('spec') not in (None, 'one_inch', 'two_inch', 'small_two_inch'):
         raise HTTPException(400, "证件照仅支持一寸、二寸或小二寸规格")
-    selected = 'local' if id_photo else (body.route or settings.AI_DEFAULT_ROUTE)
+    outfit_change = id_photo and params.get('outfit', 'original') != 'original'
+    if params.get('outfit', 'original') != 'original' and not id_photo:
+        raise HTTPException(400, '证件照服装选项只能用于证件照任务')
+    if outfit_change and template:
+        raise HTTPException(400, '证件照换装请使用专用服装参考，不要叠加其他模板')
+    selected = ('cloud' if outfit_change else 'local') if id_photo else (body.route or settings.AI_DEFAULT_ROUTE)
     provider = get_provider(selected)
     if selected == "cloud" and not photo.consent:
         raise HTTPException(403, "原图上云前必须取得授权，请重新上传并勾选授权")
+    if outfit_change and provider.mock_mode:
+        raise HTTPException(503, '千问图像编辑服务未配置，暂时无法真实换装')
     quality = inspect_photo(db, photo)
     if not quality["passed"]:
         raise HTTPException(400, "照片未通过质检：" + "；".join(quality["issues"]))

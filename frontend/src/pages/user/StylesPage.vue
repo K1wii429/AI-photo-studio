@@ -5,7 +5,7 @@ import { useRemote } from '../../live/api'
 import { categoryNames, labelCategory } from './shared'
 import RemoteState from './RemoteState.vue'
 import Dialog from './Dialog.vue'
-import { selectStyles } from '../../lib/styleCatalog'
+import { selectGalleryStyles, styleDestination } from '../../lib/styleCatalog'
 import { looks, createWith } from '../../lib/looks'
 
 const remote = useRemote('/templates')
@@ -18,10 +18,14 @@ const categories = computed(() => [
     id === 'idphoto' || presets.some(p => p.category === id) || remote.data?.some(t => t.category === id))
 ])
 const scoped = computed(() => (remote.data || []).filter(t => !category.value || t.category === category.value))
-const templates = computed(() => selectStyles(scoped.value,'',expanded.value,search.value).map(t => ({
-  id:'template-'+t.id, name:t.name, image:t.image_path, category:t.category, kind:'参考模板',
-  to:{path:'/studio',query:{template:t.id}}, position:'50% 28%'
-})))
+const templates = computed(() => {
+  const all = selectGalleryStyles(scoped.value, category.value, search.value);
+  const shown = expanded.value || search.value.trim() ? all : all.slice(0, 12);
+  return shown.map(t => ({
+    id: 'template-' + t.id, name: t.name, image: t.image_path, category: t.category, kind: '参考模板',
+    to: styleDestination(t), position: '50% 28%'
+  }));
+})
 const items = computed(() => {
   const text = search.value.trim()
   const local = presets.filter(p => (!category.value || p.category === category.value) &&

@@ -9,13 +9,21 @@ export const galleryCategories = [['idphoto', '证件照'], ...creativeCategorie
 export const isCreativeStyle = template => creativeCategories.some(([code]) => code === template.category)
  && !(template.image_path || '').endsWith('/cn-avatar.png');
 export const isFeaturedStyle = template => (template.image_path || '').includes('/cn-');
-export function selectStyles(templates, category = '', search = '') {
- const scoped = templates.filter(t => isCreativeStyle(t) && (!category || category === 'general' || t.category === category) && t.name.includes(search.trim()));
- return [...scoped].sort((a,b) => Number(isFeaturedStyle(b))-Number(isFeaturedStyle(a)));
+export function selectStyles(templates, category = '', searchOrExpanded = '', maybeSearch = '') {
+ const expanded = typeof searchOrExpanded === 'boolean' ? searchOrExpanded : true;
+ const query = String(typeof searchOrExpanded === 'boolean' ? maybeSearch : searchOrExpanded || '').trim();
+ const scoped = (templates || []).filter(t => isCreativeStyle(t) && (!category || category === 'general' || t.category === category) && t.name.includes(query));
+ const sorted = [...scoped].sort((a,b) => Number(isFeaturedStyle(b))-Number(isFeaturedStyle(a)));
+ if (!expanded && !query) {
+  const featured = sorted.filter(isFeaturedStyle);
+  if (featured.length) return featured;
+ }
+ return sorted;
 }
 export function selectGalleryStyles(templates, category = '', search = '') {
- return templates.filter(t => galleryCategories.some(([code]) => code === t.category)
-  && (!category || t.category === category) && t.name.includes(search.trim()))
+ const query = String(search || '').trim();
+ return (templates || []).filter(t => galleryCategories.some(([code]) => code === t.category)
+  && (!category || t.category === category) && t.name.includes(query))
   .sort((a,b) => Number(isFeaturedStyle(b))-Number(isFeaturedStyle(a)));
 }
 export const styleDestination = template => template.category === 'idphoto'

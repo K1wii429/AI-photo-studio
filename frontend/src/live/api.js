@@ -58,3 +58,14 @@ export async function saveDownload(id, variant = 'hd', share = false, signal) {
   a.href = url; a.download = file.name; a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export async function saveOrderDownload(id, orderNo = '', signal) {
+  const revision = session.revision;
+  const blob = await request(`/orders/${id}/download`, { blob: true, signal });
+  if (signal?.aborted || revision !== session.revision) return;
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url;
+  a.download = `AI照相馆-${orderNo || id}.${blob.type === 'image/png' ? 'png' : 'jpg'}`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}

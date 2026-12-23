@@ -15,10 +15,10 @@ from . import models  # noqa: F401 —— 导入以注册全部 ORM 模型
 from .api import api_router
 from .api.assets import router as assets_router
 from .core.database import Base, engine
-from .core.migrations import migrate_works
+from .core.migrations import migrate_schema
 
 Base.metadata.create_all(bind=engine)
-migrate_works(engine)
+migrate_schema(engine)
 
 
 @asynccontextmanager

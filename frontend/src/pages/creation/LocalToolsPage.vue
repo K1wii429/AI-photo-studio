@@ -94,6 +94,7 @@ const beautyGroups = [
 // Mode 2: Five-feature retouch (strictly zero defaults -> zero unintended face/color change)
 const retouchClean = { eye_enlarge: 0, face_slim: 0, nose_refine: 0, eye_brighten: 0, lip_enhance: 0 };
 const retouch = ref({ ...retouchClean });
+const selectedRetouchPreset = ref('zero');
 const retouchPresets = [
   { key: 'zero', name: '归零原貌', values: { ...retouchClean } },
   { key: 'subtle', name: '轻柔微调', values: { eye_enlarge: 16, face_slim: 12, nose_refine: 8, eye_brighten: 20, lip_enhance: 12 } },
@@ -283,6 +284,7 @@ function resetModeParams(targetMode = mode.value) {
     selectedBeautyPreset.value = 'origin';
   } else if (targetMode === 'retouch') {
     retouch.value = { ...retouchClean };
+    selectedRetouchPreset.value = 'zero';
   } else if (targetMode === 'heal') {
     healSpots.value = [];
   } else if (targetMode === 'pose') {
@@ -747,6 +749,7 @@ function applyBeautyPreset(preset) {
 
 function applyRetouchPreset(preset) {
   retouch.value = { ...preset.values };
+  selectedRetouchPreset.value = preset.key;
 }
 
 function resetSingleBeauty(key) {
@@ -756,6 +759,7 @@ function resetSingleBeauty(key) {
 
 function resetSingleRetouch(key) {
   retouch.value[key] = 0;
+  selectedRetouchPreset.value = 'custom';
 }
 
 // Image box measurement for pixel-accurate brush outline & spot overlays
@@ -1029,10 +1033,10 @@ onBeforeUnmount(() => {
       />
 
       <!-- Left: Always-visible portrait stage -->
-      <section class="canvas-stage" aria-label="照片实时预览区">
+      <section class="lab-stage-left" aria-label="照片实时预览区">
         <div
           v-if="!hasPhoto"
-          class="canvas-dropzone"
+          class="lab-dropzone"
           :class="{ over: dragOver }"
           @dragover.prevent="dragOver = true"
           @dragleave="dragOver = false"
@@ -1055,7 +1059,7 @@ onBeforeUnmount(() => {
         <template v-else>
           <div
             ref="stageViewport"
-            class="canvas-viewport"
+            class="lab-viewport"
             :class="{
               checkerboard: mode === 'matting',
               'heal-active': mode === 'heal' && hoverCursor.active,
@@ -1135,13 +1139,13 @@ onBeforeUnmount(() => {
           </div>
 
           <!-- Compact bottom toolbar on canvas -->
-          <div class="canvas-footer">
-            <div class="canvas-status" :class="{ warn: quality && !quality.passed }">
+          <div class="lab-canvas-footer">
+            <div class="lab-canvas-status" :class="{ warn: quality && !quality.passed }">
               <Check v-if="quality?.passed && !previewing && !uploading" :size="15" />
               <span>{{ statusSummary }}</span>
             </div>
 
-            <div class="canvas-tools">
+            <div class="lab-canvas-tools">
               <template v-if="mode === 'heal'">
                 <button
                   class="tool-chip"
@@ -1259,6 +1263,7 @@ onBeforeUnmount(() => {
                 <button
                   v-for="preset in retouchPresets"
                   :key="preset.key"
+                  :class="{ active: selectedRetouchPreset === preset.key }"
                   :disabled="busy"
                   @click="applyRetouchPreset(preset)"
                 >
@@ -1289,6 +1294,7 @@ onBeforeUnmount(() => {
                   :max="max"
                   step="1"
                   :disabled="busy || !hasPhoto"
+                  @input="selectedRetouchPreset = 'custom'"
                 />
               </label>
             </div>
@@ -1707,23 +1713,26 @@ onBeforeUnmount(() => {
 }
 
 /* Left fixed portrait stage */
-.canvas-stage {
+.lab-stage-left {
+  height: 100%;
   min-height: 0;
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   border-radius: 20px;
   border: 1px solid var(--line);
   background: #0d1522d6;
   overflow: hidden;
 }
-.canvas-dropzone {
+.lab-dropzone {
   flex: 1;
+  width: 100%;
   display: grid;
   place-items: center;
   padding: 32px;
   transition: background-color 180ms ease-out, border-color 180ms ease-out;
 }
-.canvas-dropzone.over {
+.lab-dropzone.over {
   background: #172a4280;
 }
 .dropzone-inner {
@@ -1763,15 +1772,16 @@ onBeforeUnmount(() => {
   margin: 4px 0 6px;
 }
 
-.canvas-viewport {
+.lab-viewport {
   position: relative;
   flex: 1;
+  width: 100%;
   min-height: 0;
   background: #111822;
   overflow: hidden;
   user-select: none;
 }
-.canvas-viewport.heal-active {
+.lab-viewport.heal-active {
   cursor: none;
 }
 .checkerboard {
@@ -1913,8 +1923,9 @@ onBeforeUnmount(() => {
   50% { opacity: 1; }
 }
 
-.canvas-footer {
+.lab-canvas-footer {
   flex-shrink: 0;
+  width: 100%;
   min-height: 52px;
   padding: 8px 16px;
   border-top: 1px solid var(--line);
@@ -1924,27 +1935,28 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 12px;
 }
-.canvas-status {
+.lab-canvas-status {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 13px;
   color: #cbd5e1;
   min-width: 0;
+  flex: 1;
 }
-.canvas-status svg {
+.lab-canvas-status svg {
   color: #8ce9b5;
   flex-shrink: 0;
 }
-.canvas-status.warn {
+.lab-canvas-status.warn {
   color: #ffb8aa;
 }
-.canvas-status span {
+.lab-canvas-status span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.canvas-tools {
+.lab-canvas-tools {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -2322,19 +2334,23 @@ onBeforeUnmount(() => {
     grid-template-columns: 1fr;
     gap: 14px;
   }
-  .canvas-stage {
+  .lab-stage-left {
     position: sticky;
-    top: 76px;
+    top: 78px;
     z-index: 15;
-    height: 42dvh;
-    min-height: 270px;
-    max-height: 390px;
+    height: 44dvh;
+    min-height: 290px;
+    max-height: 410px;
     box-shadow: 0 12px 30px #04091288;
   }
-  .canvas-footer {
+  .lab-canvas-footer {
     flex-wrap: wrap;
     padding: 8px 12px;
     gap: 8px;
+  }
+  .lab-canvas-status span {
+    white-space: normal;
+    line-height: 1.4;
   }
   .inspector-drawer {
     overflow: visible;
@@ -2347,6 +2363,8 @@ onBeforeUnmount(() => {
     position: sticky;
     bottom: 0;
     z-index: 10;
+    background: #0d1522;
+    box-shadow: 0 -8px 24px #060b14cc;
   }
 }
 

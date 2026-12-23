@@ -1,9 +1,11 @@
 """学生1质检和任务入口；保留学生2的抠图接口。"""
 
+import io
 import tempfile
 from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, UploadFile
+from fastapi.responses import Response
 from sqlalchemy.orm import Session
 
 from ..core.config import settings
@@ -15,6 +17,7 @@ from ..schemas import (
     BeautifyOut,
     BlemishHealIn,
     BlemishHealOut,
+    LocalPreviewIn,
     MattingIn,
     MattingOut,
     OutfitReplaceIn,
@@ -286,6 +289,98 @@ def blemish_heal(
     return BlemishHealOut(
         image_path=web_path, processed_id=derived.id, spot_count=len(body.spots)
     )
+
+
+def _encode_preview_response(image, meta: dict) -> Response:
+    stream = io.BytesIO()
+    transparent = 'A' in image.getbands()
+    image.save(stream, 'PNG' if transparent else 'JPEG', quality=88)
+    headers = {
+        'Cache-Control': 'private, no-store',
+        'X-Preview-Mock': 'true' if meta.get('mock') else 'false',
+    }
+    if 'roll_before' in meta:
+        headers['X-Roll-Before'] = str(meta['roll_before'])
+    if 'applied_angle' in meta:
+        headers['X-Applied-Angle'] = str(meta['applied_angle'])
+    return Response(
+        stream.getvalue(),
+        media_type='image/png' if transparent else 'image/jpeg',
+        headers=headers,
+    )
+
+
+@router.post('/preview-local')
+def preview_local(
+    body: LocalPreviewIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    """实时滑块预览：按最长边 960px 在内存中快速渲染 7 种本地处理，不写盘、不产生数据库垃圾。"""
+    photo = own_photo(db, user, body.photo_id)
+    background_image = None
+    if body.mode == 'background' and body.params.get('template_id'):
+        template = db.get(Template, int(body.params['template_id']))
+        if not template or not template.active or (
+            template.category != 'background' and not getattr(template, 'is_background', False)
+        ):
+            raise HTTPException(400, '请选择已上架的背景模板')
+        prefix = '/files/templates/'
+        name = (template.image_path or '').removeprefix(prefix)
+        path = settings.TEMPLATE_DIR / name
+        if (not (template.image_path or '').startswith(prefix) or not name
+                or '/' in name or '\\' in name or Path(name).name != name
+                or path.resolve().parent != settings.TEMPLATE_DIR.resolve() or not path.is_file()):
+            raise HTTPException(400, '背景素材不存在或路径无效')
+        background_image = str(path)
+    try:
+        rendered, meta = portrait_enhance.render_local_preview(
+            settings_path(photo.path),
+            body.mode,
+            body.params,
+            background_image=background_image,
+            max_side=960,
+        )
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from None
+    return _encode_preview_response(rendered, meta)
+
+
+@router.post('/preview-background-custom')
+async def preview_background_custom(
+    photo_id: int = Form(..., gt=0),
+    background_file: UploadFile = File(...),
+    tone_match: float = Form(0.7),
+    shadow: bool = Form(True),
+    hair_refine: bool = Form(True),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """自定义背景图实时预览（不写盘、不建库记录）。"""
+    photo = own_photo(db, user, photo_id)
+    if not 0.0 <= tone_match <= 1.0:
+        raise HTTPException(400, '色调协调强度须在 0 到 1 之间')
+    data = await background_file.read(MAX_SIZE + 1)
+    await background_file.close()
+    if len(data) > MAX_SIZE:
+        raise HTTPException(413, '背景图片不能超过 10MB')
+    bg_img = decode_image(data)
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(suffix='.jpg', delete=False) as tmp:
+            tmp_path = Path(tmp.name)
+        bg_img.save(tmp_path, format='JPEG', quality=90)
+        rendered, meta = portrait_enhance.render_local_preview(
+            settings_path(photo.path),
+            'background',
+            {'tone_match': tone_match, 'shadow': shadow, 'hair_refine': hair_refine},
+            background_image=str(tmp_path),
+            max_side=960,
+        )
+    except ValueError as error:
+        raise HTTPException(400, str(error)) from None
+    finally:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
+    return _encode_preview_response(rendered, meta)
 
 
 @tasks_router.get("/routes")

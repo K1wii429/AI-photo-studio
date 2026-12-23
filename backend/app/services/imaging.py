@@ -156,8 +156,8 @@ def run_matting(
 # --------------------------------------------------------------------------- #
 # F11 美颜 + F13 肤色光照
 # --------------------------------------------------------------------------- #
-def beautify(
-    image_path: str,
+def render_beautify_image(
+    image: Image.Image,
     *,
     smooth: int = 4,
     brightness: int = 0,
@@ -168,17 +168,8 @@ def beautify(
     warmth: int = 0,
     saturation: int = 0,
     sharpness: int = 0,
-) -> str:
-    """F11 智能美颜 + F13 肤色光照。参数与前端滑杆一一对应（F23 直接透传）。
-
-    smooth     0-10   磨皮强度（优先只处理人脸区域，保留背景细节）
-    brightness -100~100 亮度
-    contrast   -100~100 对比度
-    whiten     0-10   肤色提亮（F13）
-    highlights/shadows -100~100 分别调整亮部与暗部
-    warmth/saturation -100~100 调整色温和饱和度
-    sharpness 0-10 适度锐化，放在磨皮后执行
-    """
+) -> Image.Image:
+    """内存版 F11/F13/F41 美颜与光影渲染，供实时预览与高清保存共用。"""
     smooth = int(np.clip(smooth, 0, 10))
     brightness = int(np.clip(brightness, -100, 100))
     contrast = int(np.clip(contrast, -100, 100))
@@ -189,14 +180,9 @@ def beautify(
     saturation = int(np.clip(saturation, -100, 100))
     sharpness = int(np.clip(sharpness, 0, 10))
 
-    suffix = Path(image_path).suffix.lower()
-    with Image.open(image_path) as image:
-        base = image.convert("RGB")
-        arr = np.asarray(base).astype(np.float32)
-
+    arr = np.asarray(image.convert("RGB")).astype(np.float32)
     out = arr
     if smooth > 0:
-        # 强度做成线性混合，滑杆变化能被肉眼感知
         alpha = 0.35 + 0.65 * (smooth / 10)
         out = arr * (1 - alpha) + _smooth_skin(arr, smooth) * alpha
     if whiten > 0:
@@ -224,7 +210,37 @@ def beautify(
         blurred = cv2.GaussianBlur(clipped, (0, 0), 1.1)
         out = clipped + (clipped - blurred) * (sharpness / 10.0 * .75)
 
-    result = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB")
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), "RGB")
+
+
+def beautify(
+    image_path: str,
+    *,
+    smooth: int = 4,
+    brightness: int = 0,
+    contrast: int = 0,
+    whiten: int = 0,
+    highlights: int = 0,
+    shadows: int = 0,
+    warmth: int = 0,
+    saturation: int = 0,
+    sharpness: int = 0,
+) -> str:
+    """F11 智能美颜 + F13 肤色光照。参数与前端滑杆一一对应（F23 直接透传）。"""
+    suffix = Path(image_path).suffix.lower()
+    with Image.open(image_path) as image:
+        result = render_beautify_image(
+            image,
+            smooth=smooth,
+            brightness=brightness,
+            contrast=contrast,
+            whiten=whiten,
+            highlights=highlights,
+            shadows=shadows,
+            warmth=warmth,
+            saturation=saturation,
+            sharpness=sharpness,
+        )
     return _save(result, "beauty", suffix)
 
 
@@ -286,6 +302,91 @@ def _whiten_skin(arr: np.ndarray, amount: float) -> np.ndarray:
 # --------------------------------------------------------------------------- #
 # F10 AI 背景替换（本地合成路线）
 # --------------------------------------------------------------------------- #
+@lru_cache(maxsize=4)
+def _cached_preview_cutout(
+    source: str, mtime_ns: int, file_size: int, max_side: int
+) -> tuple[bytes, bool]:
+    """按源文件版本缓存预览尺寸透明前景，避免调节背景参数时反复运行 U2-Net。"""
+    with Image.open(source) as raw:
+        img = raw.convert("RGB")
+        if max(img.size) > max_side:
+            img.thumbnail((max_side, max_side), Image.Resampling.LANCZOS)
+    if not rembg_available():
+        buf = io.BytesIO()
+        img.convert("RGBA").save(buf, "PNG")
+        return buf.getvalue(), True
+    from rembg import remove
+
+    cutout = remove(img, post_process_mask=True, session=_rembg_session())
+    if not isinstance(cutout, Image.Image):
+        cutout = Image.open(io.BytesIO(cutout))
+    buf = io.BytesIO()
+    cutout.convert("RGBA").save(buf, "PNG")
+    return buf.getvalue(), False
+
+
+def compose_background_image(
+    foreground: Image.Image,
+    *,
+    color: str = "white",
+    background_image: str | None = None,
+    tone_match: float = 0.7,
+    shadow: bool = True,
+    hair_refine: bool = False,
+) -> Image.Image:
+    """内存版 F10/F14 前景与背景合成。"""
+    fg = refine_hair_edges(foreground) if hair_refine else foreground.convert("RGBA")
+    canvas = _make_background(fg.size, color, background_image)
+    canvas_arr = np.asarray(canvas).astype(np.float32)
+    foreground_arr = np.asarray(fg).astype(np.float32)
+    alpha = foreground_arr[..., 3:4] / 255.0
+
+    if tone_match > 0:
+        matched = _match_tone(foreground_arr[..., :3], alpha[..., 0], canvas_arr)
+        foreground_arr[..., :3] = (
+            foreground_arr[..., :3] * (1 - tone_match) + matched * tone_match
+        )
+
+    if shadow:
+        canvas_arr = _apply_shadow(canvas_arr, alpha)
+
+    composed = canvas_arr * (1 - alpha) + foreground_arr[..., :3] * alpha
+    return Image.fromarray(np.clip(composed, 0, 255).astype(np.uint8), "RGB")
+
+
+def preview_matting_or_background(
+    image_path: str,
+    *,
+    mode: str,
+    color: str = "white",
+    background_image: str | None = None,
+    tone_match: float = 0.7,
+    shadow: bool = True,
+    hair_refine: bool = False,
+    max_side: int = 960,
+) -> tuple[Image.Image, bool]:
+    """实时预览专用：复用缓存前景快速渲染抠图或背景替换结果。"""
+    src = Path(image_path)
+    st = src.stat()
+    png_bytes, is_mock = _cached_preview_cutout(str(src.resolve()), st.st_mtime_ns, st.st_size, max_side)
+    with Image.open(io.BytesIO(png_bytes)) as fg_raw:
+        fg = fg_raw.convert("RGBA")
+    if mode == "matting":
+        if is_mock:
+            return fg, True
+        return (refine_hair_edges(fg) if hair_refine else fg), False
+    if is_mock:
+        return fg.convert("RGB"), True
+    return compose_background_image(
+        fg,
+        color=color,
+        background_image=background_image,
+        tone_match=tone_match,
+        shadow=shadow,
+        hair_refine=hair_refine,
+    ), False
+
+
 def replace_background(
     image_path: str,
     *,

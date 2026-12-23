@@ -336,3 +336,84 @@ def test_avatar_and_template_prompts_avoid_idphoto_lockin_and_preserve_gender(cl
     en_prompt = _to_diffusion_prompt('温暖木质咖啡馆内，橄榄绿休闲衬衫，咖啡暖光头像', {'category': 'avatar'})
     assert 'cafe' in en_prompt.lower() and 'warm' in en_prompt.lower()
 
+
+def test_realtime_local_preview_and_zero_color_shift_retouch(client, monkeypatch):
+    import cv2
+    import numpy as np
+    from PIL import ImageCms
+
+    from app.core.database import SessionLocal
+    from app.models import Photo
+    from app.services import portrait_enhance
+    from app.services.photo_tools import decode_image
+
+    headers = account(client, 'goal-preview-user')
+    photo = upload(client, headers).json()
+    monkeypatch.setattr(imaging, 'rembg_available', lambda: False)
+
+    with SessionLocal() as db:
+        before_count = db.query(Photo).count()
+
+    # 1. 七种本地模式均支持实时预览接口且不产生额外落库记录
+    cases = [
+        ('beautify', {'smooth': 4, 'whiten': 2, 'warmth': 10}),
+        ('retouch', {'eye_enlarge': 25, 'face_slim': 20, 'eye_brighten': 30, 'lip_enhance': 15, 'nose_refine': 10}),
+        ('heal', {'spots': [{'x': 0.5, 'y': 0.45, 'radius': 0.02}]}),
+        ('pose', {'auto_level': True, 'center_face': True}),
+        ('style', {'style': 'film_warm', 'intensity': 0.7}),
+        ('matting', {'hair_refine': True}),
+        ('background', {'color': 'blue', 'tone_match': 0.6, 'shadow': True, 'hair_refine': True}),
+    ]
+    for mode_name, params in cases:
+        res = client.post(
+            '/api/ai/preview-local',
+            headers=headers,
+            json={'photo_id': photo['id'], 'mode': mode_name, 'params': params},
+        )
+        assert res.status_code == 200, (mode_name, res.text)
+        expected_mime = 'image/png' if mode_name == 'matting' else 'image/jpeg'
+        assert res.headers['content-type'].startswith(expected_mime)
+        with Image.open(io.BytesIO(res.content)) as preview_img:
+            assert min(preview_img.size) >= 64
+
+    # 2. 自定义背景实时预览不落库
+    bg_buf = io.BytesIO()
+    Image.new('RGB', (320, 320), (32, 74, 128)).save(bg_buf, 'JPEG')
+    custom_res = client.post(
+        '/api/ai/preview-background-custom',
+        headers=headers,
+        data={'photo_id': str(photo['id']), 'tone_match': '0.5', 'shadow': 'true', 'hair_refine': 'true'},
+        files={'background_file': ('bg.jpg', bg_buf.getvalue(), 'image/jpeg')},
+    )
+    assert custom_res.status_code == 200, custom_res.text
+    assert custom_res.headers['content-type'].startswith('image/jpeg')
+
+    with SessionLocal() as db:
+        assert db.query(Photo).count() == before_count
+
+    # 3. 五官精修全零参数严格无像素偏移；仅亮眼不导致整脸偏色
+    src_rgb = np.array(Image.open(FACE).convert('RGB'))
+    lm_report = portrait_enhance.inspect_landmarks(src_rgb)
+    pts = np.asarray([(p['x'], p['y']) for p in lm_report['landmarks']], dtype=np.float32)
+    zero_img, _ = portrait_enhance.render_retouch_features_array(
+        src_rgb, pts, eye_enlarge=0, face_slim=0, eye_brighten=0, lip_enhance=0, nose_refine=0
+    )
+    assert np.array_equal(src_rgb, np.asarray(zero_img))
+
+    eye_img, _ = portrait_enhance.render_retouch_features_array(
+        src_rgb, pts, eye_enlarge=0, face_slim=0, eye_brighten=60, lip_enhance=0, nose_refine=0
+    )
+    lab_src = cv2.cvtColor(src_rgb, cv2.COLOR_RGB2LAB).astype(np.float32)
+    lab_eye = cv2.cvtColor(np.asarray(eye_img), cv2.COLOR_RGB2LAB).astype(np.float32)
+    # 眼周提亮仅调节眼部蒙版内的亮度通道，整图 a/b 通道色差应几乎为零
+    mean_ab_diff = float(np.mean(np.abs(lab_eye[..., 1:] - lab_src[..., 1:])))
+    assert mean_ab_diff < 0.2, f'Unexpected chroma shift: {mean_ab_diff}'
+
+    # 4. decode_image 对含 ICC 配置文件的图片自动转换至 sRGB 而不报错
+    icc_bytes = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
+    icc_stream = io.BytesIO()
+    Image.new('RGB', (200, 200), (196, 152, 130)).save(icc_stream, 'JPEG', icc_profile=icc_bytes)
+    decoded = decode_image(icc_stream.getvalue())
+    assert decoded.mode == 'RGB' and decoded.size == (200, 200)
+
+

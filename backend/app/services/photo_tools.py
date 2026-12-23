@@ -12,7 +12,7 @@ from threading import local
 import cv2
 import numpy as np
 from fastapi import HTTPException
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageCms, ImageOps, UnidentifiedImageError
 
 from ..core.config import settings
 from .face_landmarks import FaceQualityUnavailable, inspect_landmarks
@@ -43,7 +43,20 @@ def decode_image(data: bytes) -> Image.Image:
                 if min(w, h) < 128:
                     raise HTTPException(400, "图片宽高均须至少 128 像素")
                 image.load()
-                return ImageOps.exif_transpose(image).convert("RGB")
+                icc = image.info.get("icc_profile")
+                transposed = ImageOps.exif_transpose(image)
+                if icc and transposed.mode in {"RGB", "RGBA"}:
+                    try:
+                        src_profile = ImageCms.ImageCmsProfile(io.BytesIO(icc))
+                        dst_profile = ImageCms.createProfile("sRGB")
+                        converted = ImageCms.profileToProfile(
+                            transposed, src_profile, dst_profile, outputMode="RGB"
+                        )
+                        if converted is not None:
+                            return converted
+                    except Exception:
+                        pass
+                return transposed.convert("RGB")
     except (
         UnidentifiedImageError,
         OSError,

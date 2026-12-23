@@ -69,3 +69,36 @@ export async function saveOrderDownload(id, orderNo = '', signal) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export async function requestPreview(path, { body, signal } = {}) {
+  const token = localStorage.getItem('token') || '';
+  const headers = new Headers();
+  if (token) headers.set('Authorization', 'Bearer ' + token);
+  const encoded = body instanceof FormData ? body : JSON.stringify(body);
+  if (typeof encoded === 'string') headers.set('Content-Type', 'application/json');
+  const response = await fetch('/api' + path, { method: 'POST', body: encoded, headers, signal });
+  if (token && token !== (localStorage.getItem('token') || '')) {
+    throw new DOMException('登录账号已切换，请重试', 'AbortError');
+  }
+  if (!response.ok) {
+    if (response.status === 401 && token) auth.expire();
+    let detail;
+    try { detail = (await response.json()).detail; } catch {}
+    const error = new Error(
+      typeof detail === 'string'
+        ? detail
+        : Array.isArray(detail)
+          ? detail.map(x => x.msg).join('；')
+          : '实时预览请求失败，请稍后重试',
+    );
+    error.status = response.status;
+    throw error;
+  }
+  const blob = await response.blob();
+  return {
+    blob,
+    mock: response.headers.get('X-Preview-Mock') === 'true',
+    rollBefore: response.headers.get('X-Roll-Before'),
+    appliedAngle: response.headers.get('X-Applied-Angle'),
+  };
+}

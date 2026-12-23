@@ -256,6 +256,15 @@ class BlemishHealOut(BeautifyOut):
     spot_count: int = 0
 
 
+class LocalPreviewIn(BaseModel):
+    """本地精修实验室统一实时预览入参（内存中渲染，不写库不落盘）。"""
+
+    model_config = ConfigDict(extra="forbid")
+    photo_id: int = Field(gt=0)
+    mode: Literal["beautify", "retouch", "heal", "pose", "style", "matting", "background"]
+    params: dict = Field(default_factory=dict)
+
+
 class PurposeValidateIn(BaseModel):
     """F43 用途规则校验入参。"""
 

@@ -3,6 +3,8 @@ import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ArrowUpRight, CircleHelp, Menu, UserRound, X } from 'lucide-vue-next'
 import { session, refreshSession } from './live/api'
+import { createOpticalMotion } from './lib/opticalMotion'
+import './styles/optical-motion.css'
 import SupportWidget from './components/SupportWidget.vue'
 
 const route = useRoute()
@@ -33,14 +35,8 @@ function dismiss(event) {
   } else if (!header.value?.contains(event.target)) menu.value = false
 }
 
-const motionPreference = matchMedia('(prefers-reduced-motion: reduce)')
-function highlight({ target, clientX, clientY }) {
-  const el = target.closest('.lens, .button')
-  if (!el || motionPreference.matches) return
-  const rect = el.getBoundingClientRect()
-  el.style.setProperty('--light-x', (clientX - rect.left) + 'px')
-  el.style.setProperty('--light-y', (clientY - rect.top) + 'px')
-}
+const appRoot = ref()
+const opticalMotion = createOpticalMotion(() => appRoot.value)
 watch(() => route.fullPath, async () => {
   menu.value = false
   window.scrollTo({top: 0, behavior: 'instant'})
@@ -54,11 +50,13 @@ watch(() => route.fullPath, async () => {
 onMounted(() => {
   refreshSession().catch(() => {})
   onScroll()
+  opticalMotion.bind()
   window.addEventListener('scroll', onScroll, { passive: true })
   document.addEventListener('pointerdown', dismiss)
   document.addEventListener('focusin', dismiss)
 })
 onBeforeUnmount(() => {
+  opticalMotion.dispose()
   window.removeEventListener('scroll', onScroll)
   document.removeEventListener('pointerdown', dismiss)
   document.removeEventListener('focusin', dismiss)
@@ -66,7 +64,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="app" :class="route.path === '/' ? 'is-home' : 'is-tool'" @pointermove.passive="highlight">
+  <div ref="appRoot" class="app" :class="route.path === '/' ? 'is-home' : 'is-tool'">
     <img v-if="route.path !== '/'" class="ambient-photo" src="/images/tide.webp" alt="">
     <header ref="header" class="mast" :class="{ scrolled, expanded: menu }" @keydown.esc="dismiss">
       <RouterLink view-transition class="wordmark" to="/"><img src="/favicon.svg" alt="">AI 照相馆</RouterLink>

@@ -21,6 +21,8 @@ const shortcuts = [
 ]
 const hero = ref()
 const active = ref(0)
+const shutterFlash = ref(false)
+let shutterTimer = 0
 const shot = computed(() => slides[active.value])
 const media = matchMedia('(prefers-reduced-motion: reduce)')
 const playing = ref(!media.matches)
@@ -51,6 +53,15 @@ function scrollToCollection() {
 const sync = () => { visible.value = !document.hidden }
 const motion = () => { playing.value = !media.matches }
 const togglePlay = () => { playing.value = !playing.value }
+watch(active, () => {
+  if (media.matches) return
+  shutterFlash.value = false
+  clearTimeout(shutterTimer)
+  requestAnimationFrame(() => {
+    shutterFlash.value = true
+    shutterTimer = setTimeout(() => { shutterFlash.value = false }, 520)
+  })
+})
 watch(cycling, value => value ? carousel.resume() : carousel.pause(), { immediate:true })
 let observer, touchStart
 function swipe(e) {
@@ -67,6 +78,7 @@ onMounted(() => {
   document.addEventListener('visibilitychange', sync)
 })
 onBeforeUnmount(() => {
+  clearTimeout(shutterTimer)
   carousel.dispose()
   observer?.disconnect()
   media.removeEventListener('change', motion)
@@ -80,15 +92,18 @@ onBeforeUnmount(() => {
       @keydown.left.prevent="step($event,-1)" @keydown.right.prevent="step($event,1)"
       @touchstart.passive="touchStart = $event.touches.length === 1 ? $event.touches[0] : null"
       @touchend.passive="swipe" @touchcancel="touchStart = null">
-      <div :class="['exposures',{sunlit:['sunlight','campus'].includes(shot.id)}]">
+      <div :class="['exposures',{sunlit:['sunlight','campus'].includes(shot.id), developing:shutterFlash}]">
         <img v-for="(item,index) in slides" :key="item.id" :class="{ exposed: index === active }"
           :alt="item.name + '摄影样片'" :aria-hidden="index !== active"
           :fetchpriority="index === 0 ? 'high' : 'low'" :src="item.image"
           :style="{ '--subject': item.position }">
+        <span class="shutter-veil" aria-hidden="true" />
       </div>
       <div class="headline">
-        <div class="edition"><span></span>AI PORTRAIT STUDIO</div>
-        <h1>一张照片，<br>万种可能<span>。</span></h1>
+        <h1 class="kinetic-title">
+          <span class="line-mask"><span class="line-inner">一张照片，</span></span>
+          <span class="line-mask"><span class="line-inner delay">万种可能<em class="amber-dot">。</em></span></span>
+        </h1>
         <p>从职业形象到电影写真，用 AI 发现更多面的你。</p>
         <div class="entry" @pointerenter="hovering=$event.pointerType==='mouse'" @pointerleave="hovering=false"
           @focusin="focusing=true" @focusout="focusing=false">
@@ -123,7 +138,7 @@ onBeforeUnmount(() => {
     </section>
     <section id="collection" tabindex="-1" class="collection wrap">
       <div class="section-title">
-        <div><div class="edition"><span></span>STYLE COLLECTION</div><h2>选择你的风格</h2></div>
+        <h2>选择你的风格</h2>
         <RouterLink view-transition to="/styles">全部风格 <ArrowUpRight :size="19"/></RouterLink>
       </div>
       <div class="print-row">

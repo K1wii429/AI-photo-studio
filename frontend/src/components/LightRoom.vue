@@ -49,7 +49,6 @@ function reset() {
         </template>
       </div>
       <div class="lighting-controls">
-        <div class="edition"><span/>LIGHT LAB</div>
         <h2>光影实验室</h2>
         <p>{{compare ? '左右滑动分界线，对比补光前后的样片。' : '拖动光源，试试不同方向的补光。'}}</p>
         <div class="gels">
@@ -73,9 +72,9 @@ function reset() {
   </section>
 </template>
 <style scoped>
-.lab { background: linear-gradient(112deg,#121820, #172436); padding: clamp(50px,6vw,108px) 0 }
+.lab { background: linear-gradient(140deg, #090e17, #101b2d); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: clamp(56px,6.5vw,112px) 0 }
 .wrap { display:grid; grid-template-columns: 1.25fr 1fr; gap: 7%; align-items: center }
-.test-print { position: relative; isolation:isolate; cursor:crosshair; overflow:hidden; border-radius:26px; touch-action:pan-y; user-select:none }
+.test-print { position: relative; isolation:isolate; cursor:crosshair; overflow:hidden; border-radius:26px; border: 1px solid var(--line); box-shadow: 0 24px 60px rgba(2, 6, 14, 0.52); touch-action:pan-y; user-select:none }
 .test-print img { width:100%; aspect-ratio:1.24; object-position: 68% center; pointer-events:none }
 .light {
   position:absolute; inset:0; pointer-events:none; opacity:var(--level);
@@ -97,7 +96,7 @@ function reset() {
 .gels { display:grid; grid-template-columns: repeat(4,1fr); gap:9px }
 .gels button { height:46px; background:#ffffff08; border:1px solid #ffffff26; border-radius:14px; font-size:14px; transition:background .25s,border-color .25s }
 .gels i { display:inline-block; vertical-align:middle; width:14px; height:14px; margin-right:9px; border-radius:50% }
-.gels [aria-pressed=true] { background:#ffffff1f; border-color:#fffc }
+.gels [aria-pressed=true] { background:rgba(200, 228, 255, 0.16); border-color:var(--accent-warm) }
 label { display:block; font-size:14px; margin:26px 0 8px }
 label span { float:right; color:var(--accent) }
 label input { display:block; margin:12px 0 0; height:24px }

@@ -57,7 +57,7 @@
 }
 @keyframes print-in { from { opacity: 0; transform: translateY(16px) } }
 .deck {
-  position: absolute; bottom: clamp(32px,5.6svh,75px); left: var(--inset); right: var(--inset);
+  position: absolute; bottom: clamp(76px,8.2svh,94px); left: var(--inset); right: var(--inset);
   display: flex; align-items: center; justify-content: space-between;
 }
 .transport, .reel-index, .contact-sheet, .shot-title, .negatives { display: flex; align-items: center }
@@ -133,7 +133,7 @@
 }
 @media(max-width:740px), (max-aspect-ratio: 9/10) {
   .showcase { --inset: 6vw }
-  .viewfinder { min-height: 680px; align-items: end; padding-bottom: clamp(124px,16svh,190px) }
+  .viewfinder { min-height: 680px; align-items: end; padding-bottom: clamp(166px,21svh,220px) }
   .exposures img { object-position: var(--subject) 26%; height: 80%; object-fit: cover }
   .exposures::after { background: linear-gradient(0deg,#0c1a2c 20%,#0c1a2cbd 35%, transparent 68%),linear-gradient(#080e1b63,transparent 20%) }
   .headline { width:100% }
@@ -144,7 +144,7 @@
   .entry { width: 100%; gap: 12px }
   .entry a { padding-inline: clamp(12px,5vw,28px); height: 52px; gap: 8px }
   .entry .go { margin-left: 4px }
-  .deck { bottom: clamp(24px,4.4svh,64px) }
+  .deck { bottom: 76px }
   .transport { order: 2 }
   .transport button.lens, .reel-index { display: none }
   .transport .transport-play { width: 44px; height: 44px; border: 1px solid #fff5; border-radius: 50% }
@@ -177,8 +177,8 @@
   .exposures::before { background:linear-gradient(#050b18c2,transparent 22%),linear-gradient(transparent 38%,#050f1a88 54%,transparent 82%) }
 }
 @media(max-width:740px) and (max-height:760px) {
-  .viewfinder { min-height:555px; padding-bottom:clamp(90px,15svh,110px) }
-  .deck { bottom:clamp(16px,3.5svh,26px) }
+  .viewfinder { min-height:555px; padding-bottom:clamp(136px,20svh,158px) }
+  .deck { bottom:72px }
   .headline .edition { display:none }
   .headline h1 { font-size:clamp(39px,6.7svh,49px); margin-top:0 }
   .headline p { margin:12px 0 17px; font-size:13px; max-width:100% }

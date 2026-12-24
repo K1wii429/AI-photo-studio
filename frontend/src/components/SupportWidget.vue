@@ -312,9 +312,10 @@ onBeforeUnmount(() => window.removeEventListener('open-support-widget', handleEx
   font-size: 13px;
   font-weight: 600;
   color: #f4f8ff;
-  background: linear-gradient(135deg, #1b314be6, #0e1929f2);
-  border: 1px solid #c0e5ff55;
-  box-shadow: 0 10px 30px #03071080;
+  background: linear-gradient(145deg, rgba(22, 36, 58, 0.9), rgba(10, 17, 29, 0.94));
+  border: 1px solid rgba(200, 228, 255, 0.28);
+  border-top-color: rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 32px rgba(2, 6, 14, 0.56);
 }
 .support-fab:hover {
   border-color: var(--accent);

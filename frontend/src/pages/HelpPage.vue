@@ -15,7 +15,7 @@ function openSupport(tab = 'feedback') {
 <template>
   <main class="page help">
     <header class="page-heading">
-      <div><p class="eyebrow">STUDIO GUIDE</p><h1>帮助与隐私</h1></div>
+      <div><h1>帮助与隐私</h1></div>
       <RouterLink view-transition class="button primary" to="/studio">前往工作台 <ArrowUpRight :size="18"/></RouterLink>
     </header>
     <section v-for="[icon,title,body] in topics" :key="title">

@@ -81,7 +81,6 @@ function open(value) { error.value = ''; dialog.value = value; }
         </div>
       </section>
       <section class="panel user-next">
-        <p class="eyebrow">NEXT STEP</p>
         <h2>{{ headline }}</h2>
         <p class="notice">支付方式：模拟支付（channel=mock），不会真实扣款；支付宝沙箱通道已预留但尚未配置商户参数。收款与交付记录都保存在服务端。</p>
         <div class="row-actions">

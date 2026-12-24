@@ -183,9 +183,9 @@ const dialogTitle = computed(() => dialog.value?.kind === 'detail' ? '作品详�
 .work-detail dt { opacity: .6; flex-shrink: 0; }
 .work-detail dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
 .coupon-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
-.chip { padding: 6px 10px; border-radius: 20px; border: 1px solid #d7f57a55; background: #d7f57a12; color: #d7f57a; font-size: 11px; }
+.chip { padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(232, 197, 145, 0.42); background: var(--accent-warm-soft); color: var(--accent-warm); font-size: 12px; }
 .quote-box { margin: 14px 0; padding: 12px 14px; border-radius: 12px; background: #ffffff08; border: 1px solid #ffffff20; display: grid; gap: 8px; font-size: 13px; }
 .quote-box > div { display: flex; justify-content: space-between; gap: 12px; }
-.quote-discount { color: #d7f57a; }
+.quote-discount { color: var(--accent-warm); }
 .quote-total { border-top: 1px solid #ffffff20; padding-top: 8px; font-size: 15px; }
 </style>

@@ -191,7 +191,7 @@ onBeforeUnmount(()=>{alive=false;clearSelection()})
 <template>
  <main class="page creation-page">
   <header class="page-heading">
-    <div><p class="eyebrow">PORTRAIT WORKSPACE</p><h1>创作工作台</h1></div>
+    <div><h1>创作工作台</h1></div>
     <div class="studio-actions">
       <RouterLink view-transition to="/tools" class="button secondary"><SlidersHorizontal :size="16"/>精修与换底</RouterLink>
       <RouterLink view-transition to="/tasks" class="button secondary"><History :size="16"/>创作任务</RouterLink>

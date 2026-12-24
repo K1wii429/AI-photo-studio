@@ -41,7 +41,7 @@ function compare(item) {
 <template>
   <main class="page catalogue">
     <header class="page-heading">
-      <div><p class="eyebrow">STYLE COLLECTION</p><h1>风格探索</h1>
+      <div><h1>风格探索</h1>
         <p class="muted">点击样片看细节，或选两张并排对比。</p>
       </div>
       <label class="search-box">

@@ -95,7 +95,6 @@ async function retry() {
   <main class="page">
     <header class="page-heading">
       <div>
-        <p class="eyebrow">PORTRAIT IN PROGRESS</p>
         <h1>{{ task?.status === 'done' ? '选一张，更像你的。' : task?.status === 'cancelled' ? '创作任务已取消' : task?.status === 'failed' ? '作品需要再试一次' : '作品正在准备' }}</h1>
       </div>
       <RouterLink to="/studio" class="button secondary">返回创作</RouterLink>

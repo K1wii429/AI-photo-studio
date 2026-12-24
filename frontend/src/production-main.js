@@ -11,4 +11,5 @@ import './styles/management-live.css'
 import './styles/management-member-d.css'
 import './styles/live.css'
 import './styles/glass.css'
+import './styles/optical-darkroom.css'
 createApp(App).use(router).mount('#app')

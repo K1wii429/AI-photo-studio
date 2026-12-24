@@ -1,0 +1,350 @@
+/* ==========================================================================
+   AI Photo Studio · Optical Darkroom Aesthetic System (Commit 1)
+   Material Metaphor: Silver-halide darkroom + Leica/Hasselblad optical glass
+   Palette: Obsidian Darkroom (#070b12) · Ice Silver (#c8e4ff) · Film Amber (#e8c591)
+   ========================================================================== */
+
+:root {
+  --bg-obsidian: #070b12;
+  --surface-glass: rgba(14, 22, 36, 0.76);
+  --surface-elevated: rgba(19, 30, 48, 0.86);
+  --accent: #c8e4ff;
+  --accent-warm: #e8c591;
+  --accent-warm-soft: rgba(232, 197, 145, 0.14);
+  --accent-cool-soft: rgba(200, 228, 255, 0.12);
+  --text-primary: #f4f7fb;
+  --muted: #b6c4d6;
+  --line: rgba(214, 232, 255, 0.16);
+  --rim-top: rgba(255, 255, 255, 0.24);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.18, 1.32, 0.34, 1);
+  --fs-heading: 1.25rem;
+  --fs-body: 0.9375rem;
+  --fs-sm: 0.8125rem;
+  background: var(--bg-obsidian);
+  color: var(--text-primary);
+}
+
+/* Subtle organic darkroom film-grain atmosphere layer */
+.app {
+  position: relative;
+  background-color: var(--bg-obsidian);
+}
+.app::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 32;
+  opacity: 0.028;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Deeper darkroom vignette on inner tool pages */
+.is-tool::before {
+  background:
+    radial-gradient(62% 52% at 18% 10%, rgba(200, 228, 255, 0.07), transparent 64%),
+    radial-gradient(48% 45% at 88% 18%, rgba(232, 197, 145, 0.055), transparent 62%),
+    linear-gradient(150deg, rgba(7, 11, 18, 0.84), rgba(11, 18, 30, 0.72) 55%, rgba(7, 11, 18, 0.94));
+}
+
+/* Refined single-line navigation masthead */
+.mast.scrolled::before,
+.mast.expanded::before {
+  background: linear-gradient(rgba(7, 11, 18, 0.92), rgba(9, 14, 24, 0.74) 68%, transparent);
+}
+.wordmark {
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+.top-links {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.03)), rgba(12, 20, 32, 0.62);
+  border-color: rgba(216, 234, 255, 0.22);
+}
+.nav-focus {
+  background: linear-gradient(135deg, rgba(200, 228, 255, 0.24), rgba(232, 197, 145, 0.12));
+  border-color: rgba(232, 242, 255, 0.34);
+}
+
+/* Smoked optical glass panels with hairline top rim */
+.panel {
+  border: 1px solid var(--line);
+  border-top-color: var(--rim-top);
+  background: linear-gradient(155deg, rgba(22, 35, 56, 0.78), rgba(11, 18, 30, 0.88));
+  border-radius: 22px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 42px rgba(2, 6, 14, 0.36);
+  transition: border-color 200ms var(--ease), box-shadow 220ms var(--ease);
+}
+
+/* Calibrated buttons & shutter tactile feedback */
+.button {
+  transition:
+    background-color 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 220ms var(--ease),
+    color 180ms var(--ease),
+    transform 240ms var(--spring);
+}
+.button.primary {
+  background: linear-gradient(180deg, #f8fbff, #eaf3ff);
+  color: #08121f;
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 6px 22px rgba(145, 198, 255, 0.18), inset 0 1px 0 #ffffff;
+}
+.button.primary:not(:disabled):hover {
+  background: linear-gradient(180deg, #ffffff, #dceeff);
+  box-shadow: 0 10px 30px rgba(168, 214, 255, 0.28), inset 0 1px 0 #ffffff;
+}
+.button.secondary {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(214, 232, 255, 0.24);
+  color: #eef5ff;
+}
+.button.secondary:not(:disabled):hover {
+  background-color: rgba(200, 228, 255, 0.13);
+  border-color: rgba(200, 228, 255, 0.45);
+}
+
+/* Segmented controls: clean darkroom silver active state */
+.segmented button {
+  font-size: var(--fs-sm);
+  border-color: rgba(214, 232, 255, 0.2);
+  color: #cbd7e6;
+  transition:
+    background-color 180ms var(--ease),
+    border-color 180ms var(--ease),
+    color 180ms var(--ease),
+    transform 200ms var(--spring);
+}
+.segmented button.active {
+  background: var(--accent);
+  color: #081524;
+  border-color: var(--accent);
+  box-shadow: 0 4px 16px rgba(200, 228, 255, 0.24);
+}
+
+/* Form inputs & sliders */
+input,
+textarea,
+select {
+  background: rgba(7, 13, 23, 0.76);
+  border-color: rgba(206, 226, 250, 0.22);
+  color: var(--text-primary);
+  transition: border-color 180ms var(--ease), box-shadow 180ms var(--ease);
+}
+input:not([type="range"]):focus,
+textarea:focus,
+select:focus {
+  border-color: rgba(200, 228, 255, 0.65);
+  box-shadow: 0 0 0 3px rgba(200, 228, 255, 0.14);
+}
+input[type="range"] {
+  accent-color: var(--accent);
+}
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--accent);
+}
+
+/* Purge legacy #d7f57a lime-green accents -> Ice Silver & Film Amber */
+.creation-title > span {
+  color: var(--accent-warm);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.upload-zone {
+  border: 1px dashed rgba(200, 228, 255, 0.34);
+  background: linear-gradient(160deg, rgba(200, 228, 255, 0.05), rgba(10, 17, 29, 0.48));
+  transition: border-color 180ms var(--ease), background-color 180ms var(--ease);
+}
+.upload-zone:hover,
+.upload-zone.dragging {
+  border-color: var(--accent);
+  background: rgba(200, 228, 255, 0.1);
+}
+.upload-zone svg {
+  color: var(--accent);
+}
+.upload-zone > span {
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+.template-option {
+  border-color: rgba(214, 232, 255, 0.2);
+  transition: border-color 180ms var(--ease), transform 220ms var(--ease), box-shadow 220ms var(--ease);
+}
+.template-option:hover {
+  border-color: rgba(200, 228, 255, 0.48);
+  transform: translateY(-2px);
+}
+.template-option.selected {
+  border-color: var(--accent-warm);
+  box-shadow: 0 0 0 1px var(--accent-warm), 0 8px 24px rgba(232, 197, 145, 0.18);
+}
+.template-option > svg {
+  background: var(--accent-warm);
+  color: #161108;
+}
+.processing svg {
+  color: var(--accent-warm);
+}
+.progress-track {
+  height: 5px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(200, 228, 255, 0.14);
+}
+.progress-track span {
+  background: linear-gradient(90deg, var(--accent), var(--accent-warm));
+  border-radius: 999px;
+}
+.result-card {
+  border-color: rgba(214, 232, 255, 0.2);
+  transition: border-color 180ms var(--ease), transform 220ms var(--ease), box-shadow 220ms var(--ease);
+}
+.result-card.selected {
+  border-color: var(--accent-warm);
+  box-shadow: 0 0 0 1px var(--accent-warm), 0 12px 32px rgba(232, 197, 145, 0.18);
+}
+.result-card svg {
+  color: var(--accent-warm);
+}
+
+/* User pages: unified Ice Silver & Film Amber accents */
+.user-heart {
+  color: var(--accent-warm);
+}
+.user-order {
+  transition: border-color 200ms var(--ease), transform 220ms var(--ease), box-shadow 220ms var(--ease);
+}
+.user-order:hover {
+  border-color: rgba(200, 228, 255, 0.45);
+  transform: translateY(-2px);
+}
+.user-steps .done {
+  color: var(--accent-warm);
+}
+.user-steps .done span {
+  background: var(--accent-warm-soft);
+  border-color: rgba(232, 197, 145, 0.65);
+}
+.user-avatar {
+  background: linear-gradient(135deg, var(--accent), var(--accent-warm));
+  color: #0b1422;
+  box-shadow: 0 10px 36px rgba(200, 228, 255, 0.2);
+}
+.user-login-tabs .selected {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.user-password button,
+.user-agreement a,
+.user-privacy,
+.user-quick a,
+.link-button,
+.text-link {
+  color: var(--accent);
+}
+.user-toggle input,
+.user-agreement input {
+  accent-color: var(--accent);
+}
+.user-login-image span {
+  color: var(--accent-warm);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.08em;
+}
+.compare-divider {
+  background: var(--accent);
+}
+.notice {
+  background: rgba(200, 228, 255, 0.07);
+  border-color: rgba(200, 228, 255, 0.22);
+  color: #dce9f9;
+  font-size: var(--fs-sm);
+}
+.mock-notice {
+  background: rgba(232, 197, 145, 0.08);
+  border-color: rgba(232, 197, 145, 0.34);
+  color: #f4d8ab;
+}
+.toast {
+  background: #eff6ff;
+  color: #091627;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 14px 40px rgba(2, 6, 14, 0.55);
+}
+.badge {
+  font-size: 12px;
+  border-color: rgba(200, 228, 255, 0.26);
+  background: rgba(200, 228, 255, 0.08);
+  color: #e4f0ff;
+}
+.badge.success {
+  color: var(--accent-warm);
+  border-color: rgba(232, 197, 145, 0.42);
+  background: var(--accent-warm-soft);
+}
+
+/* Shimmer loading skeleton utility */
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: rgba(200, 228, 255, 0.07);
+}
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(200, 228, 255, 0.14), transparent);
+  animation: optical-shimmer 1.5s var(--ease) infinite;
+}
+@keyframes optical-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+/* Smooth optical focus-pull route view transitions */
+@keyframes optical-leave {
+  to {
+    opacity: 0;
+    transform: scale(0.99);
+    filter: blur(2px);
+  }
+}
+@keyframes optical-enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+    filter: blur(2px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: optical-leave 220ms var(--ease) both;
+  }
+  ::view-transition-new(root) {
+    animation: optical-enter 340ms var(--ease) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app::after,
+  .skeleton-shimmer::after {
+    animation: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app::after {
+    display: none;
+  }
+}

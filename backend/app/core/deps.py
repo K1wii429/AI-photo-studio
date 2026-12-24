@@ -9,6 +9,7 @@ from .database import SessionLocal
 from .security import decode_token
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/auth/login")
+oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl="/api/auth/login", auto_error=False)
 
 
 def get_db() -> Session:
@@ -17,6 +18,23 @@ def get_db() -> Session:
         yield db
     finally:
         db.close()
+
+
+def get_optional_user(
+    token: str | None = Depends(oauth2_scheme_optional), db: Session = Depends(get_db)
+) -> User | None:
+    """可选登录态解析（供客服反馈等允许游客体验的接口使用）。"""
+    if not token:
+        return None
+    try:
+        payload = decode_token(token)
+        user_id = int(payload["sub"])
+    except (jwt.PyJWTError, KeyError, ValueError, TypeError):
+        return None
+    user = db.get(User, user_id)
+    if user is None or not user.active:
+        return None
+    return user
 
 
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)) -> User:

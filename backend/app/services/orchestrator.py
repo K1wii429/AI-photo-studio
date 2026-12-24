@@ -18,10 +18,15 @@ def build_instruction(task: Task, photo: Photo, template: Template | None) -> st
     return "；".join(pieces) or "保持人物身份特征不变，改善构图与画质"
 
 
+def _is_cancelled(db, task_id: int) -> bool:
+    db.expire_all()
+    return db.query(Task.status).filter(Task.id == task_id).scalar() == "cancelled"
+
+
 def run_task(task_id: int) -> None:
     db = SessionLocal()
     try:
-        # 原子认领，避免同一任务重复执行。
+        # 原子认领，避免同一任务重复执行或覆盖已取消的任务。
         claimed = (
             db.query(Task)
             .filter(Task.id == task_id, Task.status == "pending")
@@ -39,10 +44,14 @@ def run_task(task_id: int) -> None:
             raise ValueError("模板已下架，请返回工作台重新选择")
         if task.route == "cloud" and not photo.consent:
             raise ValueError("照片未获得上云授权")
+        if _is_cancelled(db, task_id):
+            return
         provider = get_provider(task.route)
         if task.route == 'cloud' and hasattr(provider, 'client'):
             provider.client.resume_job = (task.params or {}).get('_cloud_job')
             def record_job(job):
+                if _is_cancelled(db, task_id):
+                    return
                 task.params = {**(task.params or {}), '_cloud_job': job}
                 db.commit()
             provider.client.on_accepted = record_job
@@ -56,17 +65,21 @@ def run_task(task_id: int) -> None:
             provider=provider,
             template=template,
         )
+        if _is_cancelled(db, task_id):
+            return
         if not results:
             raise ValueError("生成引擎未返回图片，请重试或选择其他路线")
         task.progress = 90
         db.commit()
+        if _is_cancelled(db, task_id):
+            return
         task.results = [to_web_path(path) for path in results]
         task.status, task.progress, task.error = "done", 100, None
         db.commit()
     except Exception as exc:
         db.rollback()
         failed = db.get(Task, task_id)
-        if failed is not None:
+        if failed is not None and failed.status != "cancelled":
             failed.status = "failed"
             failed.error = (
                 "此路线的真实生成引擎尚未接入，请联系对应成员完成引擎接入"

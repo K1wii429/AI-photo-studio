@@ -3,6 +3,7 @@ import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { ArrowUpRight, CircleHelp, Menu, UserRound, X } from 'lucide-vue-next'
 import { session, refreshSession } from './live/api'
+import SupportWidget from './components/SupportWidget.vue'
 
 const route = useRoute()
 const nav = [['/', '首页'], ['/styles', '风格探索'], ['/id-photo', '证件照'], ['/studio', '创作工作台'], ['/tools', '人像精修'], ['/works', '我的作品']]
@@ -96,5 +97,6 @@ onBeforeUnmount(() => {
       <RouterLink view-transition v-if="session.user?.role==='admin'" to="/admin">管理中心</RouterLink>
       <RouterLink view-transition v-if="['admin','staff'].includes(session.user?.role)" to="/staff">工作人员中心</RouterLink>
     </footer>
+    <SupportWidget />
   </div>
 </template>

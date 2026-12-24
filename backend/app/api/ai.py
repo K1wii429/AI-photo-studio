@@ -469,6 +469,29 @@ def get_task(task_id: int, user: User = Depends(get_current_user), db: Session =
     return own_task(db, user, task_id)
 
 
+@tasks_router.post("/{task_id}/cancel", response_model=TaskOut)
+@router.post("/tasks/{task_id}/cancel", response_model=TaskOut)
+def cancel_task(
+    task_id: int,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """取消排队中或处理中的创作任务。"""
+    task = own_task(db, user, task_id)
+    if task.status not in ("pending", "running"):
+        raise HTTPException(400, "仅排队中或处理中的任务可以取消")
+    updated = (
+        db.query(Task)
+        .filter(Task.id == task.id, Task.status.in_(["pending", "running"]))
+        .update({"status": "cancelled", "error": "用户已取消任务"}, synchronize_session=False)
+    )
+    db.commit()
+    db.refresh(task)
+    if not updated and task.status != "cancelled":
+        raise HTTPException(400, "任务状态已变化，无法取消")
+    return task
+
+
 @tasks_router.post("/{task_id}/retry", response_model=TaskOut)
 def retry_task(
     task_id: int,
@@ -477,8 +500,8 @@ def retry_task(
     db: Session = Depends(get_db),
 ):
     old = own_task(db, user, task_id)
-    if old.status != "failed":
-        raise HTTPException(400, "仅失败的任务可以重试")
+    if old.status not in ("failed", "cancelled"):
+        raise HTTPException(400, "仅失败或已取消的任务可以重试")
     params = {k: v for k, v in old.params.items() if k != '_cloud_job'}
     new = create_task(
         TaskCreateIn(

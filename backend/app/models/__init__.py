@@ -1,5 +1,16 @@
 """ORM 模型包：导入全部实体，保证 create_all 能建出所有表。"""
-from .entities import AfterSale, AuditLog, Order, Payment, Photo, Task, Template, User, Work
+from .entities import (
+    AfterSale,
+    AuditLog,
+    Feedback,
+    Order,
+    Payment,
+    Photo,
+    Task,
+    Template,
+    User,
+    Work,
+)
 
 __all__ = [
     "User",
@@ -11,4 +22,5 @@ __all__ = [
     "Payment",
     "AfterSale",
     "AuditLog",
+    "Feedback",
 ]

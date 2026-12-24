@@ -815,5 +815,28 @@ class MonitorOut(BaseModel):
     recent_errors: list[AuditLogOut] = Field(default_factory=list)
 
 
+class FeedbackCreateIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    category: Literal["order", "after_sale", "quality", "suggestion"] = "order"
+    order_no: str = Field(default="", max_length=40)
+    content: str = Field(min_length=2, max_length=1000)
+    contact: str = Field(default="", max_length=120)
+
+
+class FeedbackOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    ticket_no: str
+    category: str
+    category_label: str = ""
+    order_no: str = ""
+    content: str
+    contact: str = ""
+    reply: str
+    status: str
+    created_at: datetime | None = None
+
+
 # 前向引用（订单详情内嵌支付流水与售后工单）在全部类定义完成后解析
 OrderDetailOut.model_rebuild()

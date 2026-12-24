@@ -4,6 +4,7 @@ users / photos / tasks / works / orders / templates —— 六张基础表。
 成员D（F28–F36）新增：payments（支付流水）、after_sales（售后工单）、audit_logs（操作审计）。
 对应需求文档数据需求：用户数据、原始照片、AI处理数据、作品数据、订单数据。
 """
+import uuid
 from datetime import UTC, datetime
 
 from sqlalchemy import JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text
@@ -228,6 +229,31 @@ class AuditLog(Base):
     target_id: Mapped[str] = mapped_column(String(40), default="")
     detail: Mapped[dict] = mapped_column(JSON, default=dict)
     ip: Mapped[str] = mapped_column(String(64), default="")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, index=True
+    )
+
+
+def new_feedback_no() -> str:
+    return f"FB{utcnow():%Y%m%d%H%M%S}{uuid.uuid4().hex[:6].upper()}"
+
+
+class Feedback(Base):
+    """客服与用户反馈工单（右下角模拟客服与订单问题反馈持久化）。"""
+
+    __tablename__ = "feedbacks"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    ticket_no: Mapped[str] = mapped_column(
+        String(40), unique=True, index=True, default=new_feedback_no
+    )
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True, index=True)
+    category: Mapped[str] = mapped_column(String(24), default="order", index=True)
+    order_no: Mapped[str] = mapped_column(String(40), default="")
+    content: Mapped[str] = mapped_column(Text, default="")
+    contact: Mapped[str] = mapped_column(String(120), default="")
+    reply: Mapped[str] = mapped_column(Text, default="")
+    status: Mapped[str] = mapped_column(String(20), default="replied")
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, index=True
     )

@@ -5,7 +5,7 @@ import {session,useRemote} from '../../live/api'
 import AuthRequired from '../user/AuthRequired.vue'
 import ErrorNotice from '../../live/ErrorNotice.vue'
 const remote=useRemote(()=>session.loggedIn?'/tasks':null)
-const labels={done:'已完成',failed:'失败',pending:'排队中',running:'处理中'}
+const labels={done:'已完成',failed:'失败',cancelled:'已取消',pending:'排队中',running:'处理中'}
 const categories={general:'创作',idphoto:'证件照',professional:'职业形象',portrait:'自然写真',avatar:'头像',graduation:'毕业纪念',background:'背景'}
 const refreshing=ref(false)
 let timer,alive=true

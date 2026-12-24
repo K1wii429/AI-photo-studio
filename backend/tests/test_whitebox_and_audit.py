@@ -143,3 +143,49 @@ def test_wechat_one_inch_294x412_passes_general_one_inch_and_sheet_download(clie
     assert sheet.status_code == 200, sheet.text
     with Image.open(io.BytesIO(sheet.content)) as im:
         assert im.size[0] >= 1000 and im.size[1] >= 1000
+
+
+def test_task_cancel_and_retry_and_support_feedback(client, monkeypatch):
+    headers = account(client, 'cancel-feedback-user')
+    photo = upload(client, headers).json()
+    monkeypatch.setattr('app.api.ai.run_task', lambda task_id: None)
+
+    created = client.post(
+        '/api/tasks',
+        headers=headers,
+        json={'photo_id': photo['id'], 'route': 'local', 'params': {'category': 'portrait'}},
+    )
+    assert created.status_code == 200, created.text
+    tid = created.json()['id']
+
+    # 取消排队中的任务
+    cancelled = client.post(f'/api/tasks/{tid}/cancel', headers=headers)
+    assert cancelled.status_code == 200, cancelled.text
+    assert cancelled.json()['status'] == 'cancelled'
+    # 重复取消已取消任务应返回 400
+    assert client.post(f'/api/tasks/{tid}/cancel', headers=headers).status_code == 400
+    # 已取消任务允许重新发起重试
+    retried = client.post(f'/api/tasks/{tid}/retry', headers=headers)
+    assert retried.status_code == 200 and retried.json()['id'] != tid
+
+    # 模拟客服与订单反馈：支持游客与登录态提交并即时生成模拟客服回复
+    guest_fb = client.post(
+        '/api/feedback',
+        json={'category': 'order', 'content': '请问模拟支付会真实扣款吗？'},
+    )
+    assert guest_fb.status_code == 200, guest_fb.text
+    assert guest_fb.json()['ticket_no'].startswith('FB')
+    assert '模拟支付' in guest_fb.json()['reply']
+
+    user_fb = client.post(
+        '/api/feedback',
+        headers=headers,
+        json={'category': 'after_sale', 'order_no': 'ORD20261224001', 'content': '想咨询订单重做流程'},
+    )
+    assert user_fb.status_code == 200, user_fb.text
+    assert user_fb.json()['order_no'] == 'ORD20261224001'
+
+    fb_list = client.get('/api/feedback', headers=headers)
+    assert fb_list.status_code == 200
+    assert any(item['id'] == user_fb.json()['id'] for item in fb_list.json())
+

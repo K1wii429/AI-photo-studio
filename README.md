@@ -1,86 +1,138 @@
-# AI 照相馆（ai-photo-studio）
+# AI 照相馆（AI Photo Studio）
 
-面向普通消费者、摄影师及照相馆运营人员的数字化照相馆系统：拍摄/上传 → 人脸与质量检测 → 智能构图裁剪 → AI 抠图/换背景/美颜/换装/证件照生成 → 作品管理 → 订单与交付。
+面向普通消费者、摄影师/运营客服及系统管理员的智能人像生成、实时暗房精修与数字交付全闭环 Web 平台。
 
-## 技术栈
-- **前端**：Vue 3 + Vue Router + Vite，原生 Vue 玻璃质感组件（用户端 + 后台管理端）；独立 React 参考版见 `prototypes/react-reference/`
-- **后端**：Python FastAPI + SQLAlchemy（SQLite 起步）
-- **AI 双引擎**（`ImageEditProvider` 接口，F39 路由选择）：
-  - `DashScopeProvider`（F37）支持 TokenDance 的 Qwen Image 2.1 Pro / Turbo，也保留阿里云百炼直连。
-  - `LocalDiffusionProvider`（F38）：diffusers + SD-Turbo / SD 1.5（离线免费模式，CPU 可跑）
-- **本地图像处理**：rembg（人像抠图，出透明底）+ OpenCV（美颜/白平衡/裁剪）
+- **业务闭环**：相机引导拍摄 / 上传 → MediaPipe 478 点双模式人脸质检 → 智能规格裁剪与合规核验 → 七模式实时本地暗房精修 / 云端与本地双引擎风格生成 → 作品多版本保存与相纸排版批量导出 → 防篡改订单计价、模拟支付交付、模拟客服与 RBAC 运营后台。
+- **团队分工**：夏君旸（成员 A）、陈子豪（成员 B）、张裼旭（成员 C）、刘卓然（成员 D）。
 
-## 快速开始
+---
 
-### 后端（需要 Python 3.11+）
-> 代码使用了 `datetime.UTC`，CI 在 Python 3.11 上验证。
+## 一、核心功能一览
 
-首次安装且项目根目录尚无 `.env` 时，运行 `cp .env.example .env`（Windows 使用 `copy`）。已有配置请直接编辑，保留账户签名密钥。
+1. **账号鉴权与采集质检（F01–F08）**
+   - 用户名 / 邮箱 / 手机号多凭证密码登录、PBKDF2 加密、JWT 鉴权、头像裁切与个人创作偏好持久化（空库首个注册用户自动成为 `admin` 管理员）。
+   - WebRTC 摄像头实时取景引导、倒计时重拍、拖拽与 `Ctrl/⌘+V` 剪贴板粘贴上传。
+   - **MediaPipe 478 点人脸主检测 + 重叠分块回退**：区分证件照 `strict` 严格模式与创意工作台 `creative` 宽松模式，内置官方 `backend/models/face_landmarker.task`（3.58 MB，SHA256 校验，仓库已随代码附带，拉取即用免翻墙）。
+   - 支持一寸、二寸、小二寸、方形头像、竖版肖像五种规格自动构图裁剪。
 
-#### 使用 TokenDance 千问
+2. **标准证件照专区、用途校验与批量排版导出（F17、F43、F45）**
+   - 纯白 / 标准蓝 / 标准红三色换底、300 DPI 标准电子照与六寸排版图；支持「保留原衣」（纯本地确定性抠图合成）及云端白衬衫/深色正装换装。
+   - F43 用途规则五项逐条合规校验（支持微信压缩 ±2px 容差），F45 单张原图一次抠图一键打包多规格与 5 寸 / 6 寸 / A4 相纸排版 ZIP。
 
-在根目录 `.env` 中将 `AI_DEFAULT_ROUTE` 设为 `cloud`，将 `CLOUD_PROVIDER` 设为 `tokendance`，在 `TOKENDANCE_API_KEY` 填入词元跳动密钥。图像模型 `TOKENDANCE_IMAGE_MODEL` 默认为 `qwen-image-2.1-pro`，也可选 `qwen-image-2.1-turbo`。仅后端读取密钥，修改后重启后端。切回百炼直连时使用 `CLOUD_PROVIDER=dashscope` 和独立的百炼密钥。
+3. **七模式实时防抖本地人像暗房（F09–F16）**
+   - 胶片暗房锁屏布局（左侧预览常驻可视、右侧参数区内滚）+ 180 ms 防抖实时预览 + 720px LRU 透明前景缓存。
+   - 覆盖**人像美颜、五官精修（CIE LAB 局部羽化蒙版零偏色）、局部修瑕（实时缩放像素级画笔轮廓）、姿态扶正、风格迁移、透明抠图（U2-Net）、背景替换（色调协调 + 投影）**，全链路内置 EXIF 转正与 Display P3 转 sRGB 色彩管理，跨模式切换自动提示保存。
 
-登录后在工作台「生成设置」中选择「TokenDance 云端」，核对模型和张数后提交。保存过本地偏好的账户会保留原选择。缺少所选服务的密钥时，工作台显示 Mock。照片质检和证件照仍在本机处理。可打开[千问样片对比](http://127.0.0.1:5173/studio?category=portrait&example=qwen)查看已生成的效果，浏览不调用模型。[接口依据与验证记录](research/tokendance.md)
+4. **双引擎创意生成与异步任务编排（F18–F22、F25、F37–F39）**
+   - 统一 `ImageEditProvider` 接口隔离双路线：
+     - **云端引擎（F37，`DashScopeProvider`）**：支持 TokenDance（`qwen-image-2.1-pro` / `turbo`）与阿里云百炼（`qwen-image-3.0-pro` / `qwen-image-2.0`），持久化 `_cloud_job` 支持超时免重复计费重查与每日配额护栏。
+     - **本地轻量扩散引擎（F38，`LocalDiffusionProvider`）**：支持 `diffusers` + `SD-Turbo`（CPU / CUDA 均可运行，内置中文摄影词转英文 CLIP 提示映射，支持自动识别 `backend/models/sd-turbo` 权重目录）。
+   - 任务状态机支持 `pending → running → done / failed / cancelled`，完整支持运行中任务主动取消、失败重试与 1–4 方案对比；首页配备交互式「光影实验室」。
 
-#### 启动后端
+5. **作品版本管理、订单支付、模拟客服与 RBAC 后台（F23–F24、F26–F36）**
+   - 作品支持二次微调、撤销/重做栈、按住与拖动对比、独立子版本派生、高清/六寸排版/水印分享下载。
+   - 订单强制服务端实时计价（满 3 份 9 折，支持 `WELCOME10` / `STUDIO85` 优惠码叠加），模拟支付（`channel=mock`）覆盖成功、失败与待确认异常对账；全站右下角提供「订单与客服」悬浮窗并持久化保存反馈工单。
+   - 完整实现 `/staff` 工作人员中心与 `/admin` 管理员后台（RBAC 三角色控制、模板增删改上下架与封面上传、作品审核、运营统计与分级审计日志），全站已升级为胶片暗房光学质感前端（初版完整保留于 `v1-original` 标签）。
 
-macOS/Linux：
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python -m scripts.prepare_face_quality
-uvicorn app.main:app --reload
-```
+---
 
-Windows：进入 backend 后使用 `py -3.11 -m venv .venv`，再执行 `.venv\Scripts\Activate.ps1`、`pip install -r requirements.txt` 、`python -m scripts.prepare_face_quality` 和 `uvicorn app.main:app --reload`。
+## 二、小组成员拉取后如何跑通全部功能（核心 + 算法 + 本地扩散 + 云端）
 
-接口文档：http://127.0.0.1:8000/docs 。配置读取仓库根目录 `.env`。
+> **前置环境**：Python **3.11+**（需支持 `datetime.UTC`），Node.js **20+**（推荐 20 / 22 LTS）。
 
-质检使用本机 CPU。准备脚本下载固定版本的官方 MediaPipe 模型并校验 SHA256，默认保存到 `backend/models/face_landmarker.task`，模型不入 Git；可通过 `FACE_QUALITY_MODEL` 改路径。运行时不自动下载，模型缺失或损坏会阻止质检通过及创建生成任务。
+### 方式一：一键脚本启动（推荐）
 
-### 前端
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-生产前端地址 http://127.0.0.1:5173/。首页、风格、创作、任务、编辑、作品、订单、个人中心、登录、管理员和工作人员页面均使用原生 Vue。已有接口直接联调；未提供接口的操作明确标记“功能未完成，暂时 Mock”（管理端 `/admin` 与工作人员中心 `/staff` 已全部接入真实接口）。
-
-执行 `npm test` 检查接口请求、编辑历史、生成路线和轮播生命周期，`npm run build` 构建。隔离联调可通过 `API_PROXY_TARGET` 指定测试后端，默认仍为本机 8000。
-
-## 协作规范（务必阅读 docs/ 下的项目实施方案）
-- 分支：`main`（保护，PR 合入）← `dev` ← `feature/F编号-描述`
-- commit：`F07: 人脸质量检测接入VL模型`；一个功能编号一个 Issue + 一个 PR
-- PR 至少 1 人 review；`.env`、模型权重、大图片永不入库
-- **提交前自检**（CI 跑的就是这些命令，本地先过一遍就不会红叉）：
+- **Windows PowerShell**：
+  - 安装并启动**核心系统 + 478点质检 + OpenCV 七模式精修 + rembg 抠图 + 30 套风格模板**：
+    ```powershell
+    powershell -ExecutionPolicy Bypass -File .\start_windows.ps1
+    ```
+  - 若需**同时安装并下载本地 SD-Turbo 扩散模型权重（约 5 GB）**：
+    ```powershell
+    powershell -ExecutionPolicy Bypass -File .\start_windows.ps1 -WithLocalDiffusion
+    ```
+- **macOS / Linux**：
   ```bash
-  cd backend && ruff check app && pytest -q   # 规则集见 backend/ruff.toml
-  cd frontend && npm run build
+  chmod +x start_unix.sh
+  ./start_unix.sh                  # 核心 + 本地算法 + rembg 抠图 + 模板
+  ./start_unix.sh --with-diffusion # 额外安装并下载本地 SD-Turbo 扩散模型
   ```
-- 每周五 dev 联调，周会记录写 `docs/meetings/`
 
-## 实现状态
+---
 
-### 成员A（F01–F08、F22、F39）
-已集成到新版 Vue 工作台：邮箱/手机号/用户名密码登录、头像与制作偏好、相机实时引导/倒计时/确认重拍、上传校验、478点及闭眼/姿态/明显遮挡初筛、五种规格裁剪、模板分类搜索预览和任务状态/重试。既有数据库按字段增量迁移。遮挡属于启发式初筛，不提供身份认证或官方证件照合规认证。
+### 方式二：分步手动配置（四层能力逐项激活）
 
-2026-10-15 验证：后端147通过、4跳过，前端单测19通过，相机模拟浏览器3通过，生产构建通过。入口含 `test_student1.py`、`test_member1_completion.py`、`test_identity_contacts.py`；范围和证据见 [验收说明](docs/学生1-完成与验收.md)及[本轮记录](docs/verification/member1-20261015/README.md)。
+#### 第 1 步：初始化环境变量文件
+```powershell
+# Windows PowerShell（macOS / Linux 请用 cp .env.example .env）
+Copy-Item .env.example .env
+```
 
-### 成员B（F09–F16、F21、F38）
-本地图像处理（rembg 抠图 / OpenCV 美颜）与本地轻量扩散模型引擎（diffusers + SD-Turbo），进行中。
+#### 第 2 步：安装后端基础依赖与本地抠图/图像处理算法（必须）
+包含 FastAPI、MediaPipe 478 点人脸质检、OpenCV 七模式暗房精修与 `rembg` U2-Net 抠图：
+```powershell
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1        # macOS / Linux: source .venv/bin/activate
+pip install -r requirements.txt -r requirements-imaging.txt
+python -m scripts.prepare_face_quality    # 校验随仓内置的 face_landmarker.task（秒过）
+python -m scripts.seed_member_c_templates # 导入 30 张已上架校验模板与正装参考图
+```
 
-### 成员C（F17–F27、F37）
-证件照、写真、头像生成与作品流程，千问 API 接入（qwen-image-3.0-pro / qwen-image-2.0 / qwen3-vl-plus），分支 `studentC`。职业照和写真已真实出图；3.0 Pro 头像、多方案及模板效果的视觉验收受每日调用预算限制，仍待完成。具体证据见 `docs/成员C-完成与验收.md`。
+#### 第 3 步：激活本地轻量扩散模型（F38：SD-Turbo，离线免费）
+多 GB 权重不入 Git，拉取后执行以下命令即可通过镜像自动下载并校验全部 3 个 `.safetensors` 官方 SHA256：
+```powershell
+# 仍在 backend 虚拟环境中执行
+pip install -r requirements-ml.txt
+python -m scripts.prepare_member_b_diffusion --mirror
+```
+> 下载至 `backend/models/sd-turbo` 后，`.env` 保持默认 `LOCAL_DIFFUSION_MODEL=stabilityai/sd-turbo` 即可**自动识别**，无需手写绝对路径；有 NVIDIA 显卡可将 `LOCAL_DIFFUSION_DEVICE` 改为 `cuda`。
 
-### 成员D（F28–F36）
-订单、支付、交付、用户权限、模板内容、售后审核、运营统计与操作审计已完成：订单状态机（待支付→已支付→制作中→已交付，含售后/退款/取消）、支付流水与异常（待确认）对账、订单历史再次下载、RBAC 三角色（user/staff/admin）、模板增删改上下架与封面上传、退款/重做/投诉工单、生成内容审核标记、统计看板与操作审计日志。管理端 `/admin` 与工作人员中心 `/staff` 已全部接入真实接口，不再使用示例数据。测试见 `backend/tests/test_student4.py`，验收说明见 [docs/成员D-完成与验收.md](docs/成员D-完成与验收.md)。
+#### 第 4 步：激活云端千问图像编辑（F37：TokenDance 或阿里云百炼）
+真实 API Key 严禁入库（`.env` 已被 `.gitignore` 排除）。请向组内配置管理者私下获取密钥，编辑项目根目录 `.env` 并重启后端即可生效：
+- **TokenDance 网关（推荐）**：
+  ```ini
+  CLOUD_PROVIDER=tokendance
+  TOKENDANCE_API_KEY=sk-你的词元跳动密钥
+  TOKENDANCE_IMAGE_MODEL=qwen-image-2.1-pro
+  ```
+- **阿里云百炼直连**：
+  ```ini
+  CLOUD_PROVIDER=dashscope
+  DASHSCOPE_API_KEY=sk-你的阿里云百炼密钥
+  QWEN_IMAGE_EDIT_MODEL=qwen-image-3.0-pro
+  ```
+> 未填写密钥时，本地全部算法、证件照、七模式暗房精修、订单与后台管理均可 100% 真实运行，云端路线会自动标注 Mock 模式。
 
-> 外部服务未接入时框架处于 **mock 模式**（结果图会注明），验收中需注明模拟方式。
-> 支付同理：首期使用 `channel=mock` 的**模拟支付**，不会真实扣款；支付宝沙箱通道已预留但未配置商户参数。
+#### 第 5 步：启动后端与前端服务
+- 后端（在 `backend` 目录）：
+  ```powershell
+  uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+  ```
+- 前端（新开终端，在 `frontend` 目录）：
+  ```powershell
+  cd frontend
+  npm install
+  npm run dev
+  ```
+访问 **http://127.0.0.1:5173** 体验完整照相馆，访问 **http://127.0.0.1:8000/docs** 查看 OpenAPI 接口文档。首次注册的第一个账号将自动成为 `admin`（管理员），可直接访问 `/staff` 与 `/admin`。
 
-## 功能清单
-见 `docs/AI照相馆系统需求分析文档.docx`（F01–F36）与 `docs/AI照相馆-项目实施方案与分工.md`（F37–F39 + 39 项分配表）。
+---
+
+## 三、自动化测试与提交前自检
+
+仓库配置了 GitHub Actions 双端流水线（`.github/workflows/ci.yml`），本地提交前请执行以下全部检查：
+
+```powershell
+# 后端代码静态检查（0 告警）与 212 项自动化测试
+cd backend
+ruff check app
+pytest -q
+
+# 前端 24 项逻辑单测与 Vite 生产构建
+cd frontend
+npm test
+npm run build
+```
+
+> 历史初版视觉基线完整保留在 Git 标签 `v1-original`，如需对比可通过 `git checkout v1-original` 随时回溯。

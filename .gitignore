@@ -27,8 +27,9 @@ backend/outputs/
 *.sqlite3
 backend/template_assets/
 
-# 模型权重；不忽略 backend/app/models 源码包
-backend/models/
+# 模型权重；不忽略 backend/app/models 源码包；保留 3.58MB 官方人脸质检模型便于国内团队拉取即用
+backend/models/*
+!backend/models/face_landmarker.task
 *.gguf
 *.safetensors
 

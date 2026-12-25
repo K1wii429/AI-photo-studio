@@ -21,7 +21,7 @@ from typing import Any
 
 from PIL import Image
 
-from ..core.config import settings
+from ..core.config import BASE_DIR, settings
 from .base import ImageEditProvider
 from .dashscope import _mock_copy
 
@@ -106,13 +106,23 @@ def diffusion_available() -> bool:
     return True
 
 
+def _resolve_model_source(model_id: str) -> str:
+    """Resolve default SD-Turbo ID to backend/models/sd-turbo when prepared locally."""
+    if model_id == "stabilityai/sd-turbo":
+        bundled = BASE_DIR / "models" / "sd-turbo"
+        if (bundled / "model_index.json").is_file():
+            return str(bundled)
+    return model_id
+
+
 def weights_available(model_id: str) -> bool:
     """Check local SD pipeline components; never fetch weights over the network."""
     try:
-        directory = Path(model_id)
+        resolved = _resolve_model_source(model_id)
+        directory = Path(resolved)
         if not directory.is_dir():
             from huggingface_hub import snapshot_download
-            directory = Path(snapshot_download(model_id, local_files_only=True))
+            directory = Path(snapshot_download(resolved, local_files_only=True))
         index = json.loads((directory / 'model_index.json').read_text(encoding='utf-8'))
         for name in ('unet', 'vae', 'text_encoder'):
             if not index.get(name):
@@ -165,7 +175,7 @@ class LocalDiffusionProvider(ImageEditProvider):
                 pipe = factory.from_pipe(_PIPELINES[other_key])
             else:
                 pipe = factory.from_pretrained(
-                    self.model_id, torch_dtype=dtype, local_files_only=True
+                    _resolve_model_source(self.model_id), torch_dtype=dtype, local_files_only=True
                 ).to(self.device)
             pipe.set_progress_bar_config(disable=True)
             _PIPELINES[key] = pipe

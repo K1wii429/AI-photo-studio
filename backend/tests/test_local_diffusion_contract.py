@@ -15,6 +15,15 @@ def test_libraries_without_cached_weights_stay_mock(monkeypatch, tmp_path):
     assert local_diffusion.LocalDiffusionProvider().mock_mode
 
 
+def test_default_model_id_resolves_to_prepared_backend_models_dir(monkeypatch, tmp_path):
+    bundled = tmp_path / 'models' / 'sd-turbo'
+    bundled.mkdir(parents=True)
+    (bundled / 'model_index.json').write_text('{}', encoding='utf-8')
+    monkeypatch.setattr(local_diffusion, 'BASE_DIR', tmp_path)
+    assert local_diffusion._resolve_model_source('stabilityai/sd-turbo') == str(bundled)
+    assert local_diffusion._resolve_model_source('custom/path') == 'custom/path'
+
+
 def test_img2img_strength_zero_keeps_source_without_inference(monkeypatch, tmp_path):
     monkeypatch.setattr(local_diffusion.LocalDiffusionProvider, 'mock_mode', property(lambda _: False))
     source = tmp_path / 'source.png'
